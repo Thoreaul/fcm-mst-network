@@ -1,0 +1,88 @@
+"""Configuration for the FCM correlation-network pipeline.
+
+Every numerical choice used in the analysis lives here so that a run is fully
+described by one :class:`Config` object (and can be serialised next to its
+results).
+"""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+# Raw column names in the CFTC "FCM database" MainData sheet.
+COL_ID = "ID_For"
+COL_YEAR = "Year"
+COL_MONTH = "Month"
+COL_O_RAW = "Customers' Seg Required 4d(a)(2)"
+COL_S_RAW = "Customer Amount Pt. 30 Required"
+
+# Short names used everywhere after loading.
+#   O     : customer segregated funds required under CEA 4d(a)(2) (U.S. exchanges)
+#   S     : secured amount required under CFTC Part 30 (foreign exchanges)
+#   O + S : total customer funds held by the FCM
+SEGMENTS: tuple[str, ...] = ("O", "S", "O + S")
+
+# Two kinds of monthly growth series are built for each segment:
+#   "Absolute Value" : growth of the FCM's own balance
+#   "Market Share"   : growth of the FCM's share of the segment total
+VALUE_TYPES: tuple[str, ...] = ("Absolute Value", "Market Share")
+
+
+@dataclass(frozen=True)
+class Config:
+    # --- cleaning -----------------------------------------------------------
+    # Drop FCM-months whose domestic segregated requirement (O) is zero.
+    drop_zero_domestic: bool = True
+    # First month of the analysis sample (records before this have no FCM ID).
+    sample_start: str = "2002-03-01"
+
+    # --- rolling windows ----------------------------------------------------
+    window_months: int = 36
+    step_months: int = 1
+    # First window starts here (one month after sample_start, because the first
+    # growth rate needs a previous month).
+    first_window_start: str = "2002-04-01"
+
+    # --- node filters inside a window --------------------------------------
+    # Minimum number of non-missing monthly growth observations per FCM.
+    min_obs: int = 24
+    # Keep only FCMs that still report a growth rate in the window's last month.
+    require_alive_at_end: bool = True
+    # Minimum number of overlapping months for a pairwise correlation.
+    min_overlap: int = 12
+
+    # --- concentration ------------------------------------------------------
+    top_k: tuple[int, ...] = (4, 8)
+
+    # --- econometrics -------------------------------------------------------
+    granger_max_lag: int = 6
+    significance: float = 0.05
+
+    # --- misc ---------------------------------------------------------------
+    segments: tuple[str, ...] = SEGMENTS
+    value_types: tuple[str, ...] = VALUE_TYPES
+    extra: dict[str, Any] = field(default_factory=dict)
+
+    def to_dict(self) -> dict[str, Any]:
+        d = asdict(self)
+        d["top_k"] = list(self.top_k)
+        d["segments"] = list(self.segments)
+        d["value_types"] = list(self.value_types)
+        return d
+
+    @classmethod
+    def from_yaml(cls, path: str | Path) -> Config:
+        with open(path, encoding="utf-8") as f:
+            raw = yaml.safe_load(f) or {}
+        for key in ("top_k", "segments", "value_types"):
+            if key in raw:
+                raw[key] = tuple(raw[key])
+        return cls(**raw)
+
+    def to_yaml(self, path: str | Path) -> None:
+        with open(path, "w", encoding="utf-8") as f:
+            yaml.safe_dump(self.to_dict(), f, sort_keys=False, allow_unicode=True)

@@ -1,0 +1,30 @@
+# ---- data and outputs: never commit (data are confidential) ----
+data/raw/*
+!data/raw/.gitkeep
+data/synthetic/
+results/
+*.xls
+*.xlsx
+*.xlsm
+*.csv
+*.csv.gz
+*.parquet
+*.npz
+*.pkl
+*.zip
+*.rar
+.env
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# notebooks / OS
+.ipynb_checkpoints/
+.DS_Store

@@ -1,0 +1,21 @@
+drop_zero_domestic: true
+sample_start: '2002-03-01'
+window_months: 36
+step_months: 1
+first_window_start: '2002-04-01'
+min_obs: 24
+require_alive_at_end: true
+min_overlap: 12
+top_k:
+- 4
+- 8
+granger_max_lag: 6
+significance: 0.05
+segments:
+- O
+- S
+- O + S
+value_types:
+- Absolute Value
+- Market Share
+extra: {}
