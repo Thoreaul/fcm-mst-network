@@ -11,6 +11,18 @@ top_k:
 - 8
 granger_max_lag: 6
 significance: 0.05
+validate: false
+validate_value_types:
+- Absolute Value
+null_methods:
+- permute
+- cyclic
+- one_factor
+null_reps: 99
+bootstrap_reps: 100
+block_length: 6
+seed: 20251231
+n_jobs: 0
 segments:
 - O
 - S
@@ -18,4 +30,7 @@ segments:
 value_types:
 - Absolute Value
 - Market Share
+specs:
+- raw
+- market_residual
 extra: {}

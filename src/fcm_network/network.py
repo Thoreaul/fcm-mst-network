@@ -26,6 +26,7 @@ import numpy as np
 import pandas as pd
 
 from .config import Config
+from .fastnet import remove_market_mode
 from .windows import Window
 
 
@@ -34,6 +35,7 @@ class WindowNetwork:
     window: Window
     segment: str
     value_type: str
+    spec: str
     tree: nx.Graph
     n_candidates: int  # FCMs with any data in the window
     n_after_filters: int  # after min_obs / alive-at-end filters
@@ -46,8 +48,8 @@ class WindowNetwork:
         return self.tree.number_of_nodes()
 
     @property
-    def key(self) -> tuple[str, str, str]:
-        return (self.window.label, self.segment, self.value_type)
+    def key(self) -> tuple[str, str, str, str]:
+        return (self.window.label, self.segment, self.value_type, self.spec)
 
 
 def filter_nodes(growth: pd.DataFrame, cfg: Config) -> pd.DataFrame:
@@ -92,11 +94,16 @@ def build_window_network(
     segment: str,
     value_type: str,
     cfg: Config,
+    spec: str = "raw",
 ) -> WindowNetwork:
     sl = wide.loc[window.start : window.end]
     present = sl.columns[sl.notna().any(axis=0)]
     sl = sl[present]
     filt = filter_nodes(sl, cfg)
+    if spec == "market_residual":
+        filt = pd.DataFrame(remove_market_mode(filt.to_numpy(float)), index=filt.index, columns=filt.columns)
+    elif spec != "raw":
+        raise ValueError(f"unknown network spec {spec!r}")
 
     corr = correlation_matrix(filt, cfg.min_overlap)
     off = corr.where(~np.eye(len(corr), dtype=bool))
@@ -118,6 +125,7 @@ def build_window_network(
         window=window,
         segment=segment,
         value_type=value_type,
+        spec=spec,
         tree=tree,
         n_candidates=len(present),
         n_after_filters=filt.shape[1],
@@ -131,6 +139,7 @@ def tree_edges(net: WindowNetwork) -> pd.DataFrame:
     """Edge list of an MST with its distance and implied correlation."""
     rows = [(u, v, d["weight"], 1.0 - d["weight"] ** 2 / 2.0) for u, v, d in net.tree.edges(data=True)]
     df = pd.DataFrame(rows, columns=["u", "v", "distance", "correlation"])
+    df.insert(0, "spec", net.spec)
     df.insert(0, "value_type", net.value_type)
     df.insert(0, "segment", net.segment)
     df.insert(0, "window", net.window.label)

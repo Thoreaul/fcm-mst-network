@@ -6,6 +6,7 @@ import argparse
 import logging
 import os
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 from .config import Config
@@ -25,6 +26,10 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--config", help="YAML config overriding the defaults")
     r.add_argument("--out", default="results", help="output directory")
     r.add_argument("--no-figures", action="store_true")
+    r.add_argument("--validate", action="store_true", help="run null-model tests and block bootstrap")
+    r.add_argument("--null-reps", type=int, help="surrogates per window and null model")
+    r.add_argument("--bootstrap-reps", type=int, help="block-bootstrap replicates per window")
+    r.add_argument("--jobs", type=int, help="worker processes for validation (0 = all cores)")
 
     s = sub.add_parser("synthetic", help="write a synthetic workbook with the CFTC layout")
     s.add_argument("--out", default="data/synthetic")
@@ -46,6 +51,13 @@ def main(argv: list[str] | None = None) -> int:
     from .pipeline import run
 
     cfg = Config.from_yaml(a.config) if a.config else Config()
+    overrides = {
+        "validate": True if a.validate else None,
+        "null_reps": a.null_reps,
+        "bootstrap_reps": a.bootstrap_reps,
+        "n_jobs": a.jobs,
+    }
+    cfg = replace(cfg, **{k: v for k, v in overrides.items() if v is not None})
     run(a.data, a.out, vix=a.vix, cfg=cfg, make_figures=not a.no_figures)
     print(f"results written to {Path(a.out).resolve()}")
     return 0

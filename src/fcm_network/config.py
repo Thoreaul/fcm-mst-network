@@ -26,6 +26,13 @@ COL_S_RAW = "Customer Amount Pt. 30 Required"
 #   O + S : total customer funds held by the FCM
 SEGMENTS: tuple[str, ...] = ("O", "S", "O + S")
 
+# Network specifications:
+#   "raw"             : correlations of the growth rates themselves
+#   "market_residual" : correlations after removing the market mode (each
+#                       FCM's growth regressed on the leave-one-out
+#                       cross-sectional mean); see fastnet.remove_market_mode
+SPECS: tuple[str, ...] = ("raw", "market_residual")
+
 # Two kinds of monthly growth series are built for each segment:
 #   "Absolute Value" : growth of the FCM's own balance
 #   "Market Share"   : growth of the FCM's share of the segment total
@@ -62,9 +69,20 @@ class Config:
     granger_max_lag: int = 6
     significance: float = 0.05
 
+    # --- validation (null models + block bootstrap) -------------------------
+    validate: bool = False
+    validate_value_types: tuple[str, ...] = ("Absolute Value",)
+    null_methods: tuple[str, ...] = ("permute", "cyclic", "one_factor")
+    null_reps: int = 99
+    bootstrap_reps: int = 100
+    block_length: int = 6
+    seed: int = 20251231
+    n_jobs: int = 0  # 0 = all available cores
+
     # --- misc ---------------------------------------------------------------
     segments: tuple[str, ...] = SEGMENTS
     value_types: tuple[str, ...] = VALUE_TYPES
+    specs: tuple[str, ...] = SPECS
     extra: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -72,13 +90,15 @@ class Config:
         d["top_k"] = list(self.top_k)
         d["segments"] = list(self.segments)
         d["value_types"] = list(self.value_types)
+        for key in ("specs", "validate_value_types", "null_methods"):
+            d[key] = list(d[key])
         return d
 
     @classmethod
     def from_yaml(cls, path: str | Path) -> Config:
         with open(path, encoding="utf-8") as f:
             raw = yaml.safe_load(f) or {}
-        for key in ("top_k", "segments", "value_types"):
+        for key in ("top_k", "segments", "value_types", "specs", "validate_value_types", "null_methods"):
             if key in raw:
                 raw[key] = tuple(raw[key])
         return cls(**raw)

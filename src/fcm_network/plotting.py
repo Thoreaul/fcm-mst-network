@@ -145,3 +145,32 @@ def plot_mst(tree: nx.Graph, shares: pd.Series, names: pd.Series, title: str, pa
     fig.tight_layout()
     fig.savefig(path, dpi=160)
     plt.close(fig)
+
+
+def plot_null_bands(null_df: pd.DataFrame, segment: str, path: Path, statistic: str = "degree_centralization") -> None:
+    """Observed statistic against the 5-95% band of two nulls, one panel per spec."""
+    sub = null_df[(null_df["segment"] == segment) & (null_df["statistic"] == statistic)]
+    specs = list(dict.fromkeys(sub["spec"]))
+    fig, axes = plt.subplots(1, len(specs), figsize=(6.5 * len(specs), 3.8), sharey=True, squeeze=False)
+    bands = {"permute": ("#bdbdbd", "no cross-correlation (permutation)"), "one_factor": ("#f47230", "one common factor only")}
+    for ax, spec in zip(axes[0], specs, strict=True):
+        g = sub[sub["spec"] == spec]
+        for m, (c, lab) in bands.items():
+            h = g[g["method"] == m].sort_values("window_end")
+            if len(h):
+                ax.fill_between(
+                    pd.to_datetime(h["window_end"]), h["null_q05"], h["null_q95"], color=c, alpha=0.35, lw=0, label=f"null 5-95%: {lab}"
+                )
+        obs = g.drop_duplicates("window").sort_values("window_end")
+        ax.plot(pd.to_datetime(obs["window_end"]), obs["observed"], color="#257de0", lw=2, label="observed")
+        ax.set_title(f"{spec.replace('_', ' ')} correlations", loc="left", fontsize=10, color=TEXT, pad=16)
+        _style(ax)
+        _events(ax)
+        ax.set_xlabel("window end", color=MUTED, fontsize=9)
+    axes[0][0].set_ylabel(statistic.replace("_", " "), color=MUTED, fontsize=9)
+    handles, labels = axes[0][0].get_legend_handles_labels()
+    fig.legend(handles, labels, frameon=False, fontsize=8, ncol=3, loc="lower center")
+    fig.suptitle(f"Segment {segment}: observed MST {statistic.replace('_', ' ')} vs null models", x=0.01, ha="left", fontsize=12)
+    fig.tight_layout(rect=(0, 0.08, 1, 1))
+    fig.savefig(path, dpi=160)
+    plt.close(fig)

@@ -87,6 +87,10 @@ def tree_topology(tree: nx.Graph, centralities: pd.DataFrame | None = None) -> d
         centralities = node_centralities(tree)
     deg = centralities["degree"].to_numpy(float)
 
+    weights = [d["weight"] for *_, d in tree.edges(data=True) if "weight" in d]
+    # Normalised tree length (Onnela et al., 2003): mean Mantegna distance of
+    # the MST edges; it falls when the FCMs move more closely together.
+    out["tree_length"] = float(np.mean(weights)) if len(weights) == n - 1 else float("nan")
     out["max_degree"] = int(deg.max())
     out["mean_degree"] = float(deg.mean())
     out["leaf_share"] = float((deg == 1).mean())

@@ -64,16 +64,30 @@ def test_pipeline_end_to_end_on_synthetic(tmp_path):
     vpath = tmp_path / "vix.csv"
     vix.to_csv(vpath, index=False)
 
-    out = run(xlsx, tmp_path / "res", vix=vpath, cfg=Config(), make_figures=True)
+    cfg = Config(validate=True, null_reps=9, bootstrap_reps=9, n_jobs=1)
+    out = run(xlsx, tmp_path / "res", vix=vpath, cfg=cfg, make_figures=True)
     wins = out["networks"].windows
-    assert len(wins) == len(wins[["window"]].drop_duplicates()) * 6
+    n_win = wins["window"].nunique()
+    assert len(wins) == n_win * 3 * 2 * 2  # segments x value types x specs
     assert (wins["n_edges"] == wins["n_nodes"] - 1).all()
     for k in ("degree_centralization", "spectral_centralization", "laplacian_energy_centralization"):
         assert wins[k].between(0, 1).all()
     assert (tmp_path / "res" / "summary.md").exists()
-    assert (tmp_path / "res" / "figures" / "degree_centralization.png").exists()
+    for f in (
+        "degree_centralization_raw.png",
+        "degree_centralization_market_residual.png",
+        "degree_centralization_vs_null.png",
+        "mst_peak_centralization.png",
+    ):
+        assert (tmp_path / "res" / "figures" / f).exists(), f
     nodes = out["nodes"]
     assert nodes["Name"].notna().all()
-    assert (
-        nodes.groupby(["window", "segment", "value_type"]).size().eq(wins.set_index(["window", "segment", "value_type"])["n_nodes"]).all()
-    )
+    keys = ["spec", "window", "segment", "value_type"]
+    assert nodes.groupby(keys).size().eq(wins.set_index(keys)["n_nodes"]).all()
+
+    null_df, boot_df, edge_df = out["validation"]
+    assert set(null_df["method"]) == {"permute", "cyclic", "one_factor"}
+    assert null_df["p_upper"].between(0, 1).all() and (null_df["reps"] <= 9).all()
+    assert len(boot_df) == n_win * 3 * 2  # Absolute Value only, both specs
+    assert edge_df["support"].between(0, 1).all()
+    assert "## Validation" in (tmp_path / "res" / "summary.md").read_text()
