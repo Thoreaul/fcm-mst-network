@@ -409,6 +409,14 @@ margin, with a moving-block bootstrap interval. A valuation channel is tested
 with same-month Treasury returns (minus 8 times the change in the 10-year
 yield). See `docs/channels_results.md`.
 
+**Customer P&L and funding liquidity.** The growth gap is regressed on the
+same-month NASDAQ return and on a time-series momentum P&L proxy (sign of each
+asset's past 12-month return times its current return, averaged over equity,
+Treasuries, gold and oil; Moskowitz, Ooi and Pedersen 2012), and on changes in
+the financial commercial paper minus T-bill spread as a measure of funding
+liquidity (Brunnermeier and Pedersen 2009), each beyond current and lagged VIX
+shocks. See `docs/pnl_funding_results.md`.
+
 ## 11. Limitations
 
 * **Correlation is not leadership.** The MST is undirected and built from
@@ -433,6 +441,7 @@ yield). See `docs/channels_results.md`.
 * Baik, J., & Silverstein, J. W. (2006). Eigenvalues of large sample covariance matrices of spiked population models. *Journal of Multivariate Analysis*, 97(6), 1382–1408. doi:10.1016/j.jmva.2005.08.003
 * Bonanno, G., Caldarelli, G., Lillo, F., & Mantegna, R. N. (2003). Topology of correlation-based minimal spanning trees in real and model markets. *Physical Review E*, 68, 046130. doi:10.1103/PhysRevE.68.046130
 * Borghesi, C., Marsili, M., & Miccichè, S. (2007). Emergence of time-horizon invariant correlation structure in financial returns by subtraction of the market mode. *Physical Review E*, 76(2), 026104. doi:10.1103/PhysRevE.76.026104
+* Brunnermeier, M. K., & Pedersen, L. H. (2009). Market liquidity and funding liquidity. *Review of Financial Studies*, 22(6), 2201–2238. doi:10.1093/rfs/hhn098
 * Buja, A., & Eyuboglu, N. (1992). Remarks on parallel analysis. *Multivariate Behavioral Research*, 27(4), 509–540.
 * Cameron, A. C., Gelbach, J. B., & Miller, D. L. (2011). Robust inference with multiway clustering. *Journal of Business & Economic Statistics*, 29(2), 238–249. doi:10.1198/jbes.2010.07136
 * Dekker, D., Krackhardt, D., & Snijders, T. A. B. (2007). Sensitivity of MRQAP tests to collinearity and autocorrelation conditions. *Psychometrika*, 72(4), 563–581. doi:10.1007/s11336-007-9016-1
@@ -450,6 +459,7 @@ yield). See `docs/channels_results.md`.
 * Lovász, L., & Pelikán, J. (1973). On the eigenvalues of trees. *Periodica Mathematica Hungarica*, 3, 175–182.
 * Mantegna, R. N. (1999). Hierarchical structure in financial markets. *European Physical Journal B*, 11, 193–197.
 * Millington, T., & Niranjan, M. (2021). Construction of minimum spanning trees from financial returns using rank correlation. *Physica A*, 566, 125605.
+* Moskowitz, T. J., Ooi, Y. H., & Pedersen, L. H. (2012). Time series momentum. *Journal of Financial Economics*, 104(2), 228–250. doi:10.1016/j.jfineco.2011.11.003
 * Musciotto, F., Marotta, L., Miccichè, S., & Mantegna, R. N. (2018). Bootstrap validation of links of a minimum spanning tree. *Physica A*, 512, 1032–1043. doi:10.1016/j.physa.2018.08.020
 * Newey, W. K., & West, K. D. (1987). A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix. *Econometrica*, 55(3), 703–708.
 * Noh, J. D. (2000). Model for correlations in stock markets. *Physical Review E*, 61(5), 5981–5982. doi:10.1103/PhysRevE.61.5981

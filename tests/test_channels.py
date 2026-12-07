@@ -45,3 +45,12 @@ def test_circular_shift_detects_and_is_calibrated():
         y0 = y0 - 0.5 * vix0  # no dependence on anything
         rej += ch.circular_shift(y0, {"dIM": (im0, 1)}, "dIM")["p_upper"] < 0.05
     assert rej <= 6
+
+
+def test_tsmom_uses_only_past_returns():
+    idx = pd.date_range("2000-01-01", periods=30, freq="MS")
+    r = pd.DataFrame({"a": np.r_[np.full(15, 0.01), np.full(15, -0.02)], "b": 0.01}, index=idx)
+    t = ch.tsmom(r)
+    assert np.isnan(t.iloc[11]) and not np.isnan(t.iloc[12])
+    # month 15: past 12 months of 'a' are +0.01 x 12 -> long, return -0.02; 'b' long +0.01
+    assert abs(t.iloc[15] - (-0.02 + 0.01) / 2) < 1e-12

@@ -13,7 +13,8 @@
   accounted for by aggregate margin. Aggregate margin is a noisy measure of the
   margin owed by bank FCMs' customers, which biases the mediated share down;
   excess cash deposits are the other candidate. Public data cannot separate
-  the two.
+  the two. Customer P&L and funding liquidity were tested next and do not
+  account for it ([`pnl_funding_results.md`](pnl_funding_results.md)).
 - Banks hold about twice the share of gold as of crude-oil open interest,
   which fits the response to gold but not oil volatility.
 

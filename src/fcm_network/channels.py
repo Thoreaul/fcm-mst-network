@@ -104,3 +104,14 @@ def mediated_share(
         "ci90": (float(np.quantile(draws, 0.05)), float(np.quantile(draws, 0.95))),
         "n": int(n),
     }
+
+
+def tsmom(returns: pd.DataFrame, lookback: int = 12) -> pd.Series:
+    """Time-series momentum P&L proxy: mean over assets of sign(past return) x current return.
+
+    ``returns`` holds monthly log returns, one column per asset; the signal for
+    month t uses months t - lookback .. t - 1 only.
+    """
+    past = returns.rolling(lookback, min_periods=lookback).sum().shift(1)
+    pnl = np.sign(past) * returns
+    return pnl.mean(axis=1, skipna=False).rename("TSMOM")

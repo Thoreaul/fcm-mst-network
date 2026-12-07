@@ -104,10 +104,13 @@ non-overlapping 36-month windows, Holm-adjusted over the five confirmatory tests
    houses (Holm p = 0.017), which accounts for 64-81% of their response to VIX;
    it accounts for less of the bank-minus-nonbank gap (48%, or about a fifth
    outside March 2020), and Treasury valuation effects are not found (p = 0.68).
-   Details: [`docs/mechanism_results.md`](docs/mechanism_results.md),
+   Customer P&L moves the gap with the stock market but offsets rather than
+   explains the volatility response, and funding stress matters only in the
+   2008 and 2020 crises. Details: [`docs/mechanism_results.md`](docs/mechanism_results.md),
    [`docs/quality_results.md`](docs/quality_results.md),
    [`docs/events_results.md`](docs/events_results.md),
-   [`docs/channels_results.md`](docs/channels_results.md).
+   [`docs/channels_results.md`](docs/channels_results.md),
+   [`docs/pnl_funding_results.md`](docs/pnl_funding_results.md).
 5. **Crises tighten co-movement beyond the market factor** (Holm p = 0.017).
    Windows with more crisis months have shorter trees than a one-factor model
    with the same average correlation predicts. The extra tightening is captured
@@ -188,7 +191,7 @@ window length, filters, etc. The exact configuration of each run is saved as
 pytest
 ```
 
-192 tests. Most check results against known answers:
+193 tests. Most check results against known answers:
 
 * the star scores 1 and the path is the minimum for every tree-level index;
   random trees fall in between; closed forms match eigenvalue computations;
@@ -235,7 +238,8 @@ src/fcm_network/   package (io, panel, concentration, windows, network,
 scripts/           run_study.py (confirmatory study), run_bank_followup.py (bank cluster),
                    run_mechanism.py (mechanism), run_quality.py (dollar flows,
                    capital, timing), run_events.py (FCM failures, robustness),
-                   run_channels.py (margin and valuation channels)
+                   run_channels.py (margin and valuation channels),
+                   run_pnl_funding.py (customer P&L, funding liquidity)
 tests/             pytest suite
 configs/           default parameters
 docs/              methodology, analysis plan, study results
