@@ -392,6 +392,14 @@ foreign and size strata. Timing uses leads of the shock (anticipation), local
 projections of the growth gap at horizons 0-6 (Jordà 2005) and the gap's
 power to predict the next month's shock. See `docs/quality_results.md`.
 
+**FCM failures.** For the failures of Refco (2005-10), MF Global (2011-10) and
+Peregrine (2012-07), dated from public records, the dollar flows of the
+remaining non-bank and bank FCMs (failed FCM's rows dropped from six months
+before) are adjusted for the response to VIX shocks and summed over the failure
+month and the next three. Each sum is compared with the same sum over every
+non-event window, and the three events are pooled by their mean against draws
+of three non-overlapping placebo windows. See `docs/events_results.md`.
+
 ## 11. Limitations
 
 * **Correlation is not leadership.** The MST is undirected and built from

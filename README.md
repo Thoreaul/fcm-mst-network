@@ -85,23 +85,24 @@ non-overlapping 36-month windows, Holm-adjusted over the five confirmatory tests
    country, holds in all 192 specifications tried, before and after 2014, and
    after removing VIX, interest-rate and farm-price shocks. Details:
    [`docs/bank_cluster_results.md`](docs/bank_cluster_results.md).
-4. **Mechanism: bank FCMs' customer funds are more sensitive to financial
-   volatility.** After a rise in VIX, customer funds grow faster at bank FCMs
-   than at non-banks (a one-s.d. shock widens the gap by about 3.2 percentage
-   points over two months; circular-shift p = 0.004). In a two-way
+4. **Mechanism: bank FCMs' customer funds are more sensitive to equity and
+   gold volatility.** After a rise in VIX, customer funds grow faster at bank
+   FCMs than at non-banks (a one-s.d. shock widens the gap by about 3.2
+   percentage points over two months; circular-shift p = 0.004). In a two-way
    fixed-effects panel the bank response survives controls for size,
-   broker-dealer status, foreign parent, interest rates and swap clearing
-   (label-permutation p = 0.006, calibrated beforehand), and the product-mix
-   alternative (non-banks more exposed to oil volatility) is not supported.
-   Follow-up tests revise the earlier "flight to quality" reading: in dollars
-   the bank inflow is not taken from non-banks (total funds rise; equivalence
-   to a transfer p = 0.78), capital strength (adjusted net capital over the
-   requirement) plays no role (p = 0.47; a capital effect one sixth of the bank
-   effect is ruled out), and the response follows the shock without
-   anticipation (leads p = 0.61) or feedback (p = 0.49), with partial reversal
-   after about three months. Details:
-   [`docs/mechanism_results.md`](docs/mechanism_results.md),
-   [`docs/quality_results.md`](docs/quality_results.md).
+   broker-dealer status, foreign parent, interest rates, swap clearing and
+   capital strength (label-permutation p = 0.006, calibrated beforehand); it
+   extends to gold volatility orthogonal to VIX (p = 0.02) but not to oil
+   volatility (p = 0.78). The response follows the shock, without anticipation
+   (leads p = 0.61) or feedback (p = 0.49). Flight to quality is not supported:
+   in dollars the bank inflow is not taken from non-banks, capital strength
+   plays no role (p = 0.47), and after the failures of Refco, MF Global and
+   Peregrine the remaining non-bank FCMs did not lose funds (p = 0.92; an
+   outflow of 0.9% of all funds would have been detected). This sensitivity is
+   a separate finding from finding 3: the bank cluster survives removing VIX
+   shocks. Details: [`docs/mechanism_results.md`](docs/mechanism_results.md),
+   [`docs/quality_results.md`](docs/quality_results.md),
+   [`docs/events_results.md`](docs/events_results.md).
 5. **Crises tighten co-movement beyond the market factor** (Holm p = 0.017).
    Windows with more crisis months have shorter trees than a one-factor model
    with the same average correlation predicts. The extra tightening is captured
@@ -182,7 +183,7 @@ window length, filters, etc. The exact configuration of each run is saved as
 pytest
 ```
 
-183 tests. Most check results against known answers:
+188 tests. Most check results against known answers:
 
 * the star scores 1 and the path is the minimum for every tree-level index;
   random trees fall in between; closed forms match eigenvalue computations;
@@ -225,10 +226,10 @@ src/fcm_network/   package (io, panel, concentration, windows, network,
                    fastnet, validation, centrality, topology,
                    share_centrality, econometrics, plotting, pipeline,
                    cli, synthetic, factors, study, power, bankcluster, mechanism,
-                   quality)
+                   quality, events)
 scripts/           run_study.py (confirmatory study), run_bank_followup.py (bank cluster),
                    run_mechanism.py (mechanism), run_quality.py (dollar flows,
-                   capital, timing)
+                   capital, timing), run_events.py (FCM failures, robustness)
 tests/             pytest suite
 configs/           default parameters
 docs/              methodology, analysis plan, study results

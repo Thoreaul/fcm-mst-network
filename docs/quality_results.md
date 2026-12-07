@@ -1,5 +1,12 @@
 # Reallocation, capital strength and timing
 
+> **Follow-up ([`events_results.md`](events_results.md)).** The total-flow rise in
+> Q1 is about a quarter of its size without the crisis months and is mostly a
+> 2020 effect; it is significant under the circular-shift test only. Failures
+> of non-bank FCMs produce no outflow from the remaining non-banks. Bank FCMs
+> also respond to gold volatility orthogonal to VIX, so "financial-market
+> volatility" below should read "equity and gold volatility".
+
 Plan: [`analysis_plan_quality.md`](analysis_plan_quality.md) (written, and
 amended once, before any test below was run; hashes in
 `results/study/plan_sha256.txt`). Code: `src/fcm_network/quality.py`,
