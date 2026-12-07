@@ -1,26 +1,26 @@
-# Buffer test and loop rounds 4 to 6
+# Buffers and the client base
 
-Plans: [`analysis_plan_buffer.md`](analysis_plan_buffer.md),
-[`analysis_plan_loop456.md`](analysis_plan_loop456.md) (hashes in
-`results/study/plan_sha256.txt`). Code: `scripts/run_loop.py --round 0` and
-`--round 456`.
+Plans: [`analysis_plan_buffers.md`](analysis_plan_buffers.md),
+[`analysis_plan_client_base.md`](analysis_plan_client_base.md) (hashes in
+`results/study/plan_sha256.txt`). Code: `scripts/run_channel_tests.py --test buffers` and
+`--test client_base`.
 
 ## Summary
 
 - **Buffers (not supported).** Customers outside the five largest FCMs do not
   hold more money per dollar of required margin (log ratio -0.004, t = -0.2),
   and that ratio does not fall when VIX rises (p = 0.27). The five largest FCMs
-  are bank-affiliated in every month. This revises the reading of round 1: the
+  are bank-affiliated in every month. This revises the reading of [`addons_options_results.md`](addons_options_results.md): the
   margin outside the top five that rises with VIX is largely margin at smaller
   bank FCMs, not margin that non-bank customers fail to fund.
-- **Banks as liquidity providers (round 4, supported in crises).** Bank FCM
+- **Banks as liquidity providers (supported only in crises; not robust to the global correction).** Bank FCM
   inflows and the gap rise with C&I loan growth at domestic banks (gap +0.46,
   circular-shift p = 0.011, Holm 0.023; bank inflow +0.72, p = 0.004). Loan
   growth absorbs 39% of the bank inflow's VIX response (90% interval 2% to
   66%) but almost none outside the 2008 and 2020 crises.
-- **Cost of idle cash (round 5, not supported).** The gap's VIX response does
+- **Cost of idle cash (not supported).** The gap's VIX response does
   not grow with the federal funds rate (-0.028, p = 0.70).
-- **Non-bank customers are commodity hedgers (round 6, supported).** Non-bank
+- **Non-bank customers are commodity hedgers (supported).** Non-bank
   FCMs' customer funds grow with commercial hedgers' positions in grain and
   energy futures (+0.24, HAC t = 2.9, p = 0.005, Holm 0.014; without crises
   +0.20, p = 0.005). Hedging activity is uncorrelated with VIX (0.01). Bank
@@ -39,7 +39,7 @@ and B2: 0.58 and 0.55. With domestic funds only, the rest hold 8% more per
 margin dollar, but that comparison depends on how Part 30 funds are allocated,
 and the primary measure shows no difference.
 
-## Rounds 4 to 6 (2002-04 to 2025-10; H1 from 2006-08)
+## Credit lines, cost of idle cash, commodity hedgers (2002-04 to 2025-10; H1 from 2006-08)
 
 | test | outcome | coefficient sum | HAC t | circular-shift p | share of VIX response (90%) |
 |---|---|---|---|---|---|

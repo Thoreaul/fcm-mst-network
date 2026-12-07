@@ -1,6 +1,6 @@
 """Literature-based channels for the unexplained gap (docs/analysis_plan_lit_channels.md).
 
-python scripts/run_lit_channels.py --data WORKBOOK --macro macro_monthly.csv --results RESULTS_DIR \
+python scripts/run_margin_concentration.py --data WORKBOOK --macro macro_monthly.csv --results RESULTS_DIR \
     --margin-xlsx CFTC_ClearedMarginReport.xlsx --deposits DPSLCBW027SBOG.csv --out RESULTS_DIR/lit_channels
 """
 
@@ -13,8 +13,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import statsmodels.api as sm
-from run_events import flows_panel
-from run_mechanism import CONTROLS, load_inputs
+from run_failures_robustness import flows_panel
+from run_volatility_response import CONTROLS, load_inputs
 
 from fcm_network import channels as ch
 from fcm_network import mechanism as me
@@ -228,8 +228,8 @@ def main(argv=None):
     cfg, panel, attrs, sw, shocks, df = load_inputs(a.data, a.macro)
     _, rep = build_panel(load_main_data(a.data), cfg)
     res = Path(a.results)
-    gg = pd.read_csv(res / "mechanism" / "m1_group_growth.csv", index_col=0, parse_dates=True)
-    fl = pd.read_csv(res / "quality" / "q1_dollar_flows.csv", index_col=0, parse_dates=True)
+    gg = pd.read_csv(res / "volatility_response" / "m1_group_growth.csv", index_col=0, parse_dates=True)
+    fl = pd.read_csv(res / "flows_capital_timing" / "q1_dollar_flows.csv", index_col=0, parse_dates=True)
     dep = pd.read_csv(a.deposits, parse_dates=[0], index_col=0).iloc[:, 0]
     base = pd.concat([gg["gap"], fl["TB"], gg["dVIX"]], axis=1).loc["2002-04-01":"2025-10-01"]
     base = base.join(margin_split(a.margin_xlsx), how="left")

@@ -51,7 +51,7 @@ def main(argv=None):
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     res = Path(a.results)
-    gg = pd.read_csv(res / "mechanism" / "m1_group_growth.csv", index_col=0, parse_dates=True)
+    gg = pd.read_csv(res / "volatility_response" / "m1_group_growth.csv", index_col=0, parse_dates=True)
     base = gg[["gap", "dVIX"]].loc["2002-04-01":"2025-10-01"].copy()
     base["dTVOL"] = np.log(tvol(a.dgs10)).diff().reindex(base.index)
     X = np.column_stack([np.ones(len(base)), base["dVIX"]])

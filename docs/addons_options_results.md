@@ -1,14 +1,14 @@
-# Loop round 1: clearing-member add-ons and option exposure
+# Clearing-member add-ons and option exposure
 
-> **Revised by the buffer test ([`loop456_results.md`](loop456_results.md)).**
+> **Revised by the buffer test ([`buffers_client_base_results.md`](buffers_client_base_results.md)).**
 > Customers outside the five largest FCMs do not hold larger buffers per
 > margin dollar. The margin outside the top five that rises with VIX is
 > largely at smaller bank FCMs, so "non-bank customers draw on existing
 > balances" below is not supported; non-bank funds follow commodity hedging
 > instead.
 
-Plan: [`analysis_plan_loop1.md`](analysis_plan_loop1.md) (hash in
-`results/study/plan_sha256.txt`). Code: `scripts/run_loop.py --round 1`.
+Plan: [`analysis_plan_addons_options.md`](analysis_plan_addons_options.md) (hash in
+`results/study/plan_sha256.txt`). Code: `scripts/run_channel_tests.py --test addons_options`.
 
 ## Summary
 

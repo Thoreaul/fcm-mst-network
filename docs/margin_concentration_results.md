@@ -1,8 +1,8 @@
 # Literature-based channels for the unexplained gap
 
-Plan: [`analysis_plan_lit_channels.md`](analysis_plan_lit_channels.md), written
+Plan: [`analysis_plan_margin_concentration.md`](analysis_plan_margin_concentration.md), written
 before any regression below was run (hash in `results/study/plan_sha256.txt`).
-Code: `scripts/run_lit_channels.py`. Data: FCM panel, CFTC Cleared Margin
+Code: `scripts/run_margin_concentration.py`. Data: FCM panel, CFTC Cleared Margin
 Reports (December 2013 to October 2026), FRED DPSLCBW027SBOG.
 
 ## Summary

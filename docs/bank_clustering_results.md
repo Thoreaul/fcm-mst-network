@@ -1,13 +1,13 @@
 # The bank / non-bank divide in FCM customer-fund co-movement
 
 Follow-up to confirmatory hypothesis H2 of [`study_results.md`](study_results.md).
-Plan: [`analysis_plan_bank.md`](analysis_plan_bank.md), written after H2 and
+Plan: [`analysis_plan_bank_clustering.md`](analysis_plan_bank_clustering.md), written after H2 and
 before any test below; amendment B-1 was added after the calibration step and
 before the amended tests were run on real data (hashes and times in
 `results/study/plan_sha256.txt`). Because H2 suggested the hypothesis, these
 tests probe the robustness and mechanism of a known pattern rather than
 discover it. Code: `src/fcm_network/bankcluster.py`,
-`scripts/run_bank_followup.py`; tests: `tests/test_bankcluster.py`.
+`scripts/run_bank_clustering.py`; tests: `tests/test_bankcluster.py`.
 
 ## Summary
 

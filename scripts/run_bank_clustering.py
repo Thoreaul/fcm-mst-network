@@ -1,6 +1,6 @@
 """Bank-cluster robustness and mechanism tests (docs/analysis_plan_bank.md).
 
-    python scripts/run_bank_followup.py --data "/path/FCM workbook.xls" --macro macro_monthly.csv --out results/bank_followup
+    python scripts/run_bank_clustering.py --data "/path/FCM workbook.xls" --macro macro_monthly.csv --out results/bank_clustering
 
 ``macro_monthly.csv`` has columns Date, VIX, FEDFUNDS, WPU01 (FRED monthly
 averages). Outputs are aggregate tables and ``bank_followup_summary.json``.
@@ -202,7 +202,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default=os.environ.get("FCM_DATA"))
     ap.add_argument("--macro", required=True)
-    ap.add_argument("--out", default="results/bank_followup")
+    ap.add_argument("--out", default="results/bank_clustering")
     ap.add_argument("--jobs", type=int, default=2)
     a = ap.parse_args(argv)
     out = Path(a.out)

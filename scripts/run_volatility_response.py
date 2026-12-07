@@ -1,7 +1,7 @@
 """Mechanism tests (docs/analysis_plan_mechanism.md).
 
-    python scripts/run_mechanism.py calibrate --data WORKBOOK --macro macro_monthly.csv --out results/mechanism
-    python scripts/run_mechanism.py run       --data WORKBOOK --macro macro_monthly.csv --out results/mechanism
+    python scripts/run_volatility_response.py calibrate --data WORKBOOK --macro macro_monthly.csv --out results/volatility_response
+    python scripts/run_volatility_response.py run       --data WORKBOOK --macro macro_monthly.csv --out results/volatility_response
 
 ``macro_monthly.csv``: Date, VIX, FEDFUNDS, WPU01, OVX, GVZ (FRED monthly means).
 """
@@ -217,7 +217,7 @@ def main(argv=None):
     ap.add_argument("mode", choices=["calibrate", "run"])
     ap.add_argument("--data", default=os.environ.get("FCM_DATA"))
     ap.add_argument("--macro", required=True)
-    ap.add_argument("--out", default="results/mechanism")
+    ap.add_argument("--out", default="results/volatility_response")
     a = ap.parse_args(argv)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)

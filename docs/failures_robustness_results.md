@@ -1,8 +1,8 @@
 # FCM failures and open robustness checks
 
-Plan: [`analysis_plan_events.md`](analysis_plan_events.md), written before any
+Plan: [`analysis_plan_failures_robustness.md`](analysis_plan_failures_robustness.md), written before any
 outcome below was computed (hash in `results/study/plan_sha256.txt`). Code:
-`src/fcm_network/events.py`, `scripts/run_events.py`; tests:
+`src/fcm_network/events.py`, `scripts/run_failures_robustness.py`; tests:
 `tests/test_events.py`. Only aggregate results are reported.
 
 ## Summary
@@ -132,7 +132,7 @@ permutations):
 ### B4. Wording
 
 The bank co-movement cluster survives the removal of VIX, interest-rate and
-farm-price shocks ([`bank_cluster_results.md`](bank_cluster_results.md)), so the
+farm-price shocks ([`bank_clustering_results.md`](bank_clustering_results.md)), so the
 volatility sensitivity documented here does not explain why bank FCMs move
 together. The two are reported as separate findings.
 
@@ -146,7 +146,7 @@ together. The two are reported as separate findings.
   transfer, no role for capital) or after failures of non-bank FCMs (no
   outflow from the remaining non-banks).
 - Weak: that total funds rise after VIX shocks outside 2020.
-- Followed up in [`channels_results.md`](channels_results.md): margin explains
+- Followed up in [`margin_valuation_results.md`](margin_valuation_results.md): margin explains
   most of the bank inflow and part of the gap. Open: the source of the equity
   and gold sensitivity. Margin deposits by bank
   FCMs' customers in equity-index and precious-metal futures would produce it.

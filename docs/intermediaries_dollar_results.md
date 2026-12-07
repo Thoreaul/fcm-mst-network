@@ -1,7 +1,7 @@
-# Loop round 2: intermediary balance sheets and the dollar
+# Intermediary balance sheets and the dollar
 
-Plan: [`analysis_plan_loop2.md`](analysis_plan_loop2.md) (hash in
-`results/study/plan_sha256.txt`). Code: `scripts/run_loop.py --round 2`.
+Plan: [`analysis_plan_intermediaries_dollar.md`](analysis_plan_intermediaries_dollar.md) (hash in
+`results/study/plan_sha256.txt`). Code: `scripts/run_channel_tests.py --test intermediaries_dollar`.
 
 ## Summary
 

@@ -1,21 +1,21 @@
 # Reallocation, capital strength and timing
 
-> **Follow-up ([`events_results.md`](events_results.md)).** The total-flow rise in
+> **Follow-up ([`failures_robustness_results.md`](failures_robustness_results.md)).** The total-flow rise in
 > Q1 is about a quarter of its size without the crisis months and is mostly a
 > 2020 effect; it is significant under the circular-shift test only. Failures
 > of non-bank FCMs produce no outflow from the remaining non-banks. Bank FCMs
 > also respond to gold volatility orthogonal to VIX, so "financial-market
 > volatility" below should read "equity and gold volatility".
 
-Plan: [`analysis_plan_quality.md`](analysis_plan_quality.md) (written, and
+Plan: [`analysis_plan_flows_capital_timing.md`](analysis_plan_flows_capital_timing.md) (written, and
 amended once, before any test below was run; hashes in
 `results/study/plan_sha256.txt`). Code: `src/fcm_network/quality.py`,
-`scripts/run_quality.py`; tests: `tests/test_quality.py`.
+`scripts/run_flows_capital_timing.py`; tests: `tests/test_quality.py`.
 
 ## Summary
 
 The three tests were designed to turn the flight-to-quality reading of
-[`mechanism_results.md`](mechanism_results.md) into direct evidence. Two of them
+[`volatility_response_results.md`](volatility_response_results.md) into direct evidence. Two of them
 point the other way, and that reading is revised:
 
 - In dollars, the extra funds that bank FCMs receive after a volatility shock
@@ -48,7 +48,7 @@ in the previous month; sum of the responses to dVIX in months t and t - 1
 Equivalence test of the total against plus or minus 50% of the bank response:
 p = 0.78 (90% CI of the total: 0.001 to 0.229). The non-bank outflow is about 6%
 of the bank inflow in dollars. Because bank FCMs hold most of the funds, the
-growth-rate gap of `mechanism_results.md` reflects a rise at banks, with a small
+growth-rate gap of `volatility_response_results.md` reflects a rise at banks, with a small
 dip at non-banks, not a transfer between them.
 
 ## Q2 Capital cushion

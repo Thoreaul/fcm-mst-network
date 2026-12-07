@@ -18,9 +18,9 @@
 - Banks hold about twice the share of gold as of crude-oil open interest,
   which fits the response to gold but not oil volatility.
 
-Plan: [`analysis_plan_channels.md`](analysis_plan_channels.md), written before
+Plan: [`analysis_plan_margin_valuation.md`](analysis_plan_margin_valuation.md), written before
 any of the data below was downloaded (hash in `results/study/plan_sha256.txt`).
-Code: `src/fcm_network/channels.py`, `scripts/run_channels.py`; tests:
+Code: `src/fcm_network/channels.py`, `scripts/run_margin_valuation.py`; tests:
 `tests/test_channels.py`.
 
 ## Deviations from the plan (data access)

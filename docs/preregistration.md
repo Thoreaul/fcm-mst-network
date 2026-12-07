@@ -1,0 +1,49 @@
+# Pre-registration record
+
+Every confirmatory test in this project was written into a plan before it was run.
+Each plan's SHA-256 hash (labels below are descriptive; the raw record keeps the labels used at the time) and the time it was recorded (UTC) are listed below, in order,
+from `results/study/plan_sha256.txt`. Amendments are separate entries. Some plans were
+renamed when the code was organised into one pipeline; their content is unchanged, so the
+hash recorded under the original name still matches the renamed file. Plans keep the file
+and script names they used when written (the mapping is in the last table).
+
+Check a plan: `shasum -a 256 docs/<plan>.md`.
+
+| # | stage | plan file | sha256 (first 16) | recorded (UTC) | matches file now |
+|---|---|---|---|---|---|
+| 1 | networks and factors | [`analysis_plan.md`](analysis_plan.md) | `82acb73ad2dc58ca` | Mon Dec  7 05:48:53 UTC 2026 | earlier version |
+| 2 | networks and factors: amendment 1 | [`analysis_plan.md`](analysis_plan.md) | `e6552e785d8a6ae6` | Mon Dec  7 05:49:25 UTC 2026 | earlier version |
+| 3 | networks and factors: amendment 2 | [`analysis_plan.md`](analysis_plan.md) | `03e58fad7e78b450` | Mon Dec  7 05:53:32 UTC 2026 | earlier version |
+| 4 | networks and factors: amendment 3 | [`analysis_plan.md`](analysis_plan.md) | `5419f3b13cf04989` | Mon Dec  7 06:06:18 UTC 2026 | yes |
+| 5 | bank clustering | [`analysis_plan_bank_clustering.md`](analysis_plan_bank_clustering.md) | `3d3bc19015b41fde` | Mon Dec  7 06:52:10 UTC 2026 | earlier version |
+| 6 | bank clustering: amendment B-1 | [`analysis_plan_bank_clustering.md`](analysis_plan_bank_clustering.md) | `09f96853cbdbcb62` | Mon Dec  7 07:03:12 UTC 2026 | yes |
+| 7 | volatility response | [`analysis_plan_volatility_response.md`](analysis_plan_volatility_response.md) | `5fc453746fa6599b` | Mon Dec  7 07:29:49 UTC 2026 | yes |
+| 8 | flows, capital, timing | [`analysis_plan_flows_capital_timing.md`](analysis_plan_flows_capital_timing.md) | `1b1ef0cad6ba246c` | Mon Dec  7 07:46:46 UTC 2026 | earlier version |
+| 9 | flows, capital, timing: amendment Q-1 | [`analysis_plan_flows_capital_timing.md`](analysis_plan_flows_capital_timing.md) | `8d95e0ac8c80e8a0` | Mon Dec  7 07:47:31 UTC 2026 | yes |
+| 10 | failures and robustness | [`analysis_plan_failures_robustness.md`](analysis_plan_failures_robustness.md) | `37f008aab5c6090d` | Mon Dec  7 08:07:16 UTC 2026 | yes |
+| 11 | margin and valuation | [`analysis_plan_margin_valuation.md`](analysis_plan_margin_valuation.md) | `6916804be7239016` | Mon Dec  7 08:27:59 UTC 2026 | yes |
+| 12 | P&L and funding | [`analysis_plan_pnl_funding.md`](analysis_plan_pnl_funding.md) | `04685e71a54b0eab` | Mon Dec  7 08:44:12 UTC 2026 | yes |
+| 13 | margin concentration | [`analysis_plan_margin_concentration.md`](analysis_plan_margin_concentration.md) | `b56653adb35af8c8` | Mon Dec  7 17:21:51 UTC 2026 | yes |
+| 14 | rates and clients | [`analysis_plan_rates_clients.md`](analysis_plan_rates_clients.md) | `cbc9008adeb538fe` | Mon Dec  7 17:50:56 UTC 2026 | yes |
+| 15 | add-ons and options | [`analysis_plan_addons_options.md`](analysis_plan_addons_options.md) | `9960ae1b00db2e44` | Mon Dec  7 21:41:22 UTC 2026 | yes |
+| 16 | intermediaries and the dollar | [`analysis_plan_intermediaries_dollar.md`](analysis_plan_intermediaries_dollar.md) | `6f8bffae0b518ea3` | Mon Dec  7 21:43:17 UTC 2026 | yes |
+| 17 | non-bank heterogeneity | [`analysis_plan_nonbank_heterogeneity.md`](analysis_plan_nonbank_heterogeneity.md) | `55bcda577481b345` | Mon Dec  7 21:44:09 UTC 2026 | yes |
+| 18 | buffers | [`analysis_plan_buffers.md`](analysis_plan_buffers.md) | `92b44e208eceb556` | Mon Dec  7 21:51:30 UTC 2026 | yes |
+| 19 | client base | [`analysis_plan_client_base.md`](analysis_plan_client_base.md) | `a9d5da4c6567ff1d` | Mon Dec  7 21:53:16 UTC 2026 | yes |
+| 20 | global correction | [`analysis_plan_global_correction.md`](analysis_plan_global_correction.md) | `5c7744d4c5f2ee6b` | Mon Dec  7 22:08:09 UTC 2026 | yes |
+
+## Names used in older plans
+
+| name in plan | current name |
+|---|---|
+| `scripts/run_bank_followup.py` | `scripts/run_bank_clustering.py` |
+| `scripts/run_mechanism.py` | `scripts/run_volatility_response.py` |
+| `scripts/run_quality.py` | `scripts/run_flows_capital_timing.py` |
+| `scripts/run_events.py` | `scripts/run_failures_robustness.py` |
+| `scripts/run_channels.py` | `scripts/run_margin_valuation.py` |
+| `scripts/run_lit_channels.py` | `scripts/run_margin_concentration.py` |
+| `scripts/run_loop.py --round 0/1/2/3/456` | `scripts/run_channel_tests.py --test buffers/addons_options/intermediaries_dollar/nonbank_heterogeneity/client_base` |
+| `results/bank_followup, mechanism, quality, events, channels, lit_channels, loop` | `results/bank_clustering, volatility_response, flows_capital_timing, failures_robustness, margin_valuation, margin_concentration, channel_tests` |
+| `bank_cluster_results.md, mechanism_results.md, quality_results.md, events_results.md` | `bank_clustering_results.md, volatility_response_results.md, flows_capital_timing_results.md, failures_robustness_results.md` |
+| `channels_results.md, lit_channels_results.md` | `margin_valuation_results.md, margin_concentration_results.md` |
+| `loop1/2/3_results.md, loop456_results.md` | `addons_options, intermediaries_dollar, nonbank_heterogeneity, buffers_client_base _results.md` |

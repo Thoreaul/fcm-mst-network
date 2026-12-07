@@ -1,6 +1,6 @@
 """Margin and valuation channels (docs/analysis_plan_channels.md).
 
-python scripts/run_channels.py --results RESULTS_DIR --dgs10 DGS10_daily.csv --gold IR14270.csv \
+python scripts/run_margin_valuation.py --results RESULTS_DIR --dgs10 DGS10_daily.csv --gold IR14270.csv \
     [--margin cleared_margin_monthly.csv] --out RESULTS_DIR/channels
 
 Inputs from earlier steps: RESULTS_DIR/mechanism/m1_group_growth.csv (gap, dVIX)
@@ -24,8 +24,8 @@ DURATION = 8.0
 
 
 def load(results: Path, dgs10: str, gold: str):
-    gg = pd.read_csv(results / "mechanism" / "m1_group_growth.csv", index_col=0, parse_dates=True)
-    fl = pd.read_csv(results / "quality" / "q1_dollar_flows.csv", index_col=0, parse_dates=True)
+    gg = pd.read_csv(results / "volatility_response" / "m1_group_growth.csv", index_col=0, parse_dates=True)
+    fl = pd.read_csv(results / "flows_capital_timing" / "q1_dollar_flows.csv", index_col=0, parse_dates=True)
     y = pd.read_csv(dgs10, parse_dates=["observation_date"]).set_index("observation_date")["DGS10"]
     y = pd.to_numeric(y, errors="coerce")
     ym = ch.month_end(y) / 100
@@ -96,6 +96,45 @@ def c1(df: pd.DataFrame, margin: str) -> dict:
     return out
 
 
+def c1_robustness(df: pd.DataFrame, margin: str) -> dict:
+    """Unplanned robustness of C1 (March 2020 is nine s.d. of dIM): drop extreme months, leave one year out."""
+    im = pd.read_csv(margin, parse_dates=["Date"]).set_index("Date")["IM"]
+    im.index = pd.DatetimeIndex(im.index).to_period("M").to_timestamp()
+    dd = df.join(np.log(im).diff().rename("dIM"), how="left").loc["2014-01-01":]
+    rob = {}
+    for label, drop in (
+        ("no_2020_03_04", ["2020-03-01", "2020-04-01"]),
+        ("no_crisis_2020_and_2022_03", ["2020-03-01", "2020-04-01", "2022-03-01"]),
+    ):
+        x = dd.copy()
+        x.loc[pd.to_datetime(drop), ["gap", "TB"]] = np.nan
+        r = {}
+        for yn in ("gap", "TB"):
+            regs = {"dIM": (x["dIM"], 1), "dVIX": (x["dVIX"], 1)}
+            a = ch.summed(x[yn], regs, "dIM")
+            cs = ch.circular_shift(x[yn], regs, "dIM")
+            med = ch.mediated_share(x[yn], {"dVIX": (x["dVIX"], 1)}, {"dIM": (x["dIM"], 1)}, n_boot=2000, seed=72)
+            r[yn] = {
+                "dIM_sum": a["sum"],
+                "t": a["t_hac"],
+                "p_shift": cs["p_upper"],
+                "share": med["share"],
+                "ci90": med["ci90"],
+                "vix_without": med["focal_sum_without"],
+                "vix_with": med["focal_sum_with"],
+                "n": a["n"],
+            }
+        rob[label] = r
+    loyo = []
+    for yr in range(2014, 2026):
+        x = dd.copy()
+        x.loc[x.index.year == yr, ["gap"]] = np.nan
+        a = ch.summed(x["gap"], {"dIM": (x["dIM"], 1), "dVIX": (x["dVIX"], 1)}, "dIM")
+        loyo.append((yr, a["sum"], a["t_hac"]))
+    rob["leave_one_year_out_gap"] = loyo
+    return rob
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", required=True)
@@ -111,6 +150,8 @@ def main(argv=None):
     fam = {"C2a_valuation": s["C2"]["gap"]["p_shift_upper"]}
     if a.margin:
         s["C1"] = c1(df, a.margin)
+        with open(out / "c1_robustness_unplanned.json", "w") as f:
+            json.dump(c1_robustness(df, a.margin), f, indent=1)
         fam["C1a_margin"] = s["C1"]["gap"]["p_shift_upper"]
     order = sorted(fam, key=fam.get)
     holm, run = {}, 0.0

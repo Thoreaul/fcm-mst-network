@@ -76,7 +76,7 @@ the primary test.
 
 A robust association is not the same as an explanation: P1 and R3 are robust
 associations that their own pre-registered share tests showed do not account
-for the VIX response (`pnl_funding_results.md`, `lit_channels_results.md`).
+for the VIX response (`pnl_funding_results.md`, `lit_margin_valuation_results.md`).
 
 ## All 37 tests together
 

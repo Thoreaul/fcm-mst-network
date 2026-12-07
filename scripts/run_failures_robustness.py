@@ -1,6 +1,6 @@
 """FCM failure event study and open robustness checks (docs/analysis_plan_events.md).
 
-python scripts/run_events.py --data WORKBOOK --macro macro_monthly.csv --out results/events [--part A|B|all]
+python scripts/run_failures_robustness.py --data WORKBOOK --macro macro_monthly.csv --out results/failures_robustness [--part A|B|all]
 """
 
 from __future__ import annotations
@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from run_mechanism import CONTROLS, load_inputs, m2_sample
+from run_volatility_response import CONTROLS, load_inputs, m2_sample
 
 from fcm_network import events as ev
 from fcm_network import mechanism as me
@@ -174,7 +174,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True)
     ap.add_argument("--macro", required=True)
-    ap.add_argument("--out", default="results/events")
+    ap.add_argument("--out", default="results/failures_robustness")
     ap.add_argument("--part", default="all")
     a = ap.parse_args(argv)
     out = Path(a.out)

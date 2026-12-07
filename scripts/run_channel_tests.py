@@ -1,7 +1,14 @@
-"""Theory-driven loop rounds (docs/analysis_plan_loop1.md, loop2.md, loop3.md).
+"""Channel tests for the bank-minus-nonbank gap (one pre-registered plan each).
 
-python scripts/run_loop.py --round 1 --results RESULTS_DIR --cache CACHE_DIR \
-    --margin-xlsx CFTC_ClearedMarginReport.xlsx --out RESULTS_DIR/loop
+Tests and plans:
+  buffers                docs/analysis_plan_buffers.md
+  addons_options         docs/analysis_plan_addons_options.md
+  intermediaries_dollar  docs/analysis_plan_intermediaries_dollar.md
+  nonbank_heterogeneity  docs/analysis_plan_nonbank_heterogeneity.md
+  client_base            docs/analysis_plan_client_base.md
+
+python scripts/run_channel_tests.py --test client_base --data WORKBOOK --inputs INPUTS_DIR \
+    --results RESULTS_DIR --margin-xlsx INPUTS_DIR/cleared_margin.xlsx --out RESULTS_DIR/channel_tests
 """
 
 from __future__ import annotations
@@ -12,7 +19,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from run_lit_channels import margin_split
+from run_margin_concentration import margin_split
 from scipy import stats
 
 from fcm_network import channels as ch
@@ -49,13 +56,13 @@ def option_share(path) -> pd.Series:
     return ((opt - opt.mean()) / opt.std()).rename("OPT"), opt.rename("OPT_raw")
 
 
-def round1(results: Path, cache: Path, margin_xlsx: str) -> dict:
-    gg = pd.read_csv(results / "mechanism" / "m1_group_growth.csv", index_col=0, parse_dates=True).loc["2002-04-01":"2025-10-01"]
+def addons_options(results: Path, inputs: Path, margin_xlsx: str, data: Path) -> dict:
+    gg = pd.read_csv(results / "volatility_response" / "m1_group_growth.csv", index_col=0, parse_dates=True).loc["2002-04-01":"2025-10-01"]
     base = gg.join(margin_split(margin_xlsx), how="left")
     base["xb"] = np.log1p(base["g_bank1"]) - base["dIM5"]
     base["xn"] = np.log1p(base["g_bank0"]) - base["dIMr"]
     base["xd"] = base["xb"] - base["xn"]
-    opt, opt_raw = option_share(cache / "tff_options_futures.csv")
+    opt, opt_raw = option_share(inputs / "tff_options_futures.csv")
     base = base.join(opt).join(opt_raw)
     s = {"OPT_raw_range": [float(opt_raw.min()), float(opt_raw.max())]}
     for label, drop in (("all", None), ("no_2020_03_04", [("2020-03-01", "2020-04-01")]), ("no_crisis", CRISIS)):
@@ -77,7 +84,39 @@ def round1(results: Path, cache: Path, margin_xlsx: str) -> dict:
         s[label] = r
     s["confirmatory_p"] = {"L1a": s["all"]["xb"]["p_shift_upper"], "L2": s["all"]["L2"]["p_two_sided"]}
     s["holm"] = holm(s["confirmatory_p"])
+    s["unplanned_time_controls"] = _option_time_controls(base.loc["2006-08-01":])
     return s
+
+
+def _option_time_controls(d: pd.DataFrame) -> dict:
+    """Unplanned check: is the option interaction a time trend or a post-2014 break?"""
+    import statsmodels.api as sm
+
+    tr = pd.Series(np.linspace(-1, 1, len(d)), index=d.index)
+    post = pd.Series((d.index >= "2014-07-01").astype(float), index=d.index)
+    b = pd.concat(
+        {
+            "x0": d["dVIX"],
+            "x1": d["dVIX"].shift(1),
+            "s1": d["OPT"].shift(1),
+            "xs0": d["dVIX"] * d["OPT"].shift(1),
+            "xs1": d["dVIX"].shift(1) * d["OPT"].shift(2),
+        },
+        axis=1,
+    )
+
+    def inter(X):
+        m = sm.OLS(d["gap"], sm.add_constant(X), missing="drop").fit(cov_type="HAC", cov_kwds={"maxlags": 5})
+        w = np.array([1.0 if c in ("xs0", "xs1") else 0.0 for c in m.params.index])
+        est = float(w @ m.params.to_numpy())
+        return est, est / float(np.sqrt(w @ m.cov_params().to_numpy() @ w))
+
+    ok = d["OPT"].notna()
+    return {
+        "corr_OPT_time": float(np.corrcoef(d.loc[ok, "OPT"], tr[ok])[0, 1]),
+        "with_trend": inter(b.assign(xt0=d["dVIX"] * tr, xt1=d["dVIX"].shift(1) * tr, t=tr)),
+        "with_2014_break": inter(b.assign(p=post, xp0=d["dVIX"] * post, xp1=d["dVIX"].shift(1) * post)),
+    }
 
 
 def _fred_csv(path: Path) -> pd.Series:
@@ -86,15 +125,15 @@ def _fred_csv(path: Path) -> pd.Series:
     return pd.Series(pd.to_numeric(d["v"], errors="coerce").to_numpy(), index=pd.to_datetime(d["Date"]))
 
 
-def round2(results: Path, cache: Path, margin_xlsx: str) -> dict:
-    from run_mechanism import load_inputs
+def intermediaries_dollar(results: Path, inputs: Path, margin_xlsx: str, data: Path) -> dict:
+    from run_volatility_response import load_inputs
 
     from fcm_network import mechanism as me
 
-    gg = pd.read_csv(results / "mechanism" / "m1_group_growth.csv", index_col=0, parse_dates=True).loc["2002-04-01":"2025-09-01"]
+    gg = pd.read_csv(results / "volatility_response" / "m1_group_growth.csv", index_col=0, parse_dates=True).loc["2002-04-01":"2025-09-01"]
     q = gg[["gap", "dVIX"]].resample("QS").sum(min_count=3)
-    a = _fred_csv(cache / "BOGZ1FL664090005Q.csv")
-    li = _fred_csv(cache / "BOGZ1FL664190005Q.csv")
+    a = _fred_csv(inputs / "BOGZ1FL664090005Q.csv")
+    li = _fred_csv(inputs / "BOGZ1FL664190005Q.csv")
     lev = a / (a - li)
     q["dLev"] = np.log(lev).diff().reindex(q.index)
     for k in (2, 3, 4):
@@ -113,12 +152,12 @@ def round2(results: Path, cache: Path, margin_xlsx: str) -> dict:
         k1["dVIX_coef_without_dLev"] = without
         k1["dVIX_coef_with_dLev"] = ch.summed(d["gap"], regs, "dVIX")["sum"]
         s[label] = {"K1": k1}
-    cfg, panel, attrs, sw, shocks, df = load_inputs(str(cache / "fcm_panel.xls"), str(cache / "macro_monthly.csv"))
+    cfg, panel, attrs, sw, shocks, df = load_inputs(str(data), str(inputs / "macro_monthly.csv"))
     p = panel[["ID_For", "Date", "O", "growth Absolute Value O"]].merge(
         attrs[["ID_For", "Date", "bank", "foreign"]].drop_duplicates(["ID_For", "Date"]), on=["ID_For", "Date"], how="left"
     )
     gF = me.group_growth(p[p["bank"] == 1], "foreign")["gap"].loc["2006-02-01":"2025-10-01"]
-    f = pd.read_csv(cache / "fred_pnl_funding_daily.csv", index_col=0, parse_dates=True)["DTWEXBGS"]
+    f = pd.read_csv(inputs / "fred_pnl_funding_daily.csv", index_col=0, parse_dates=True)["DTWEXBGS"]
     dUSD = np.log(ch.month_end(f)).diff().reindex(gF.index)
     x = shocks["dVIX"].reindex(gF.index)
     s["corr_dUSD_dVIX"] = float(pd.concat([dUSD, x], axis=1).corr().iloc[0, 1])
@@ -136,9 +175,9 @@ def round2(results: Path, cache: Path, margin_xlsx: str) -> dict:
     return s
 
 
-def round3(results: Path, cache: Path, margin_xlsx: str) -> dict:
-    from run_lit_channels import workbook_fields
-    from run_mechanism import load_inputs
+def nonbank_heterogeneity(results: Path, inputs: Path, margin_xlsx: str, data: Path) -> dict:
+    from run_margin_concentration import workbook_fields
+    from run_volatility_response import load_inputs
 
     from fcm_network import mechanism as me
     from fcm_network import quality as qu
@@ -146,8 +185,8 @@ def round3(results: Path, cache: Path, margin_xlsx: str) -> dict:
     from fcm_network.io import load_main_data
     from fcm_network.panel import build_panel
 
-    data = str(cache / "fcm_panel.xls")
-    cfg, panel, attrs, sw, shocks, df = load_inputs(data, str(cache / "macro_monthly.csv"))
+    data = str(data)
+    cfg, panel, attrs, sw, shocks, df = load_inputs(data, str(inputs / "macro_monthly.csv"))
     _, rep = build_panel(load_main_data(data), cfg)
     f = workbook_fields(data, rep.links, ["Total Amount of Retail Forex Obligation"])
     retail_ids = set(f.loc[f["Total Amount of Retail Forex Obligation"] > 0, "ID_For"])
@@ -173,11 +212,11 @@ def round3(results: Path, cache: Path, margin_xlsx: str) -> dict:
     return s
 
 
-def buffer_round(results: Path, cache: Path, margin_xlsx: str) -> dict:
+def buffers(results: Path, inputs: Path, margin_xlsx: str, data: Path) -> dict:
     import statsmodels.api as sm
-    from run_mechanism import load_inputs
+    from run_volatility_response import load_inputs
 
-    cfg, panel, attrs, sw, shocks, df = load_inputs(str(cache / "fcm_panel.xls"), str(cache / "macro_monthly.csv"))
+    cfg, panel, attrs, sw, shocks, df = load_inputs(str(data), str(inputs / "macro_monthly.csv"))
     c = pd.read_excel(margin_xlsx)
     c.columns = [x.replace("\n", " ") for x in c.columns]
     c["Date"] = pd.to_datetime(c["Business Date"]).dt.to_period("M").dt.to_timestamp()
@@ -218,16 +257,16 @@ def buffer_round(results: Path, cache: Path, margin_xlsx: str) -> dict:
     return s
 
 
-def round456(results: Path, cache: Path, margin_xlsx: str) -> dict:
-    gg = pd.read_csv(results / "mechanism" / "m1_group_growth.csv", index_col=0, parse_dates=True).loc["2002-04-01":"2025-10-01"]
-    fl = pd.read_csv(results / "quality" / "q1_dollar_flows.csv", index_col=0, parse_dates=True)
+def client_base(results: Path, inputs: Path, margin_xlsx: str, data: Path) -> dict:
+    gg = pd.read_csv(results / "volatility_response" / "m1_group_growth.csv", index_col=0, parse_dates=True).loc["2002-04-01":"2025-10-01"]
+    fl = pd.read_csv(results / "flows_capital_timing" / "q1_dollar_flows.csv", index_col=0, parse_dates=True)
     d = gg.join(fl[["TB"]])
-    ci = pd.read_csv(cache / "CILDCBW027SBOG.csv", parse_dates=["Date"]).set_index("Date").iloc[:, 0]
+    ci = pd.read_csv(inputs / "CILDCBW027SBOG.csv", parse_dates=["Date"]).set_index("Date").iloc[:, 0]
     d["dCI"] = np.log(ch.month_end(pd.to_numeric(ci, errors="coerce"))).diff().reindex(d.index)
-    mac = pd.read_csv(cache / "macro_monthly.csv", parse_dates=["Date"]).set_index("Date")
+    mac = pd.read_csv(inputs / "macro_monthly.csv", parse_dates=["Date"]).set_index("Date")
     ff = mac["FEDFUNDS"].reindex(d.index)
     d["FF"] = (ff - ff.mean()) / ff.std()
-    t = pd.read_csv(cache / "disagg_commodities.csv", dtype={"cftc_contract_market_code": str}, parse_dates=["date"])
+    t = pd.read_csv(inputs / "disagg_commodities.csv", dtype={"cftc_contract_market_code": str}, parse_dates=["date"])
     t["month"] = t["date"].dt.to_period("M").dt.to_timestamp()
     t["gross"] = t["prod_merc_positions_long"] + t["prod_merc_positions_short"]
     last = t.sort_values("date").groupby(["cftc_contract_market_code", "month"]).tail(1)
@@ -266,22 +305,28 @@ def round456(results: Path, cache: Path, margin_xlsx: str) -> dict:
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--round", type=int, required=True)
+    ap.add_argument("--test", choices=sorted(TESTS), required=True)
+    ap.add_argument("--data", required=True)
     ap.add_argument("--results", required=True)
-    ap.add_argument("--cache", required=True)
+    ap.add_argument("--inputs", required=True)
     ap.add_argument("--margin-xlsx", required=True)
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    fn = ROUNDS[a.round]
-    s = fn(Path(a.results), Path(a.cache), a.margin_xlsx)
-    with open(out / f"loop_round{a.round}_summary.json", "w") as f:
+    s = TESTS[a.test](Path(a.results), Path(a.inputs), a.margin_xlsx, Path(a.data))
+    with open(out / f"{a.test}_summary.json", "w") as f:
         json.dump(s, f, indent=2, default=lambda o: o.item() if hasattr(o, "item") else str(o))
     return s
 
 
-ROUNDS: dict = {0: buffer_round, 1: round1, 2: round2, 3: round3, 456: round456}
+TESTS: dict = {
+    "buffers": buffers,
+    "addons_options": addons_options,
+    "intermediaries_dollar": intermediaries_dollar,
+    "nonbank_heterogeneity": nonbank_heterogeneity,
+    "client_base": client_base,
+}
 
 if __name__ == "__main__":
     main()

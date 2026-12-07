@@ -61,8 +61,9 @@ Definitions and derivations are in [`docs/methodology.md`](docs/methodology.md).
 ## Main results
 
 All claims below come from tests whose plans were written and hashed before the
-tests were run (`docs/analysis_plan*.md`, hashes in
-`results/study/plan_sha256.txt`), and every test was first checked on simulated
+tests were run (plans in `docs/analysis_plan_*.md`, hashes and the order in
+which they were written in [`docs/preregistration.md`](docs/preregistration.md)),
+and every test was first checked on simulated
 data for false-positive rate and power. Only aggregate estimates are shown; no
 FCM-level data are published. Panel: CFTC *Financial Data for FCMs*, 2002-03 to
 2025-10, 179 FCMs.
@@ -81,9 +82,15 @@ between the two groups.
 **Figure 1.** (a) In each non-overlapping 36-month window, bank-bank minus
 bank-nonbank correlation of FCM growth after removing market,
 broker-dealer-group and foreign-group factors with firm-specific loadings
-(the structural null); filled points have window p < 0.05. The excess is
-positive in all 7 windows; pooled, calibration-corrected p < 1e-5 (the
-smallest attainable). (b)
+(the structural null). The excess is positive in all 7 windows. The
+confirmatory test pools the 7 windows (Fisher's method, calibrated on
+simulated confounded data): p < 1e-5, the smallest attainable. Filled points
+mark windows that are also significant on their own; most are not, because a
+single window has only 36 months, so the per-window test has little power even
+when the effect is real. The evidence is the consistency across windows, not
+any one window: in simulation the pooled test detects a moderate bank factor
+(loading 0.25) in 94% of samples, while keeping a 4% false-positive rate when
+bank status is confounded with broker-dealer status and foreign parent. (b)
 Response of the bank-minus-nonbank growth gap to a change in log VIX, by
 months after the shock (local projections, 95% Newey-West intervals,
 2002-04 to 2025-10). A one-s.d. VIX shock widens the gap by about 3.2
@@ -121,7 +128,7 @@ variable masks part of the response.
 2. The increase is concentrated at the five largest clearing firms, all bank
    affiliated: their share of customer futures margin rises with VIX
    (t = 2.5), and the gap moves with margin at those firms (+0.51,
-   Holm-corrected within its round p = 0.017) and not with margin elsewhere
+   Holm-corrected within its test family p = 0.017) and not with margin elsewhere
    (-0.006).
 3. Bank FCMs' customers post that margin as new cash: clearing-house margin
    accounts for 64-82% of the bank inflow after VIX shocks, and there is no
@@ -190,18 +197,18 @@ mechanism rests on aggregate margin and position data; client-level evidence
 is not public.
 
 Full write-ups: [`study_results.md`](docs/study_results.md),
-[`bank_cluster_results.md`](docs/bank_cluster_results.md),
-[`mechanism_results.md`](docs/mechanism_results.md),
-[`quality_results.md`](docs/quality_results.md),
-[`events_results.md`](docs/events_results.md),
-[`channels_results.md`](docs/channels_results.md),
+[`bank_clustering_results.md`](docs/bank_clustering_results.md),
+[`volatility_response_results.md`](docs/volatility_response_results.md),
+[`flows_capital_timing_results.md`](docs/flows_capital_timing_results.md),
+[`failures_robustness_results.md`](docs/failures_robustness_results.md),
+[`margin_valuation_results.md`](docs/margin_valuation_results.md),
 [`pnl_funding_results.md`](docs/pnl_funding_results.md),
-[`lit_channels_results.md`](docs/lit_channels_results.md),
+[`margin_concentration_results.md`](docs/margin_concentration_results.md),
 [`rates_clients_results.md`](docs/rates_clients_results.md),
-[`loop1_results.md`](docs/loop1_results.md),
-[`loop2_results.md`](docs/loop2_results.md),
-[`loop3_results.md`](docs/loop3_results.md),
-[`loop456_results.md`](docs/loop456_results.md).
+[`addons_options_results.md`](docs/addons_options_results.md),
+[`intermediaries_dollar_results.md`](docs/intermediaries_dollar_results.md),
+[`nonbank_heterogeneity_results.md`](docs/nonbank_heterogeneity_results.md),
+[`buffers_client_base_results.md`](docs/buffers_client_base_results.md).
 
 ## Quick start
 
@@ -232,6 +239,43 @@ core) and takes roughly 10 minutes on 2 cores; it parallelises across cores. Par
 window length, filters, etc. The exact configuration of each run is saved as
 `results/config_used.yaml`.
 
+## Reproducing the study
+
+The whole analysis is one pipeline of 12 stages; each stage answers one
+question with one pre-registered plan, and later stages read earlier stages'
+outputs.
+
+```bash
+# 1. public inputs (FRED, CFTC public reporting API); the CFTC Cleared Margin
+#    workbook must be saved from the CFTC website by hand (see the script header)
+python scripts/fetch_public_data.py --out inputs \
+       --cleared-margin-xlsx "/path/to/CFTC ClearedMarginReport Data.xlsx"
+
+# 2. all stages, from the FCM workbook (not distributed) and the public inputs
+python scripts/run_pipeline.py --data "$FCM_DATA" --inputs inputs --results results
+
+python scripts/run_pipeline.py --list                       # stages and their questions
+python scripts/run_pipeline.py ... --from margin_valuation  # resume from a stage
+python scripts/run_pipeline.py ... --only global_correction figures
+```
+
+| stage | question |
+|---|---|
+| `networks_and_factors` | how many common factors; is there a dominant FCM; do crises tighten co-movement |
+| `bank_clustering` | do bank FCMs co-move beyond size, broker-dealer status and foreign parent |
+| `volatility_response` | do bank FCMs' funds respond more to volatility shocks |
+| `flows_capital_timing` | is it a transfer between groups; does capital matter; does the response follow the shock |
+| `failures_robustness` | do non-bank FCMs lose funds when a non-bank FCM fails; robustness checks |
+| `margin_valuation` | does clearing-house margin or Treasury valuation explain the response |
+| `pnl_funding` | do customer P&L or funding liquidity explain the rest |
+| `margin_concentration` | is the margin at the largest clearing firms; buffers, deposits, capacity |
+| `rates_clients` | Treasury volatility and leveraged-fund positions |
+| `channel_tests` | add-ons, options, intermediaries, the dollar, non-bank heterogeneity, buffers, client base |
+| `global_correction` | which results survive correction across all 37 confirmatory tests |
+| `figures` | the README figures, from aggregate results only |
+
+Seeds are fixed, so a rerun reproduces every reported number.
+
 ## Outputs
 
 | file | content |
@@ -257,7 +301,7 @@ window length, filters, etc. The exact configuration of each run is saved as
 pytest
 ```
 
-194 tests. Most check results against known answers:
+197 tests. Most check results against known answers:
 
 * the star scores 1 and the path is the minimum for every tree-level index;
   random trees fall in between; closed forms match eigenvalue computations;
@@ -300,19 +344,21 @@ src/fcm_network/   package (io, panel, concentration, windows, network,
                    fastnet, validation, centrality, topology,
                    share_centrality, econometrics, plotting, pipeline,
                    cli, synthetic, factors, study, power, bankcluster, mechanism,
-                   quality, events, channels)
-scripts/           run_study.py (confirmatory study), run_bank_followup.py (bank cluster),
-                   run_mechanism.py (mechanism), run_quality.py (dollar flows,
-                   capital, timing), run_events.py (FCM failures, robustness),
-                   run_channels.py (margin and valuation channels),
+                   quality, events, channels, multitest)
+scripts/           run_pipeline.py (all stages in order), fetch_public_data.py (public inputs),
+                   run_study.py (confirmatory study), run_bank_clustering.py (bank cluster),
+                   run_volatility_response.py (mechanism), run_flows_capital_timing.py (dollar flows,
+                   capital, timing), run_failures_robustness.py (FCM failures, robustness),
+                   run_margin_valuation.py (margin and valuation channels),
                    run_pnl_funding.py (customer P&L, funding liquidity),
-                   run_lit_channels.py (top-five margin, buffers, deposits),
+                   run_margin_concentration.py (top-five margin, buffers, deposits),
                    run_rates_clients.py (Treasury volatility, leveraged funds),
-                   run_loop.py (theory-driven rounds),
+                   run_channel_tests.py (add-ons, options, intermediaries, buffers, client base),
+                   run_global_correction.py (Holm / Benjamini-Hochberg across all tests),
                    make_readme_figures.py (README figures from aggregate results)
 tests/             pytest suite
 configs/           default parameters
-docs/              methodology, analysis plan, study results
+docs/              methodology, pre-registered plans and their hashes, results by stage
 notebooks/         walkthrough notebook
 data/              raw data goes here (not tracked)
 ```
@@ -322,7 +368,9 @@ data/              raw data goes here (not tracked)
 The FCM workbook used in the study is not distributed with this repository.
 
 * CFTC, *Financial Data for FCMs*: <https://www.cftc.gov/MarketReports/financialfcmdata/index.htm>
-* FRED, CBOE Volatility Index (VIXCLS): <https://fred.stlouisfed.org/series/VIXCLS>
+* FRED, CBOE Volatility Index (VIXCLS) and other macro series: <https://fred.stlouisfed.org/series/VIXCLS>
+* CFTC, Cleared Margin Reports: <https://www.cftc.gov/MarketReports/ClearedMarginReports/index.htm>
+* CFTC, Traders in Financial Futures and Disaggregated Commitments of Traders: <https://publicreporting.cftc.gov>
 
 ## License
 

@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from run_channels import DURATION, load
+from run_margin_valuation import DURATION, load
 
 from fcm_network import channels as ch
 
@@ -23,7 +23,7 @@ CRISIS = [("2008-09-01", "2009-03-01"), ("2020-03-01", "2020-04-01")]
 
 def prepare(results, fred, dgs10, gold, margin):
     df = load(Path(results), dgs10, gold)
-    fl = pd.read_csv(Path(results) / "quality" / "q1_dollar_flows.csv", index_col=0, parse_dates=True)
+    fl = pd.read_csv(Path(results) / "flows_capital_timing" / "q1_dollar_flows.csv", index_col=0, parse_dates=True)
     df = df.join(fl["TN"])
     f = pd.read_csv(fred, parse_dates=["Date"]).set_index("Date")
     me = {c: ch.month_end(pd.to_numeric(f[c], errors="coerce")) for c in ("NASDAQCOM", "DCPF3M", "DTB3", "NFCI", "DCOILWTICO")}

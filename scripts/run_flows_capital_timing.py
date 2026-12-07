@@ -1,7 +1,7 @@
 """Reallocation, capital strength and timing tests (docs/analysis_plan_quality.md).
 
-python scripts/run_quality.py calibrate --data WORKBOOK --macro macro_monthly.csv --out results/quality
-python scripts/run_quality.py run       --data WORKBOOK --macro macro_monthly.csv --out results/quality
+python scripts/run_flows_capital_timing.py calibrate --data WORKBOOK --macro macro_monthly.csv --out results/flows_capital_timing
+python scripts/run_flows_capital_timing.py run       --data WORKBOOK --macro macro_monthly.csv --out results/flows_capital_timing
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from run_mechanism import load_inputs
+from run_volatility_response import load_inputs
 
 from fcm_network import mechanism as me
 from fcm_network import quality as q
@@ -168,7 +168,7 @@ def run(cfg, panel, attrs, shocks, df, out: Path, n_perm=999, seed=31):
     }
 
     # ---- Q3 timing --------------------------------------------------------
-    gg = pd.read_csv(out.parent / "mechanism" / "m1_group_growth.csv", index_col=0, parse_dates=True)
+    gg = pd.read_csv(out.parent / "volatility_response" / "m1_group_growth.csv", index_col=0, parse_dates=True)
     gap, x = gg["gap"], gg["dVIX"]
     s["Q3"] = {
         "Q3a_leads": q.lead_test(gap, x),
@@ -202,7 +202,7 @@ def main(argv=None):
     ap.add_argument("mode", choices=["calibrate", "run"])
     ap.add_argument("--data", default=os.environ.get("FCM_DATA"))
     ap.add_argument("--macro", required=True)
-    ap.add_argument("--out", default="results/quality")
+    ap.add_argument("--out", default="results/flows_capital_timing")
     a = ap.parse_args(argv)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)

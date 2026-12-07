@@ -2,10 +2,10 @@
 
 python scripts/make_readme_figures.py --results RESULTS_DIR --out docs/figures
 
-Inputs (written by the run_* scripts): bank_followup/b1_structural_windows.csv,
-quality/quality_summary.json, events/events_summary_B.json,
-channels/channels_summary.json, lit_channels/lit_channels_summary.json,
-pnl_funding/pnl_funding_summary.json, loop/loop_round456_summary.json,
+Inputs (written by the pipeline stages): bank_clustering/b1_structural_windows.csv,
+flows_capital_timing/quality_summary.json, failures_robustness/events_summary_B.json,
+margin_valuation/channels_summary.json, margin_concentration/lit_channels_summary.json,
+pnl_funding/pnl_funding_summary.json, channel_tests/client_base_summary.json,
 global_correction/tier1_holm.csv, global_correction/tier2_bh.csv.
 """
 
@@ -51,20 +51,20 @@ def letter(ax, s, dx=-0.18):
 
 
 def fig1(r: Path, out: Path):
-    w = pd.read_csv(r / "bank_followup" / "b1_structural_windows.csv")
-    lp = pd.DataFrame(json.loads((r / "quality" / "quality_summary.json").read_text())["Q3"]["lp_path"])
+    w = pd.read_csv(r / "bank_clustering" / "b1_structural_windows.csv")
+    lp = pd.DataFrame(json.loads((r / "flows_capital_timing" / "quality_summary.json").read_text())["Q3"]["lp_path"])
     fig, (a, b) = plt.subplots(1, 2, figsize=(7.2, 2.8), gridspec_kw={"wspace": 0.35})
     x = np.arange(len(w))
     sig = (w["structural_p"] < 0.05).to_numpy()
     a.vlines(x, 0, w["structural_excess"], color=BANK, lw=1.2)
-    a.scatter(x[sig], w["structural_excess"][sig], s=30, color=BANK, zorder=3, label="window p < 0.05")
-    a.scatter(x[~sig], w["structural_excess"][~sig], s=30, facecolor="white", edgecolor=BANK, zorder=3, label="window p ≥ 0.05")
+    a.scatter(x[sig], w["structural_excess"][sig], s=30, color=BANK, zorder=3, label="significant on its own (p < 0.05)")
+    a.scatter(x[~sig], w["structural_excess"][~sig], s=30, facecolor="white", edgecolor=BANK, zorder=3, label="not significant on its own")
     a.axhline(0, color=GREY, lw=0.6)
     a.set_xticks(x)
     a.set_xticklabels([s.split("..")[0][:4] for s in w["window"]])
     a.set_xlabel("36-month window starting")
     a.set_ylabel("bank-bank minus bank-nonbank\ncorrelation, beyond null")
-    a.set_title("Bank FCMs co-move beyond confounders\nin all 7 windows (pooled p < 1e-5)")
+    a.set_title("Excess bank co-movement is positive in all\n7 windows; jointly p < 1e-5")
     a.legend(loc="upper left", fontsize=7, handletextpad=0.2)
     a.set_ylim(0, 0.06)
     a.margins(x=0.06)
@@ -82,16 +82,16 @@ def fig1(r: Path, out: Path):
 
 
 def fig2(r: Path, out: Path):
-    b3 = json.loads((r / "events" / "events_summary_B.json").read_text())["B3"]
+    b3 = json.loads((r / "failures_robustness" / "events_summary_B.json").read_text())["B3"]
     rows = [
         ("VIX", b3["perm"]["dVIX"]["coef"], b3["clustered_t"]["bankxdVIX"]),
         ("gold volatility\nbeyond VIX", b3["perm"]["dGVZ_perp"]["coef"], b3["clustered_t"]["bankxdGVZ_perp"]),
         ("oil volatility\nbeyond VIX", b3["perm"]["dOVX_perp"]["coef"], b3["clustered_t"]["bankxdOVX_perp"]),
     ]
-    ch = json.loads((r / "channels" / "channels_summary.json").read_text())
-    lc = json.loads((r / "lit_channels" / "lit_channels_summary.json").read_text())
+    ch = json.loads((r / "margin_valuation" / "channels_summary.json").read_text())
+    lc = json.loads((r / "margin_concentration" / "lit_channels_summary.json").read_text())
     pf = json.loads((r / "pnl_funding" / "pnl_funding_summary.json").read_text())
-    l4 = json.loads((r / "loop" / "loop_round456_summary.json").read_text())
+    l4 = json.loads((r / "channel_tests" / "client_base_summary.json").read_text())
     med = [
         ("margin, 5 largest firms", lc["R1"]["all"]["gap"]["share_split"], lc["R1"]["all"]["gap"]["share_split_ci90"]),
         ("all customer margin", ch["C1"]["gap"]["mediation"]["share"], ch["C1"]["gap"]["mediation"]["ci90"]),

@@ -1,16 +1,16 @@
 # Mechanism: volatility sensitivity of bank FCMs' customer funds
 
-> **Correction (after the follow-up in [`quality_results.md`](quality_results.md)).**
+> **Correction (after the follow-up in [`flows_capital_timing_results.md`](flows_capital_timing_results.md)).**
 > The tests below stand. Their reading as a reallocation toward bank FCMs
 > (flight to quality) does not: in dollars the bank inflow is not taken from
 > non-bank FCMs (the total rises), and capital strength plays no role. The
 > supported statement is that bank FCMs' customer funds respond more to
 > financial-market volatility, after the shock and without anticipation.
 
-Plan: [`analysis_plan_mechanism.md`](analysis_plan_mechanism.md), written
+Plan: [`analysis_plan_volatility_response.md`](analysis_plan_volatility_response.md), written
 before any test below was run (hash and time in
 `results/study/plan_sha256.txt`). Code: `src/fcm_network/mechanism.py`,
-`scripts/run_mechanism.py`; tests: `tests/test_mechanism.py`. Only aggregate
+`scripts/run_volatility_response.py`; tests: `tests/test_mechanism.py`. Only aggregate
 results are reported.
 
 ## Summary
@@ -99,7 +99,7 @@ contain only 23-27 FCMs (5-7 banks).
 ## How this fits the earlier findings
 
 - Bank and non-bank FCMs form two co-movement groups
-  ([`bank_cluster_results.md`](bank_cluster_results.md)); the volatility factor is
+  ([`bank_clustering_results.md`](bank_clustering_results.md)); the volatility factor is
   the one whose loadings separate them.
 - The mechanism results add a direction: in volatile months funds move toward
   bank FCMs and away from non-banks. A common, volatility-timed reallocation
