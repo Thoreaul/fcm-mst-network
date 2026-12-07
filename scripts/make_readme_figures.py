@@ -1,0 +1,177 @@
+"""Draw the README figures from aggregate results (no FCM-level data).
+
+python scripts/make_readme_figures.py --results RESULTS_DIR --out docs/figures
+
+Inputs (written by the run_* scripts): bank_followup/b1_structural_windows.csv,
+quality/quality_summary.json, events/events_summary_B.json,
+channels/channels_summary.json, lit_channels/lit_channels_summary.json,
+pnl_funding/pnl_funding_summary.json, loop/loop_round456_summary.json,
+global_correction/tier1_holm.csv, global_correction/tier2_bh.csv.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+
+BANK, GREY, ORANGE = "#1f5a99", "#8c8c8c", "#c26a1a"
+
+
+def style():
+    plt.rcParams.update(
+        {
+            "font.size": 9,
+            "axes.titlesize": 9,
+            "axes.labelsize": 9,
+            "legend.fontsize": 8,
+            "xtick.labelsize": 7,
+            "ytick.labelsize": 7,
+            "axes.spines.top": False,
+            "axes.spines.right": False,
+            "axes.titlelocation": "left",
+            "xtick.direction": "out",
+            "ytick.direction": "out",
+            "legend.frameon": False,
+            "savefig.dpi": 400,
+            "savefig.bbox": "tight",
+        }
+    )
+
+
+def letter(ax, s, dx=-0.18):
+    ax.text(dx, 1.02, s, transform=ax.transAxes, fontweight="bold", fontsize=10, va="bottom")
+
+
+def fig1(r: Path, out: Path):
+    w = pd.read_csv(r / "bank_followup" / "b1_structural_windows.csv")
+    lp = pd.DataFrame(json.loads((r / "quality" / "quality_summary.json").read_text())["Q3"]["lp_path"])
+    fig, (a, b) = plt.subplots(1, 2, figsize=(7.2, 2.8), gridspec_kw={"wspace": 0.35})
+    x = np.arange(len(w))
+    sig = (w["structural_p"] < 0.05).to_numpy()
+    a.vlines(x, 0, w["structural_excess"], color=BANK, lw=1.2)
+    a.scatter(x[sig], w["structural_excess"][sig], s=30, color=BANK, zorder=3, label="window p < 0.05")
+    a.scatter(x[~sig], w["structural_excess"][~sig], s=30, facecolor="white", edgecolor=BANK, zorder=3, label="window p ≥ 0.05")
+    a.axhline(0, color=GREY, lw=0.6)
+    a.set_xticks(x)
+    a.set_xticklabels([s.split("..")[0][:4] for s in w["window"]])
+    a.set_xlabel("36-month window starting")
+    a.set_ylabel("bank-bank minus bank-nonbank\ncorrelation, beyond null")
+    a.set_title("Bank FCMs co-move beyond confounders\nin all 7 windows (pooled p < 1e-5)")
+    a.legend(loc="upper left", fontsize=7, handletextpad=0.2)
+    a.set_ylim(0, 0.06)
+    a.margins(x=0.06)
+    letter(a, "a")
+    b.errorbar(lp["h"], lp["coef"], yerr=1.96 * lp["se"], fmt="o", color=BANK, ms=4, capsize=0, lw=1)
+    b.axhline(0, color=GREY, lw=0.6)
+    b.set_xlabel("months after the VIX shock")
+    b.set_ylabel("gap response per unit\nchange in log VIX")
+    b.set_title("The gap opens after the shock and\npartly reverses by month 3")
+    b.set_xticks(range(7))
+    b.margins(x=0.06)
+    letter(b, "b")
+    fig.savefig(out / "fig1_clustering_and_timing.png")
+    plt.close(fig)
+
+
+def fig2(r: Path, out: Path):
+    b3 = json.loads((r / "events" / "events_summary_B.json").read_text())["B3"]
+    rows = [
+        ("VIX", b3["perm"]["dVIX"]["coef"], b3["clustered_t"]["bankxdVIX"]),
+        ("gold volatility\nbeyond VIX", b3["perm"]["dGVZ_perp"]["coef"], b3["clustered_t"]["bankxdGVZ_perp"]),
+        ("oil volatility\nbeyond VIX", b3["perm"]["dOVX_perp"]["coef"], b3["clustered_t"]["bankxdOVX_perp"]),
+    ]
+    ch = json.loads((r / "channels" / "channels_summary.json").read_text())
+    lc = json.loads((r / "lit_channels" / "lit_channels_summary.json").read_text())
+    pf = json.loads((r / "pnl_funding" / "pnl_funding_summary.json").read_text())
+    l4 = json.loads((r / "loop" / "loop_round456_summary.json").read_text())
+    med = [
+        ("margin, 5 largest firms", lc["R1"]["all"]["gap"]["share_split"], lc["R1"]["all"]["gap"]["share_split_ci90"]),
+        ("all customer margin", ch["C1"]["gap"]["mediation"]["share"], ch["C1"]["gap"]["mediation"]["ci90"]),
+        ("bank C&I lending", l4["all"]["D1_gap"]["share"], l4["all"]["D1_gap"]["share_ci90"]),
+        ("large-bank deposits", lc["R3"]["all"]["gap"]["share"], lc["R3"]["all"]["gap"]["share_ci90"]),
+        ("CP minus T-bill spread", pf["all_months"]["F1_dFS_gap"]["share"], pf["all_months"]["F1_dFS_gap"]["share_ci90"]),
+        ("stock return (P&L)", pf["all_months"]["P1_rE_gap"]["share"], pf["all_months"]["P1_rE_gap"]["share_ci90"]),
+    ]
+    fig, (a, b) = plt.subplots(1, 2, figsize=(7.0, 2.9), gridspec_kw={"wspace": 0.75, "width_ratios": [1, 1.25]})
+    y = np.arange(len(rows))[::-1]
+    for yi, (_, cf, t) in zip(y, rows, strict=True):
+        a.errorbar(cf, yi, xerr=1.96 * abs(cf / t), fmt="o", color=BANK if abs(t) > 1.96 else GREY, ms=4, capsize=0, lw=1)
+    a.axvline(0, color=GREY, lw=0.6)
+    a.set_yticks(y)
+    a.set_yticklabels([r_[0] for r_ in rows])
+    a.set_xlabel("bank x shock coefficient (95% CI)")
+    a.set_title("Bank FCMs respond to VIX;\ngold weaker, oil not at all")
+    a.margins(y=0.15)
+    letter(a, "a", -0.55)
+    y = np.arange(len(med))[::-1]
+    for yi, (_, s, ci) in zip(y, med, strict=True):
+        b.errorbar(
+            s * 100, yi, xerr=[[(s - ci[0]) * 100], [(ci[1] - s) * 100]], fmt="o", color=BANK if ci[0] > 0 else GREY, ms=4, capsize=0, lw=1
+        )
+    b.axvline(0, color=GREY, lw=0.6)
+    b.set_yticks(y)
+    b.set_yticklabels([m[0] for m in med])
+    b.set_xlabel("share of gap's VIX response explained, %")
+    b.set_title("Only clearing-house margin explains\na significant share")
+    b.margins(y=0.1)
+    letter(b, "b", -0.62)
+    fig.savefig(out / "fig2_volatility_and_margin.png")
+    plt.close(fig)
+
+
+def fig3(r: Path, out: Path):
+    t1 = pd.read_csv(r / "global_correction" / "tier1_holm.csv")
+    t2 = pd.read_csv(r / "global_correction" / "tier2_bh.csv")
+    t1["adj"], t1["tier"] = t1["holm_tier1"], "core"
+    t2["adj"], t2["tier"] = t2[["bh_shift", "bh_hac"]].max(axis=1), "mech"
+    d = pd.concat([t1[["test", "adj", "tier"]], t2[["test", "adj", "tier"]]])
+    d["test"] = d["test"].str.replace(" (structural null, calibrated)", " (structural null)", regex=False)
+    d = d.sort_values(["tier", "adj"], ascending=[True, False]).reset_index(drop=True)
+    fig, ax = plt.subplots(figsize=(6.0, 6.6))
+    yy = np.arange(len(d))
+    adj = np.clip(d["adj"].to_numpy(), 1e-4, 1)
+    for yi, v, t in zip(yy, adj, d["tier"], strict=True):
+        c = BANK if t == "core" else ORANGE
+        ax.scatter(v, yi, s=26, color=c if v < 0.05 else "white", edgecolor=c, zorder=3)
+    ax.axvline(0.05, color=GREY, ls="--", lw=0.8)
+    ax.set_xscale("log")
+    ax.set_xlim(5e-5, 1.6)
+    ax.set_xticks([1e-4, 1e-3, 1e-2, 0.05, 1])
+    ax.set_xticklabels(["≤0.0001", "0.001", "0.01", "0.05", "1"])
+    ax.set_yticks(yy)
+    ax.set_yticklabels(d["test"])
+    ncore = int((d["tier"] == "core").sum())
+    ax.axhline(ncore - 0.5, color=GREY, lw=0.5)
+    ax.text(1.2e-3, ncore - 1.5, "core findings (17 tests, Holm)", color=BANK, va="center", fontsize=8)
+    ax.text(1.5e-4, len(d) - 1.2, "mechanism search (20 tests,\nBenjamini-Hochberg)", color=ORANGE, va="top", fontsize=8)
+    ax.set_xlabel("adjusted p-value")
+    ax.set_title("Results surviving correction across all 37 tests (filled)")
+    ax.margins(y=0.015)
+    fig.savefig(out / "fig3_multiple_testing.png")
+    plt.close(fig)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--results", required=True)
+    ap.add_argument("--out", default="docs/figures")
+    a = ap.parse_args(argv)
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    style()
+    r = Path(a.results)
+    fig1(r, out)
+    fig2(r, out)
+    fig3(r, out)
+
+
+if __name__ == "__main__":
+    main()

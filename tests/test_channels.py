@@ -54,3 +54,17 @@ def test_tsmom_uses_only_past_returns():
     assert np.isnan(t.iloc[11]) and not np.isnan(t.iloc[12])
     # month 15: past 12 months of 'a' are +0.01 x 12 -> long, return -0.02; 'b' long +0.01
     assert abs(t.iloc[15] - (-0.02 + 0.01) / 2) < 1e-12
+
+
+def test_interaction_detects_state_dependence():
+    rng = np.random.default_rng(5)
+    n = 200
+    idx = pd.date_range("2005-01-01", periods=n, freq="MS")
+    s = pd.Series(np.cumsum(rng.standard_normal(n)) * 0.2, index=idx)
+    s = (s - s.mean()) / s.std()
+    x = pd.Series(rng.standard_normal(n), index=idx)
+    y = 0.3 * x + 0.4 * x * s.shift(1).fillna(0) + pd.Series(rng.standard_normal(n), index=idx) * 0.3
+    r = ch.interaction_test(y, x, s)
+    assert r["sum"] > 0.25 and r["p_upper"] < 0.05
+    y0 = 0.3 * x + pd.Series(rng.standard_normal(n), index=idx) * 0.3
+    assert ch.interaction_test(y0, x, s)["p_upper"] > 0.01

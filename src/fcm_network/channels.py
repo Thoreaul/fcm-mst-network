@@ -115,3 +115,37 @@ def tsmom(returns: pd.DataFrame, lookback: int = 12) -> pd.Series:
     past = returns.rolling(lookback, min_periods=lookback).sum().shift(1)
     pnl = np.sign(past) * returns
     return pnl.mean(axis=1, skipna=False).rename("TSMOM")
+
+
+def _interaction_fit(y: pd.Series, x: pd.Series, s: pd.Series, hac: int = 5):
+    d = pd.concat(
+        {"y": y, "x0": x, "x1": x.shift(1), "s1": s.shift(1), "xs0": x * s.shift(1), "xs1": x.shift(1) * s.shift(2)}, axis=1
+    ).dropna()
+    m = sm.OLS(d["y"], sm.add_constant(d.drop(columns="y"))).fit(cov_type="HAC", cov_kwds={"maxlags": hac})
+    w = np.array([1.0 if c in ("xs0", "xs1") else 0.0 for c in m.params.index])
+    est = float(w @ m.params.to_numpy())
+    se = float(np.sqrt(w @ m.cov_params().to_numpy() @ w))
+    return est, se, int(m.nobs)
+
+
+def interaction_test(y: pd.Series, x: pd.Series, s: pd.Series, min_shift: int = 12) -> dict:
+    """Does the response of y to x (lags 0, 1) grow with the lagged state s?
+
+    Statistic: sum of the x(t) s(t-1) and x(t-1) s(t-2) coefficients, with s(t-1)
+    and x(t), x(t-1) as controls. Null: s circularly shifted over its own sample.
+    """
+    est, se, n = _interaction_fit(y, x, s)
+    span = s.dropna()
+    null = []
+    for k in range(min_shift, len(span) - min_shift + 1):
+        sr = pd.Series(np.roll(span.to_numpy(), k), index=span.index)
+        null.append(_interaction_fit(y, x, sr)[0])
+    null = np.array(null)
+    return {
+        "sum": est,
+        "se_hac": se,
+        "t_hac": est / se,
+        "n": n,
+        "p_upper": float((1 + (null >= est).sum()) / (1 + len(null))),
+        "p_lower": float((1 + (null <= est).sum()) / (1 + len(null))),
+    }

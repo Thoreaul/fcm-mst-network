@@ -1,0 +1,34 @@
+# Loop round 3: liquidity-constrained clients at non-bank FCMs
+
+Plan: [`analysis_plan_loop3.md`](analysis_plan_loop3.md) (hash in
+`results/study/plan_sha256.txt`). Code: `scripts/run_loop.py --round 3`.
+
+## Summary
+
+Neither prediction is supported. Within non-bank FCMs, neither those with
+retail clients nor the smaller ones lose more customer funds after VIX shocks.
+The round-1 pattern (non-bank customer funds lag clearing-house margin) is
+therefore general across non-bank FCMs, not concentrated in retail or small
+firms.
+
+## Results (115 non-bank FCMs, 11,208 FCM-months; 999 permutations)
+
+| test | sample | coefficient x dVIX | t | one-sided p |
+|---|---|---|---|---|
+| N1 retail (17 FCMs ever reporting retail forex obligations), < 0 | all months | -0.011 | -0.4 | 0.39 |
+| N1 | without crises | -0.036 | -1.2 | 0.17 |
+| N2 FCM size (s.d. units), > 0 | all months | -0.010 | -0.7 | 0.71 |
+| N2 | without crises | -0.015 | -1.0 | 0.79 |
+
+Holm over N1 and N2: 0.79 and 0.79.
+
+## What the three rounds add
+
+1. Bank FCMs' customer funds rise about one for one with clearing-house margin
+   at the largest firms; there is no sign of add-ons or pre-funding beyond it.
+2. Non-bank customer funds fall behind the margin required at the other
+   clearing firms; this holds across non-bank FCMs, not only retail or small
+   ones.
+3. Higher institutional option holdings go with a smaller volatility response
+   (significant after Holm; measure narrow).
+4. Not supported: broker-dealer leverage, the dollar, retail orientation, size.

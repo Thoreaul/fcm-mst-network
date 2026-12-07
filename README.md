@@ -58,84 +58,150 @@ flowchart LR
 
 Definitions and derivations are in [`docs/methodology.md`](docs/methodology.md).
 
-## Findings so far
+## Main results
 
-The confirmatory study follows a plan fixed before the tests were run
-([`docs/analysis_plan.md`](docs/analysis_plan.md)); every test was first
-checked on simulated windows matched to the data for false-positive rate and
-power. Full results: [`docs/study_results.md`](docs/study_results.md). Panel
-2002-03 to 2025-10, domestic customer funds, 179 FCMs; inference on the 7
-non-overlapping 36-month windows, Holm-adjusted over the five confirmatory tests.
+All claims below come from tests whose plans were written and hashed before the
+tests were run (`docs/analysis_plan*.md`, hashes in
+`results/study/plan_sha256.txt`), and every test was first checked on simulated
+data for false-positive rate and power. Only aggregate estimates are shown; no
+FCM-level data are published. Panel: CFTC *Financial Data for FCMs*, 2002-03 to
+2025-10, 179 FCMs.
 
-1. **Stock concentration rose in the domestic segment.** Top-8 share of
-   domestic segregated funds went from 0.56 to 0.71, top-4 from 0.37 to 0.50,
-   HHI from 0.055 to 0.087. The foreign segment was concentrated throughout.
-2. **Co-movement has more than one common factor** (Holm p < 1e-7). Parallel
-   analysis finds 3 to at least 6 factors per window until 2020 and 1 in
-   2020-2023. One factor tracks changes in VIX (t = -5.5), another is seasonal.
-3. **Bank and non-bank FCMs form two co-movement groups.** Bank-affiliated
-   FCMs co-move more with each other than with non-banks, and non-banks more with
-   each other, with cross-type pairs the least correlated. Because bank
-   affiliation overlaps with broker-dealer registration and foreign ownership, the
-   claim rests on tests that model those attributes, size and each firm's factor
-   exposure explicitly and were calibrated first: a structural null (excess
-   positive in 7/7 windows, calibrated p < 1e-5) and a dyadic regression with
-   double semi-partialling QAP (coefficient positive in 7/7, calibrated
-   p < 1e-5). It survives dropping any single FCM, the largest banks or any parent
-   country, holds in all 192 specifications tried, before and after 2014, and
-   after removing VIX, interest-rate and farm-price shocks. Details:
-   [`docs/bank_cluster_results.md`](docs/bank_cluster_results.md).
-4. **Mechanism: bank FCMs' customer funds are more sensitive to equity and
-   gold volatility.** After a rise in VIX, customer funds grow faster at bank
-   FCMs than at non-banks (a one-s.d. shock widens the gap by about 3.2
-   percentage points over two months; circular-shift p = 0.004). In a two-way
-   fixed-effects panel the bank response survives controls for size,
-   broker-dealer status, foreign parent, interest rates, swap clearing and
-   capital strength (label-permutation p = 0.006, calibrated beforehand); it
-   extends to gold volatility orthogonal to VIX (p = 0.02) but not to oil
-   volatility (p = 0.78). The response follows the shock, without anticipation
-   (leads p = 0.61) or feedback (p = 0.49). Flight to quality is not supported:
-   in dollars the bank inflow is not taken from non-banks, capital strength
-   plays no role (p = 0.47), and after the failures of Refco, MF Global and
-   Peregrine the remaining non-bank FCMs did not lose funds (p = 0.92; an
-   outflow of 0.9% of all funds would have been detected). This sensitivity is
-   a separate finding from finding 3: the bank cluster survives removing VIX
-   shocks. Bank FCMs' inflows track customer initial margin at the clearing
-   houses (Holm p = 0.017), which accounts for 64-81% of their response to VIX;
-   it accounts for less of the bank-minus-nonbank gap (48%, or about a fifth
-   outside March 2020), and Treasury valuation effects are not found (p = 0.68).
-   Customer P&L moves the gap with the stock market but offsets rather than
-   explains the volatility response, and funding stress matters only in the
-   2008 and 2020 crises. Details: [`docs/mechanism_results.md`](docs/mechanism_results.md),
-   [`docs/quality_results.md`](docs/quality_results.md),
-   [`docs/events_results.md`](docs/events_results.md),
-   [`docs/channels_results.md`](docs/channels_results.md),
-   [`docs/pnl_funding_results.md`](docs/pnl_funding_results.md).
-5. **Crises tighten co-movement beyond the market factor** (Holm p = 0.017).
-   Windows with more crisis months have shorter trees than a one-factor model
-   with the same average correlation predicts. The extra tightening is captured
-   by the additional common factors.
-6. **Larger FCMs are more central, but this is not shown to exceed the factor
-   structure** (Holm p = 0.24; inconclusive given moderate power). The 2014
-   break test is inconclusive (4 vs 3 windows).
-7. **What this design cannot show.** Degree centralization has almost no power
-   at T = 36 (a planted single leader is found in 5-15% of simulated windows), so
-   the data neither show nor rule out a dominant FCM. Tree length against a
-   fitted k-factor null is too sensitive to the null's correlation level to be
-   used for confirmatory claims. An undirected MST cannot say which FCM drives
-   another.
+**In one sentence.** Bank-affiliated and non-bank FCMs form two co-movement
+groups because they serve different clients: bank FCMs' customer funds follow
+clearing-house margin on financial futures, which rises with equity volatility
+and concentrates at the largest bank-affiliated clearing firms, while non-bank
+FCMs' funds follow commodity hedging activity; customers do not move money
+between the two groups.
 
-Earlier exploratory results (one-factor nulls, Pearson vs Spearman, the
-VIX-HHI Granger tests and the failure event study) are kept in `results/` of
-each run and are not used for claims above.
+### 1. Two co-movement groups, and a response that follows volatility
 
-<!-- After running on the real data:
-     cp results/figures/*.png docs/figures/ and uncomment the figures below.
-![Concentration](docs/figures/concentration.png)
-![Degree centralization vs null models](docs/figures/degree_centralization_vs_null.png)
-![Share vs degree](docs/figures/share_degree_rank_corr_market_residual.png)
-![Peak MST](docs/figures/mst_peak_centralization.png)
--->
+![Figure 1](docs/figures/fig1_clustering_and_timing.png)
+
+**Figure 1.** (a) In each non-overlapping 36-month window, bank-bank minus
+bank-nonbank correlation of FCM growth after removing market,
+broker-dealer-group and foreign-group factors with firm-specific loadings
+(the structural null); filled points have window p < 0.05. The excess is
+positive in all 7 windows; pooled, calibration-corrected p < 1e-5 (the
+smallest attainable). (b)
+Response of the bank-minus-nonbank growth gap to a change in log VIX, by
+months after the shock (local projections, 95% Newey-West intervals,
+2002-04 to 2025-10). A one-s.d. VIX shock widens the gap by about 3.2
+percentage points over two months; about 30% reverses by month six. Future
+shocks do not predict the gap (p = 0.61), and the gap does not predict VIX
+(p = 0.49).
+
+Further core findings: the industry's co-movement has more than one common
+factor (parallel analysis, Holm p < 1e-7); top-8 concentration of domestic
+customer funds rose from 0.56 to 0.71 (HHI 0.055 to 0.087); crises tighten
+co-movement beyond what a one-factor model predicts (p = 0.006, Holm 0.06
+after the global correction); larger FCMs are not shown to be more central
+than the factor structure implies (p = 0.12).
+
+### 2. What drives the gap
+
+![Figure 2](docs/figures/fig2_volatility_and_margin.png)
+
+**Figure 2.** (a) Bank x shock coefficients in a two-way fixed-effects panel
+of FCM growth (114 FCMs, 2008-07 to 2025-10), with broker-dealer, foreign
+parent and size each interacted with the shocks; oil (OVX) and gold (GVZ)
+volatility are orthogonalized to VIX; 95% intervals from two-way clustered
+errors (the gold coefficient has a stratified-permutation p of 0.02). (b)
+Share of the gap's VIX response that disappears when each candidate variable
+is added, with 90% moving-block bootstrap intervals. Margin rows use the CFTC
+Cleared Margin Reports (2014-01 to 2025-10); without March-April 2020 their
+shares are 22% (top five) and 17% (all margin). A negative share means the
+variable masks part of the response.
+
+**Mechanism.**
+
+1. When equity volatility rises, clearing houses raise initial margin on
+   financial futures. Asset managers and hedge funds cut positions at the same
+   time (TFF data, t = -2.0), so the extra margin is margin per position.
+2. The increase is concentrated at the five largest clearing firms, all bank
+   affiliated: their share of customer futures margin rises with VIX
+   (t = 2.5), and the gap moves with margin at those firms (+0.51,
+   Holm-corrected within its round p = 0.017) and not with margin elsewhere
+   (-0.006).
+3. Bank FCMs' customers post that margin as new cash: clearing-house margin
+   accounts for 64-82% of the bank inflow after VIX shocks, and there is no
+   money beyond it (customer funds minus top-five margin: -0.024).
+4. Non-bank FCMs' customer funds follow commodity hedgers' positions in grain
+   and energy futures (+0.24, t = 2.9; unrelated to VIX, correlation 0.01),
+   not equity volatility.
+5. Hence the gap: the two groups' customers face different margin shocks.
+   Customers do not move between groups (no dollar transfer, equivalence
+   p = 0.78; no outflow from non-banks after the failures of Refco, MF Global
+   and Peregrine, p = 0.92, with an outflow of 0.9% of all funds detectable).
+
+What remains open: why margin per position rises more at the largest clearing
+firms, and the part of the gap that margin does not account for outside March
+2020. Answering either needs client-level margin or positions by FCM and
+product, which are not public.
+
+### 3. How each claim was tested, and why
+
+| claim | method | why this method |
+|---|---|---|
+| more than one common factor | parallel analysis on EM-PCA with missing data | with more FCMs than months, noise alone produces large eigenvalues; permuted data give the noise benchmark |
+| bank clustering | structural confounder null and dyadic regression (MRQAP, double semi-partialling) with a factor-loading covariate, both calibrated on simulated confounded data | bank affiliation overlaps broker-dealer status, foreign parent and size; a plain label permutation had 59-98% false positives in simulation |
+| time-series responses (gap, flows, channels) | sums of current and lagged coefficients, Newey-West errors and a circular-shift null of the shock | monthly series are autocorrelated and heavy-tailed; shifting the shock keeps its autocorrelation while breaking its timing |
+| bank response in the panel | two-way fixed effects (FCM and month), label permutation within size x broker-dealer x foreign strata, two-way clustered errors | month effects absorb every common shock; stratified permutation stays valid with few clusters (false-positive rate 4-6.5% in calibration) |
+| timing | local projections (Jordà 2005), lead and reverse tests | separates response from anticipation and feedback |
+| no transfer between groups | dollar-flow decomposition with an equivalence test (Schuirmann 1987); FCM-failure event study against placebo months | a growth-rate gap can arise without any money moving; failures are the case most favourable to flight to quality |
+| what explains the response | share of the VIX response absorbed by a candidate, moving-block bootstrap interval | a variable can correlate with flows without accounting for the volatility response |
+| the whole project | pre-registration with hashes; Holm for core tests, Benjamini-Hochberg for the mechanism search | later tests were chosen after earlier results |
+
+### 4. Explanations tested and rejected
+
+| explanation | prediction | result |
+|---|---|---|
+| flight to quality | non-bank outflows, dollar transfer, role for capital | no transfer (p = 0.78); no outflow after FCM failures (p = 0.92); capital irrelevant (p = 0.47) |
+| Treasury collateral valuation | gap moves with Treasury returns | p = 0.68 |
+| customer P&L | gap moves with stock returns and explains the VIX response | it moves with returns but offsets the VIX response (share -24%) |
+| funding liquidity | gap widens with the CP-T-bill spread | only in the 2008 and 2020 crises; not robust to the global correction |
+| bank credit lines | gap moves with C&I lending | not robust to the global correction |
+| clearing-member add-ons | bank funds exceed clearing-house margin | no (-0.024) |
+| buffers outside the top five | more funds per margin dollar, drawn down in stress | no (p = 0.58, 0.27) |
+| broker-dealer leverage, the dollar, interest rates | interaction with the VIX response | p = 0.28, 0.46, 0.70 |
+| capacity, retail orientation, size of non-banks | heterogeneity among non-bank FCMs | p = 0.21, 0.39, 0.71 |
+| Treasury volatility, basis-trade positions | gap responds to rate volatility or leveraged-fund shorts | p = 0.057, 0.15 |
+
+### 5. Multiple testing
+
+![Figure 3](docs/figures/fig3_multiple_testing.png)
+
+**Figure 3.** All 37 confirmatory tests of the project. Core tests (17,
+written before the mechanism search) are Holm-adjusted; mechanism-search tests
+(20) are Benjamini-Hochberg-adjusted twice, with circular-shift or permutation
+p-values and with HAC p-values, and the larger q-value is shown. Filled:
+below 0.05. Four results hold under Holm across all 37 tests: more than one
+factor, bank clustering, the bank response surviving swap controls, and its
+timing. The gap and the bank inflow after VIX shocks reach Holm 0.0498 in the
+core family, the resolution limit of the circular-shift test.
+Details: [`docs/global_correction_results.md`](docs/global_correction_results.md).
+
+### 6. What this design cannot show
+
+Degree centralization has almost no power at T = 36 (a planted single leader is
+found in 5-15% of simulated windows), so the data neither show nor rule out a
+dominant FCM. An undirected MST cannot say which FCM drives another. The
+mechanism rests on aggregate margin and position data; client-level evidence
+is not public.
+
+Full write-ups: [`study_results.md`](docs/study_results.md),
+[`bank_cluster_results.md`](docs/bank_cluster_results.md),
+[`mechanism_results.md`](docs/mechanism_results.md),
+[`quality_results.md`](docs/quality_results.md),
+[`events_results.md`](docs/events_results.md),
+[`channels_results.md`](docs/channels_results.md),
+[`pnl_funding_results.md`](docs/pnl_funding_results.md),
+[`lit_channels_results.md`](docs/lit_channels_results.md),
+[`rates_clients_results.md`](docs/rates_clients_results.md),
+[`loop1_results.md`](docs/loop1_results.md),
+[`loop2_results.md`](docs/loop2_results.md),
+[`loop3_results.md`](docs/loop3_results.md),
+[`loop456_results.md`](docs/loop456_results.md).
 
 ## Quick start
 
@@ -191,7 +257,7 @@ window length, filters, etc. The exact configuration of each run is saved as
 pytest
 ```
 
-193 tests. Most check results against known answers:
+194 tests. Most check results against known answers:
 
 * the star scores 1 and the path is the minimum for every tree-level index;
   random trees fall in between; closed forms match eigenvalue computations;
@@ -239,7 +305,11 @@ scripts/           run_study.py (confirmatory study), run_bank_followup.py (bank
                    run_mechanism.py (mechanism), run_quality.py (dollar flows,
                    capital, timing), run_events.py (FCM failures, robustness),
                    run_channels.py (margin and valuation channels),
-                   run_pnl_funding.py (customer P&L, funding liquidity)
+                   run_pnl_funding.py (customer P&L, funding liquidity),
+                   run_lit_channels.py (top-five margin, buffers, deposits),
+                   run_rates_clients.py (Treasury volatility, leveraged funds),
+                   run_loop.py (theory-driven rounds),
+                   make_readme_figures.py (README figures from aggregate results)
 tests/             pytest suite
 configs/           default parameters
 docs/              methodology, analysis plan, study results
