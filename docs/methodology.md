@@ -371,6 +371,16 @@ the two FCMs' market loadings, with p-values from double semi-partialling QAP
 (Dekker, Krackhardt and Snijders 2007). Both rejected at most 4% of the same null
 windows. See `docs/bank_cluster_results.md`.
 
+**Mechanism tests.** Value-weighted growth of bank and non-bank FCMs'
+customer funds (FCMs reporting in both months with an unchanged label) is
+regressed on the current and lagged change in log VIX; inference uses
+Newey-West errors and a circular-shift null of the VIX series. Differential
+sensitivity is estimated in a two-way fixed-effects panel (FCM and month
+effects; interactions of shocks with bank, broker-dealer, foreign and size),
+with p-values from permuting FCM-level bank labels within size-by-broker-dealer-
+by-foreign strata and two-way clustered errors (Cameron, Gelbach and Miller
+2011) as a check. See `docs/mechanism_results.md`.
+
 ## 11. Limitations
 
 * **Correlation is not leadership.** The MST is undirected and built from
@@ -396,6 +406,7 @@ windows. See `docs/bank_cluster_results.md`.
 * Bonanno, G., Caldarelli, G., Lillo, F., & Mantegna, R. N. (2003). Topology of correlation-based minimal spanning trees in real and model markets. *Physical Review E*, 68, 046130. doi:10.1103/PhysRevE.68.046130
 * Borghesi, C., Marsili, M., & Miccichè, S. (2007). Emergence of time-horizon invariant correlation structure in financial returns by subtraction of the market mode. *Physical Review E*, 76(2), 026104. doi:10.1103/PhysRevE.76.026104
 * Buja, A., & Eyuboglu, N. (1992). Remarks on parallel analysis. *Multivariate Behavioral Research*, 27(4), 509–540.
+* Cameron, A. C., Gelbach, J. B., & Miller, D. L. (2011). Robust inference with multiway clustering. *Journal of Business & Economic Statistics*, 29(2), 238–249. doi:10.1198/jbes.2010.07136
 * Dekker, D., Krackhardt, D., & Snijders, T. A. B. (2007). Sensitivity of MRQAP tests to collinearity and autocorrelation conditions. *Psychometrika*, 72(4), 563–581. doi:10.1007/s11336-007-9016-1
 * Dobriban, E. (2020). Permutation methods for factor analysis and PCA. *Annals of Statistics*, 48(5), 2824–2847. doi:10.1214/19-AOS1907
 * Du, W., Patel, R., & Wijesekera, S. (2026). Futures commission merchants concentration and commodity futures market microstructure: Empirical evidence. *Journal of Futures Markets*, 46(8), 1453–1469. doi:10.1002/fut.70116

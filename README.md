@@ -83,17 +83,25 @@ non-overlapping 36-month windows, Holm-adjusted over the five confirmatory tests
    double semi-partialling QAP (coefficient positive in 7/7, calibrated
    p < 1e-5). It survives dropping any single FCM, the largest banks or any parent
    country, holds in all 192 specifications tried, before and after 2014, and
-   after removing VIX, interest-rate and farm-price shocks. Bank FCMs' customer
-   funds rise with volatility shocks while non-banks' do not (t = 3.3). Details:
+   after removing VIX, interest-rate and farm-price shocks. Details:
    [`docs/bank_cluster_results.md`](docs/bank_cluster_results.md).
-4. **Crises tighten co-movement beyond the market factor** (Holm p = 0.017).
+4. **Mechanism: volatility-driven reallocation toward bank FCMs.** After a
+   rise in VIX, customer funds grow faster at bank FCMs than at non-banks (a
+   one-s.d. shock widens the gap by about 3.2 percentage points over two months;
+   circular-shift p = 0.004), non-bank funds fall, and the two groups' average
+   does not move. In a two-way fixed-effects panel the bank response survives
+   controls for size, broker-dealer status, foreign parent, interest rates and
+   swap clearing (label-permutation p = 0.006, calibrated beforehand). The
+   product-mix alternative (non-banks more exposed to commodity volatility) is
+   not supported. Details: [`docs/mechanism_results.md`](docs/mechanism_results.md).
+5. **Crises tighten co-movement beyond the market factor** (Holm p = 0.017).
    Windows with more crisis months have shorter trees than a one-factor model
    with the same average correlation predicts. The extra tightening is captured
    by the additional common factors.
-5. **Larger FCMs are more central, but this is not shown to exceed the factor
+6. **Larger FCMs are more central, but this is not shown to exceed the factor
    structure** (Holm p = 0.24; inconclusive given moderate power). The 2014
    break test is inconclusive (4 vs 3 windows).
-6. **What this design cannot show.** Degree centralization has almost no power
+7. **What this design cannot show.** Degree centralization has almost no power
    at T = 36 (a planted single leader is found in 5-15% of simulated windows), so
    the data neither show nor rule out a dominant FCM. Tree length against a
    fitted k-factor null is too sensitive to the null's correlation level to be
@@ -166,7 +174,7 @@ window length, filters, etc. The exact configuration of each run is saved as
 pytest
 ```
 
-171 tests. Most check results against known answers:
+177 tests. Most check results against known answers:
 
 * the star scores 1 and the path is the minimum for every tree-level index;
   random trees fall in between; closed forms match eigenvalue computations;
@@ -193,6 +201,10 @@ pytest
   confounded with it, the size-only test is fooled while the fully stratified,
   structural-null and dyadic (DSP-QAP) tests are not, and they still detect a
   planted bank cluster;
+* the two-way fixed-effects shortcut used for fast permutation reproduces a
+  full dummy-variable regression; the label-permutation test of bank x shock
+  interactions detects a planted bank response and is not fooled by a
+  broker-dealer response;
 * an end-to-end run on synthetic data.
 
 The confirmatory study also has its own calibration (false-positive rates and
@@ -204,8 +216,9 @@ power on simulated windows matched to the data); see `docs/study_results.md`.
 src/fcm_network/   package (io, panel, concentration, windows, network,
                    fastnet, validation, centrality, topology,
                    share_centrality, econometrics, plotting, pipeline,
-                   cli, synthetic, factors, study, power, bankcluster)
-scripts/           run_study.py (confirmatory study), run_bank_followup.py (bank cluster)
+                   cli, synthetic, factors, study, power, bankcluster, mechanism)
+scripts/           run_study.py (confirmatory study), run_bank_followup.py (bank cluster),
+                   run_mechanism.py (mechanism)
 tests/             pytest suite
 configs/           default parameters
 docs/              methodology, analysis plan, study results
