@@ -400,6 +400,15 @@ month and the next three. Each sum is compared with the same sum over every
 non-event window, and the three events are pooled by their mean against draws
 of three non-overlapping placebo windows. See `docs/events_results.md`.
 
+**Margin and valuation channels.** The bank-minus-nonbank growth gap and the
+bank dollar flow are regressed on current and lagged changes in log customer
+futures initial margin at the clearing houses (CFTC Cleared Margin Reports,
+from December 2013) and in log VIX; the share of the VIX response explained by
+margin is 1 minus the ratio of the VIX coefficient sums with and without
+margin, with a moving-block bootstrap interval. A valuation channel is tested
+with same-month Treasury returns (minus 8 times the change in the 10-year
+yield). See `docs/channels_results.md`.
+
 ## 11. Limitations
 
 * **Correlation is not leadership.** The MST is undirected and built from

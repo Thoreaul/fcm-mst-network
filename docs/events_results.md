@@ -146,7 +146,9 @@ together. The two are reported as separate findings.
   transfer, no role for capital) or after failures of non-bank FCMs (no
   outflow from the remaining non-banks).
 - Weak: that total funds rise after VIX shocks outside 2020.
-- Open: the source of the equity and gold sensitivity. Margin deposits by bank
+- Followed up in [`channels_results.md`](channels_results.md): margin explains
+  most of the bank inflow and part of the gap. Open: the source of the equity
+  and gold sensitivity. Margin deposits by bank
   FCMs' customers in equity-index and precious-metal futures would produce it.
   Public data can test this only at the group level: the CFTC Bank
   Participation Report (banks' aggregate positions by contract, monthly), the
