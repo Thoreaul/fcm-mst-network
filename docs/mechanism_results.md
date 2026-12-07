@@ -1,4 +1,11 @@
-# Mechanism: volatility-driven reallocation toward bank FCMs
+# Mechanism: volatility sensitivity of bank FCMs' customer funds
+
+> **Correction (after the follow-up in [`quality_results.md`](quality_results.md)).**
+> The tests below stand. Their reading as a reallocation toward bank FCMs
+> (flight to quality) does not: in dollars the bank inflow is not taken from
+> non-bank FCMs (the total rises), and capital strength plays no role. The
+> supported statement is that bank FCMs' customer funds respond more to
+> financial-market volatility, after the shock and without anticipation.
 
 Plan: [`analysis_plan_mechanism.md`](analysis_plan_mechanism.md), written
 before any test below was run (hash and time in

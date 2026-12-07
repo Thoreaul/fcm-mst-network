@@ -381,6 +381,17 @@ with p-values from permuting FCM-level bank labels within size-by-broker-dealer-
 by-foreign strata and two-way clustered errors (Cameron, Gelbach and Miller
 2011) as a check. See `docs/mechanism_results.md`.
 
+**Dollar flows, capital and timing.** Dollar changes of bank and non-bank
+FCMs' customer funds are scaled by their combined funds in the previous month
+and regressed on current and lagged VIX shocks; a reallocation predicts that
+their sum is zero, tested by two one-sided tests against a margin of half the
+bank response (Schuirmann 1987). Capital strength is the log ratio of adjusted
+net capital to the net capital requirement, interacted with the shock in the
+same fixed-effects panel and permuted across FCMs within bank, broker-dealer,
+foreign and size strata. Timing uses leads of the shock (anticipation), local
+projections of the growth gap at horizons 0-6 (Jordà 2005) and the gap's
+power to predict the next month's shock. See `docs/quality_results.md`.
+
 ## 11. Limitations
 
 * **Correlation is not leadership.** The MST is undirected and built from
@@ -416,6 +427,7 @@ by-foreign strata and two-way clustered errors (Cameron, Gelbach and Miller
 * Higham, N. J. (2002). Computing the nearest correlation matrix—a problem from finance. *IMA Journal of Numerical Analysis*, 22(3), 329–343. doi:10.1093/imanum/22.3.329
 * Holm, S. (1979). A simple sequentially rejective multiple test procedure. *Scandinavian Journal of Statistics*, 6(2), 65–70.
 * Horn, J. L. (1965). A rationale and test for the number of factors in factor analysis. *Psychometrika*, 30(2), 179–185.
+* Jordà, Ò. (2005). Estimation and inference of impulse responses by local projections. *American Economic Review*, 95(1), 161–182. doi:10.1257/0002828053828518
 * Künsch, H. R. (1989). The jackknife and the bootstrap for general stationary observations. *Annals of Statistics*, 17(3), 1217–1241. doi:10.1214/aos/1176347265
 * Laloux, L., Cizeau, P., Bouchaud, J.-P., & Potters, M. (1999). Noise dressing of financial correlation matrices. *Physical Review Letters*, 83(7), 1467–1470. doi:10.1103/PhysRevLett.83.1467
 * Lovász, L., & Pelikán, J. (1973). On the eigenvalues of trees. *Periodica Mathematica Hungarica*, 3, 175–182.
@@ -429,6 +441,7 @@ by-foreign strata and two-way clustered errors (Cameron, Gelbach and Miller
 * Paul, D. (2007). Asymptotics of sample eigenstructure for a large dimensional spiked covariance model. *Statistica Sinica*, 17(4), 1617–1642.
 * Plerou, V., Gopikrishnan, P., Rosenow, B., Amaral, L. A. N., Guhr, T., & Stanley, H. E. (2002). Random matrix approach to cross correlations in financial data. *Physical Review E*, 65(6), 066126. doi:10.1103/PhysRevE.65.066126
 * Qi, X., Fuller, E., Wu, Q., Wu, Y., & Zhang, C.-Q. (2012). Laplacian centrality: A new centrality measure for weighted networks. *Information Sciences*, 194, 240–253.
+* Schuirmann, D. J. (1987). A comparison of the two one-sided tests procedure and the power approach for assessing the equivalence of average bioavailability. *Journal of Pharmacokinetics and Biopharmaceutics*, 15(6), 657–680. doi:10.1007/BF01068419
 * Stock, J. H., & Watson, M. W. (2002). Macroeconomic forecasting using diffusion indexes. *Journal of Business & Economic Statistics*, 20(2), 147–162. doi:10.1198/073500102317351921
 * Theiler, J., Eubank, S., Longtin, A., Galdrikian, B., & Farmer, J. D. (1992). Testing for nonlinearity in time series: the method of surrogate data. *Physica D*, 58(1–4), 77–94. doi:10.1016/0167-2789(92)90102-S
 * Tumminello, M., Coronnello, C., Lillo, F., Miccichè, S., & Mantegna, R. N. (2007). Spanning trees and bootstrap reliability estimation in correlation-based networks. *International Journal of Bifurcation and Chaos*, 17(7), 2319–2329. doi:10.1142/S0218127407018415
