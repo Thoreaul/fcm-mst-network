@@ -112,3 +112,38 @@ def test_concentration_known_values():
     assert c["CR2 O"] == pytest.approx(0.7)
     assert c["HHI O"] == pytest.approx(0.16 + 0.09 + 3 * 0.01)
     assert c["N_eq O"] == pytest.approx(1 / 0.28)
+
+
+def _succ_raw(rows):
+    df = pd.DataFrame(rows, columns=["ID_For", "y", "m", "O", "S"])
+    return pd.DataFrame(
+        {
+            "ID_For": df["ID_For"].astype("Int64"),
+            "Date": pd.to_datetime({"year": df["y"], "month": df["m"], "day": 1}),
+            "O": df["O"],
+            "S": df["S"],
+        }
+    )
+
+
+def test_succession_links_one_to_one_transfer_and_chains():
+    rows = [(1, 2010, m, 100.0, 0.0) for m in (1, 2, 3)]  # A: Jan-Mar
+    rows += [(2, 2010, m, 105.0, 0.0) for m in (4, 5)]  # B takes over in Apr
+    rows += [(3, 2010, m, 110.0, 0.0) for m in (6, 7)]  # C takes over from B in Jun
+    rows += [(9, 2010, m, 500.0, 0.0) for m in range(1, 8)]  # unrelated FCM
+    panel, rep = build_panel(_succ_raw(rows), Config())
+    assert rep.n_successions_linked == 2
+    assert set(panel["ID_For"]) == {3, 9}  # chain ends in the latest ID
+    g = panel.set_index(["ID_For", "Date"])[growth_col("Absolute Value", "O")]
+    assert g[(3, pd.Timestamp("2010-04-01"))] == pytest.approx(0.05)  # growth across the link
+
+
+def test_ambiguous_successions_are_not_linked():
+    rows = [(1, 2010, m, 100.0, 0.0) for m in (1, 2, 3)]
+    rows += [(2, 2010, m, 100.0, 0.0) for m in (4, 5)]
+    rows += [(3, 2010, m, 95.0, 0.0) for m in (4, 5)]  # two candidate successors
+    rows += [(4, 2010, m, 1000.0, 0.0) for m in (1, 2, 3)]
+    rows += [(5, 2010, m, 2500.0, 0.0) for m in (4, 5)]  # ratio 2.5: too different
+    panel, rep = build_panel(_succ_raw(rows), Config())
+    assert rep.n_successions_linked == 0
+    assert set(panel["ID_For"]) == {1, 2, 3, 4, 5}

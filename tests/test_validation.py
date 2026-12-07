@@ -143,7 +143,7 @@ def test_one_factor_fit_recovers_loadings():
     f = rng.standard_normal(T)
     b = np.linspace(0.5, 2.0, n)
     x = np.outer(f, b) + 0.5 * rng.standard_normal((T, n))
-    _, a, bh, s = fit_one_factor(x)
+    _, a, bh, s, _ = fit_one_factor(x)
     # the cross-sectional mean is mean(b) * f + noise, so loadings are identified up to that scale
     np.testing.assert_allclose(bh / bh.mean(), b / b.mean(), rtol=0.05)
     assert np.allclose(a, 0, atol=0.1)
@@ -210,3 +210,39 @@ def test_bootstrap_support_high_for_strong_pairs():
     assert len(pair_edges) == k
     assert all(e["support"] > 0.9 for e in pair_edges)
     assert summary["share_edges_below_noise_floor"] < 0.5
+
+
+def test_one_factor_bootstrap_draws_own_residuals():
+    rng = np.random.default_rng(12)
+    x = _with_gaps(_factor_data(rng), rng)
+    f, a, b, s, resid = fit_one_factor(x)
+    sim = surrogate(x, "one_factor", rng, (f, a, b, s, resid), noise="bootstrap")
+    assert (np.isfinite(sim) == np.isfinite(x)).all()
+    for j in range(x.shape[1]):
+        rows = np.isfinite(x[:, j])
+        e = sim[rows, j] - a[j] - b[j] * f[rows]
+        assert np.isin(np.round(e, 10), np.round(resid[j], 10)).all()
+        k = rows.sum()
+        assert np.allclose(np.sort(resid[j]) / np.sqrt(k / (k - 2)), np.sort(x[rows, j] - a[j] - b[j] * f[rows]))
+
+
+def test_one_factor_null_calibrated_under_heavy_tails():
+    """Heavy-tailed one-factor data must not look like extra structure."""
+    rng = np.random.default_rng(13)
+    pvals = []
+    for _ in range(8):
+        T, n = 36, 30
+        f = rng.standard_normal(T)
+        x = np.outer(f, rng.uniform(0.5, 1.5, n)) + rng.standard_t(2.5, size=(T, n))
+        s = ValidationSettings(null_methods=("one_factor",), null_reps=39, corr_method="spearman")
+        pvals.append(_p(null_tests(x, "raw", None, s, rng), "one_factor"))
+    assert np.median(pvals) > 0.1
+
+
+def test_rank_columns_matches_pandas_rank():
+    rng = np.random.default_rng(14)
+    x = _with_gaps(rng.normal(size=(30, 8)), rng, 0.2)
+    x[3, 0] = x[4, 0]  # a tie
+    from fcm_network.fastnet import rank_columns
+
+    np.testing.assert_allclose(rank_columns(x), pd.DataFrame(x).rank().to_numpy(), equal_nan=True)

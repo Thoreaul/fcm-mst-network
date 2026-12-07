@@ -88,6 +88,8 @@ def run_validation(panel, nodes, res: NetworkResults, windows, cfg: Config):
         bootstrap_reps=cfg.bootstrap_reps,
         block_length=cfg.block_length,
         min_overlap=cfg.min_overlap,
+        corr_method=cfg.corr_method,
+        one_factor_noise=cfg.one_factor_noise,
     )
     share_lookup = nodes.set_index(["spec", "window", "segment", "value_type", "ID_For"])["share_mean"].sort_index()
     tasks = []
@@ -153,6 +155,9 @@ def run(
     panel, rep = build_panel(raw, cfg)
     names = load_id_lookup(main_data).set_index("ID_For")["Name"]
     rep.as_series().to_csv(tdir / "cleaning_report.csv", header=["value"])
+    if rep.links is not None:
+        lk = rep.links.assign(from_name=rep.links["from_id"].map(names), to_name=rep.links["to_id"].map(names))
+        lk.to_csv(tdir / "entity_links.csv", index=False)
     log.info("Panel: %d FCM-months, %d FCMs, %s..%s", rep.n_clean, rep.n_fcms, rep.first_month, rep.last_month)
 
     # 2. Market-share concentration ---------------------------------------
@@ -273,6 +278,10 @@ def _summary(rep: CleaningReport, conc, res: NetworkResults, rc_sum, fwd, econ, 
         f"{rep.n_zero_domestic:,} with zero domestic balance, "
         f"{rep.n_exact_duplicates + rep.n_conflicting_duplicates} duplicates.",
         f"- Reporting gaps that broke a growth series: {rep.n_gap_breaks:,}.",
+        f"- Business transfers linked into one series (one-to-one exit at t, entry at t+1, balance ratio "
+        f"{cfg.succession_ratio[0]:.2f}-{cfg.succession_ratio[1]:.2f}): {rep.n_successions_linked} "
+        f"(see tables/entity_links.csv).",
+        f"- Correlation: {cfg.corr_method}; one-factor null noise: {cfg.one_factor_noise}.",
         "",
     ]
 

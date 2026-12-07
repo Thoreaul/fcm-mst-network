@@ -46,41 +46,63 @@ flowchart LR
 
 | step | what is done | where |
 |---|---|---|
-| Cleaning | parse mixed month formats and text amounts; drop records without FCM ID; drop zero domestic balances; detect duplicate FCM-months | `io.py`, `panel.py` |
+| Cleaning | parse mixed month formats and text amounts; drop records without FCM ID; drop zero domestic balances; detect duplicate FCM-months; link business transfers recorded under two IDs (one-to-one, audited in `entity_links.csv`) | `io.py`, `panel.py` |
 | Shares and growth | shares on the full monthly cross-section; growth only between consecutive reported months and from a positive base | `panel.py` |
 | Windows | 36-month windows, one-month step: 250 windows; FCMs need 24 non-missing growth rates and must survive to the window end | `windows.py`, `network.py` |
-| Networks | pairwise-complete Pearson correlations (min 12 overlapping months), Mantegna distance, Kruskal MST on defined distances only; `raw` and `market_residual` (market mode removed) specifications | `network.py`, `fastnet.py` |
+| Networks | pairwise-complete Spearman (default, robust to single extreme months) or Pearson correlations (min 12 overlapping months), Mantegna distance, Kruskal MST on defined distances only; `raw` and `market_residual` (market mode removed) specifications | `network.py`, `fastnet.py` |
 | Centrality | five node centralities, including a closed-form Laplacian centrality checked against the eigenvalue definition | `centrality.py` |
 | Tree concentration | Freeman degree / betweenness / closeness centralization; spectral radius and Laplacian energy rescaled between the path and the star | `topology.py` |
 | Share vs centrality | within-window Spearman correlations; tests on non-overlapping windows; share quartile profiles; forward partial correlations | `share_centrality.py` |
-| Validation | permutation, cyclic-shift and one-factor surrogates with the same missing-data mask; Monte Carlo p-values; moving-block bootstrap edge support; per-edge noise floor | `validation.py`, `fastnet.py` |
+| Validation | permutation, cyclic-shift and one-factor surrogates (residual bootstrap, so heavy tails are kept) with the same missing-data mask; Monte Carlo p-values; moving-block bootstrap edge support; per-edge noise floor | `validation.py`, `fastnet.py` |
 | Econometrics | HHI–VIX merged by month; ADF/KPSS; OLS with Newey–West errors in levels and differences; Granger tests with AIC lag selection | `econometrics.py` |
 
 Definitions and derivations are in [`docs/methodology.md`](docs/methodology.md).
 
 ## Findings so far
 
-> Numbers below come from the study's first analysis of the real panel,
-> before the validation layer was added. They are being re-estimated with
-> the validated pipeline (`results/summary.md`); claims about MST structure
-> will be kept only where they survive the null models.
+The confirmatory study follows a plan fixed before the tests were run
+([`docs/analysis_plan.md`](docs/analysis_plan.md)); every test was first
+checked on simulated windows matched to the data for false-positive rate and
+power. Full results: [`docs/study_results.md`](docs/study_results.md). Panel
+2002-03 to 2025-10, domestic customer funds, 179 FCMs; inference on the 7
+non-overlapping 36-month windows, Holm-adjusted over the five confirmatory tests.
 
-1. **Stock concentration rose in the domestic segment.** The top-8 FCMs'
-   share of domestic segregated funds (O) went from about 56% in 2002 to
-   about 71% in 2025. The foreign segment (S) was concentrated throughout
-   (top 8 above 85%).
-2. **Larger FCMs sit closer to the centre of the MST.** Within windows, market
-   share and MST centrality are positively rank-correlated in 96% of
-   windows. The relation is moderate: the most connected FCM is usually a
-   mid-sized, agriculture-oriented firm rather than the largest one.
-3. **The network is polycentric except around the COVID shock.** Degree
-   centralization is low in most windows (several local hubs, no single
-   leader). It peaks in the window covering 2020, when one large FCM is
-   directly linked to about a third of the tree.
-4. **VIX leads concentration, not the other way round.** Granger tests point
-   from VIX to domestic HHI. The pipeline re-runs this on first differences
-   with AIC-selected lags, and reports the HHI–VIX regressions with
-   Newey–West errors in levels and differences (`econ_*.csv`).
+1. **Stock concentration rose in the domestic segment.** Top-8 share of
+   domestic segregated funds went from 0.56 to 0.71, top-4 from 0.37 to 0.50,
+   HHI from 0.055 to 0.087. The foreign segment was concentrated throughout.
+2. **Co-movement has more than one common factor** (Holm p < 1e-7). Parallel
+   analysis finds 3 to at least 6 factors per window until 2020 and 1 in
+   2020-2023. One factor tracks changes in VIX (t = -5.5), another is seasonal.
+3. **Bank and non-bank FCMs form two co-movement groups.** Bank-affiliated
+   FCMs co-move more with each other than with non-banks, and non-banks more with
+   each other, with cross-type pairs the least correlated. Because bank
+   affiliation overlaps with broker-dealer registration and foreign ownership, the
+   claim rests on tests that model those attributes, size and each firm's factor
+   exposure explicitly and were calibrated first: a structural null (excess
+   positive in 7/7 windows, calibrated p < 1e-5) and a dyadic regression with
+   double semi-partialling QAP (coefficient positive in 7/7, calibrated
+   p < 1e-5). It survives dropping any single FCM, the largest banks or any parent
+   country, holds in all 192 specifications tried, before and after 2014, and
+   after removing VIX, interest-rate and farm-price shocks. Bank FCMs' customer
+   funds rise with volatility shocks while non-banks' do not (t = 3.3). Details:
+   [`docs/bank_cluster_results.md`](docs/bank_cluster_results.md).
+4. **Crises tighten co-movement beyond the market factor** (Holm p = 0.017).
+   Windows with more crisis months have shorter trees than a one-factor model
+   with the same average correlation predicts. The extra tightening is captured
+   by the additional common factors.
+5. **Larger FCMs are more central, but this is not shown to exceed the factor
+   structure** (Holm p = 0.24; inconclusive given moderate power). The 2014
+   break test is inconclusive (4 vs 3 windows).
+6. **What this design cannot show.** Degree centralization has almost no power
+   at T = 36 (a planted single leader is found in 5-15% of simulated windows), so
+   the data neither show nor rule out a dominant FCM. Tree length against a
+   fitted k-factor null is too sensitive to the null's correlation level to be
+   used for confirmatory claims. An undirected MST cannot say which FCM drives
+   another.
+
+Earlier exploratory results (one-factor nulls, Pearson vs Spearman, the
+VIX-HHI Granger tests and the failure event study) are kept in `results/` of
+each run and are not used for claims above.
 
 <!-- After running on the real data:
      cp results/figures/*.png docs/figures/ and uncomment the figures below.
@@ -144,7 +166,7 @@ window length, filters, etc. The exact configuration of each run is saved as
 pytest
 ```
 
-132 tests. Most check results against known answers:
+171 tests. Most check results against known answers:
 
 * the star scores 1 and the path is the minimum for every tree-level index;
   random trees fall in between; closed forms match eigenvalue computations;
@@ -161,7 +183,20 @@ pytest
   missing months; the vectorised core reproduces pandas/networkx exactly;
 * the econometric helpers recover the true Granger direction in simulated
   data, and HAC errors are wider than HC3 under autocorrelation;
+* parallel analysis recovers the number of factors (0-3) in simulated panels
+  with missing months; EM-PCA recovers the factor space; the level-matched
+  k-factor null reproduces the observed mean correlation; block resampling keeps
+  serial dependence and removes cross-firm correlation;
+* the size-stratified label permutation keeps label counts per size group and
+  detects a planted bank block; a planted merger is found and masked;
+* when correlation comes only from broker-dealer status and bank affiliation is
+  confounded with it, the size-only test is fooled while the fully stratified,
+  structural-null and dyadic (DSP-QAP) tests are not, and they still detect a
+  planted bank cluster;
 * an end-to-end run on synthetic data.
+
+The confirmatory study also has its own calibration (false-positive rates and
+power on simulated windows matched to the data); see `docs/study_results.md`.
 
 ## Repository layout
 
@@ -169,10 +204,11 @@ pytest
 src/fcm_network/   package (io, panel, concentration, windows, network,
                    fastnet, validation, centrality, topology,
                    share_centrality, econometrics, plotting, pipeline,
-                   cli, synthetic)
+                   cli, synthetic, factors, study, power, bankcluster)
+scripts/           run_study.py (confirmatory study), run_bank_followup.py (bank cluster)
 tests/             pytest suite
 configs/           default parameters
-docs/              methodology and derivations
+docs/              methodology, analysis plan, study results
 notebooks/         walkthrough notebook
 data/              raw data goes here (not tracked)
 ```

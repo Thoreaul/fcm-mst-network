@@ -78,7 +78,7 @@ def test_mst_matches_scipy_total_weight():
     rng = np.random.default_rng(2)
     wide = _wide(rng, n=15)
     w = Window(wide.index[0], wide.index[-1])
-    net = build_window_network(wide, w, "O", "Absolute Value", Config())
+    net = build_window_network(wide, w, "O", "Absolute Value", Config(corr_method="pearson"))
     assert nx.is_tree(net.tree) and net.n_nodes == 15
     dist = mantegna_distance(wide.corr()).to_numpy()
     ref = scipy_mst(np.triu(dist)).sum()
@@ -127,3 +127,26 @@ def test_block_structure_recovered():
     net = build_window_network(wide, Window(idx[0], idx[-1]), "O", "Absolute Value", Config())
     cross = [(u, v) for u, v in net.tree.edges() if (u <= 5) != (v <= 5)]
     assert len(cross) == 1
+
+
+def test_spearman_network_matches_rank_correlation():
+    rng = np.random.default_rng(6)
+    wide = _wide(rng, n=12)
+    w = Window(wide.index[0], wide.index[-1])
+    net = build_window_network(wide, w, "O", "Absolute Value", Config(corr_method="spearman"))
+    dist = mantegna_distance(wide.corr(method="spearman")).to_numpy()
+    ref = scipy_mst(np.triu(dist)).sum()
+    assert sum(d["weight"] for *_, d in net.tree.edges(data=True)) == pytest.approx(ref)
+
+
+def test_spearman_is_robust_to_one_extreme_month():
+    """One huge common month makes Pearson near 1; Spearman barely moves."""
+    rng = np.random.default_rng(7)
+    x = pd.DataFrame(rng.normal(size=(24, 2)))
+    base_s = correlation_matrix(x, 12, "spearman").iloc[0, 1]
+    x.iloc[5] = [40.0, 25.0]  # one extreme month in both series
+    pear = correlation_matrix(x, 12, "pearson").iloc[0, 1]
+    spear = correlation_matrix(x, 12, "spearman").iloc[0, 1]
+    assert pear > 0.9
+    # a single month moves a rank correlation by at most about 3 / (T - 1) (both ends move)
+    assert abs(spear - base_s) <= 2 * 3 / 23 + 1e-9

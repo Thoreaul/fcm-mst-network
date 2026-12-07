@@ -61,8 +61,19 @@ def filter_nodes(growth: pd.DataFrame, cfg: Config) -> pd.DataFrame:
     return growth.loc[:, keep]
 
 
-def correlation_matrix(growth: pd.DataFrame, min_overlap: int) -> pd.DataFrame:
-    """Pairwise-complete Pearson correlations (NaN if overlap < min_overlap)."""
+def correlation_matrix(growth: pd.DataFrame, min_overlap: int, method: str = "pearson") -> pd.DataFrame:
+    """Pairwise-complete correlations (NaN if overlap < min_overlap).
+
+    ``method="spearman"`` ranks each FCM's observed months within the window and
+    takes pairwise-complete Pearson correlations of the ranks. This equals the
+    Spearman coefficient whenever the two FCMs are observed in the same months
+    (almost every pair after the window filters), and the null models and the
+    bootstrap use exactly the same estimator.
+    """
+    if method == "spearman":
+        growth = growth.rank()
+    elif method != "pearson":
+        raise ValueError(f"unknown correlation method {method!r}")
     corr = growth.corr(method="pearson", min_periods=min_overlap)
     # A constant series over the overlap gives NaN, which is the right answer.
     return corr.clip(lower=-1.0, upper=1.0)
@@ -105,7 +116,7 @@ def build_window_network(
     elif spec != "raw":
         raise ValueError(f"unknown network spec {spec!r}")
 
-    corr = correlation_matrix(filt, cfg.min_overlap)
+    corr = correlation_matrix(filt, cfg.min_overlap, cfg.corr_method)
     off = corr.where(~np.eye(len(corr), dtype=bool))
     isolated = off.index[off.isna().all(axis=1)].tolist()
     corr = corr.drop(index=isolated, columns=isolated)

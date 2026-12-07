@@ -17,10 +17,15 @@ structure, or with only a common factor. For each window this module:
    * ``cyclic``: each FCM's observed sequence is rotated by an independent
      random lag. Also keeps most of the autocorrelation; removes
      cross-alignment.
-   * ``one_factor``: ``x_it = a_i + b_i f_t + s_i e_it`` with the observed
-     cross-sectional mean ``f_t``, fitted ``a_i, b_i, s_i`` and Gaussian
-     ``e_it``. Tests whether the tree has structure beyond a single common
-     factor, which on its own produces a star-shaped MST.
+   * ``one_factor``: ``x_it = a_i + b_i f_t + e*_it`` with the observed
+     cross-sectional mean ``f_t``, fitted ``a_i, b_i`` and ``e*_it`` drawn with
+     replacement from FCM i's own fitted residuals (rescaled by
+     sqrt(k / (k - 2)) for the two fitted parameters), independently across
+     FCMs. Each FCM keeps its own residual distribution, heavy tails included,
+     so a rejection means structure beyond a single common factor and not
+     merely non-normal noise. (``noise="gaussian"`` draws normal residuals
+     with the fitted s.d., for comparison.) A single common factor on its own
+     produces a star-shaped MST.
 
    The output is the null mean, standard deviation, 5% and 95% quantiles and
    the one-sided Monte Carlo p-value ``(1 + #{null >= observed}) / (B + 1)``.
@@ -58,6 +63,8 @@ class ValidationSettings:
     bootstrap_reps: int = 100
     block_length: int = 6
     min_overlap: int = 12
+    corr_method: str = "pearson"
+    one_factor_noise: str = "bootstrap"
 
 
 # --------------------------------------------------------------------------- surrogates
@@ -81,8 +88,13 @@ def _cyclic(x: np.ndarray, rng: np.random.Generator) -> np.ndarray:
     return out
 
 
-def fit_one_factor(x: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Cross-sectional-mean factor and per-FCM OLS (a, b, residual s.d.)."""
+def fit_one_factor(x: np.ndarray):
+    """Cross-sectional-mean factor and per-FCM OLS.
+
+    Returns ``(f, a, b, s, resid)``: the factor, intercepts, loadings, residual
+    s.d. and, per FCM, its residuals rescaled by sqrt(k / (k - 2)) so that
+    their spread matches the error variance (two parameters were fitted).
+    """
     obs = np.isfinite(x)
     with np.errstate(invalid="ignore"):
         f = np.nanmean(np.where(obs, x, np.nan), axis=1)
@@ -90,31 +102,43 @@ def fit_one_factor(x: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, n
     a = np.zeros(x.shape[1])
     b = np.zeros(x.shape[1])
     s = np.zeros(x.shape[1])
+    resid = [np.zeros(0)] * x.shape[1]
     for j in range(x.shape[1]):
         r = obs[:, j]
-        if r.sum() < 3:
+        k = int(r.sum())
+        if k < 3:
             continue
-        X = np.column_stack([np.ones(r.sum()), f[r]])
+        X = np.column_stack([np.ones(k), f[r]])
         coef, *_ = np.linalg.lstsq(X, x[r, j], rcond=None)
         a[j], b[j] = coef
         res = x[r, j] - X @ coef
-        s[j] = res.std(ddof=2) if r.sum() > 2 else 0.0
-    return f, a, b, s
+        s[j] = res.std(ddof=2)
+        resid[j] = res * np.sqrt(k / (k - 2))
+    return f, a, b, s, resid
 
 
-def _one_factor(x: np.ndarray, rng: np.random.Generator, params) -> np.ndarray:
-    f, a, b, s = params
-    sim = a + np.outer(f, b) + rng.standard_normal(x.shape) * s
-    return np.where(np.isfinite(x), sim, np.nan)
+def _one_factor(x: np.ndarray, rng: np.random.Generator, params, noise: str = "bootstrap") -> np.ndarray:
+    f, a, b, s, resid = params
+    out = np.full_like(x, np.nan, dtype=float)
+    for j in range(x.shape[1]):
+        rows = np.flatnonzero(np.isfinite(x[:, j]))
+        if noise == "bootstrap":
+            e = rng.choice(resid[j], size=len(rows), replace=True) if len(resid[j]) else np.zeros(len(rows))
+        elif noise == "gaussian":
+            e = rng.standard_normal(len(rows)) * s[j]
+        else:
+            raise ValueError(f"unknown one-factor noise {noise!r}")
+        out[rows, j] = a[j] + b[j] * f[rows] + e
+    return out
 
 
-def surrogate(x: np.ndarray, method: str, rng: np.random.Generator, params=None) -> np.ndarray:
+def surrogate(x: np.ndarray, method: str, rng: np.random.Generator, params=None, noise: str = "bootstrap") -> np.ndarray:
     if method == "permute":
         return _permute(x, rng)
     if method == "cyclic":
         return _cyclic(x, rng)
     if method == "one_factor":
-        return _one_factor(x, rng, params if params is not None else fit_one_factor(x))
+        return _one_factor(x, rng, params if params is not None else fit_one_factor(x), noise)
     raise ValueError(f"unknown null method {method!r}")
 
 
@@ -129,9 +153,9 @@ def _transform(x: np.ndarray, spec: str) -> np.ndarray:
     raise ValueError(f"unknown network spec {spec!r}")
 
 
-def network_statistics(x: np.ndarray, spec: str, share: np.ndarray | None, min_overlap: int):
+def network_statistics(x: np.ndarray, spec: str, share: np.ndarray | None, min_overlap: int, method: str = "pearson"):
     """Statistics of the MST built from ``x`` (T x n); also returns the tree."""
-    corr, overlap = pairwise_corr(_transform(x, spec), min_overlap)
+    corr, overlap = pairwise_corr(_transform(x, spec), min_overlap, method)
     nodes, u, v, w = mst_edges(corr)
     st = tree_stats(len(nodes), u, v, w)
     if share is not None and len(nodes) >= 5:
@@ -163,14 +187,14 @@ def _summarize(observed: float, null: np.ndarray) -> dict:
 
 
 def null_tests(x, spec, share, settings: ValidationSettings, rng) -> list[dict]:
-    obs_stats, _ = network_statistics(x, spec, share, settings.min_overlap)
+    obs_stats, _ = network_statistics(x, spec, share, settings.min_overlap, settings.corr_method)
     params = fit_one_factor(x) if "one_factor" in settings.null_methods else None
     rows = []
     for method in settings.null_methods:
         draws = {k: [] for k in STATISTICS}
         for _ in range(settings.null_reps):
-            xs = surrogate(x, method, rng, params)
-            st, _ = network_statistics(xs, spec, share, settings.min_overlap)
+            xs = surrogate(x, method, rng, params, settings.one_factor_noise)
+            st, _ = network_statistics(xs, spec, share, settings.min_overlap, settings.corr_method)
             for k in STATISTICS:
                 draws[k].append(st.get(k, np.nan))
         for k in STATISTICS:
@@ -189,7 +213,7 @@ def block_bootstrap_rows(T: int, block: int, rng) -> np.ndarray:
 
 def bootstrap_support(x, spec, settings: ValidationSettings, rng, node_ids=None):
     """Edge support, hub stability and a percentile interval for C_D."""
-    _, (nodes, u, v, w, corr, overlap) = network_statistics(x, spec, None, settings.min_overlap)
+    _, (nodes, u, v, w, corr, overlap) = network_statistics(x, spec, None, settings.min_overlap, settings.corr_method)
     ids = np.asarray(node_ids) if node_ids is not None else np.arange(x.shape[1])
     obs_edges = {frozenset((int(a), int(b))) for a, b in zip(u, v, strict=True)}
     deg = np.bincount(np.concatenate([u, v]), minlength=x.shape[1])
@@ -198,7 +222,7 @@ def bootstrap_support(x, spec, settings: ValidationSettings, rng, node_ids=None)
     hub_same, cds = 0, []
     for _ in range(settings.bootstrap_reps):
         xb = x[block_bootstrap_rows(x.shape[0], settings.block_length, rng)]
-        corr_b, _ = pairwise_corr(_transform(xb, spec), settings.min_overlap)
+        corr_b, _ = pairwise_corr(_transform(xb, spec), settings.min_overlap, settings.corr_method)
         nb, ub, vb, wb = mst_edges(corr_b)
         eb = {frozenset((int(a), int(b))) for a, b in zip(ub, vb, strict=True)}
         for e in obs_edges & eb:

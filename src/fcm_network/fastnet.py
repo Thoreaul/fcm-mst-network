@@ -27,12 +27,33 @@ from scipy.sparse.csgraph import connected_components, minimum_spanning_tree
 _SHIFT = 1.0
 
 
-def pairwise_corr(x: np.ndarray, min_overlap: int) -> tuple[np.ndarray, np.ndarray]:
-    """Pairwise-complete Pearson correlation of the columns of ``x`` (T x n, NaN = missing).
+def rank_columns(x: np.ndarray) -> np.ndarray:
+    """Average ranks of each column's finite values; NaN stays NaN."""
+    from scipy.stats import rankdata
 
-    Returns ``(corr, overlap)``; ``corr[i, j]`` is NaN if the pair has fewer
-    than ``min_overlap`` common observations or zero variance on the overlap.
+    try:
+        return rankdata(x, axis=0, nan_policy="omit").astype(float)
+    except TypeError:  # SciPy < 1.10 has no nan_policy
+        out = np.full_like(x, np.nan, dtype=float)
+        for j in range(x.shape[1]):
+            ok = np.isfinite(x[:, j])
+            if ok.any():
+                out[ok, j] = rankdata(x[ok, j])
+        return out
+
+
+def pairwise_corr(x: np.ndarray, min_overlap: int, method: str = "pearson") -> tuple[np.ndarray, np.ndarray]:
+    """Pairwise-complete correlation of the columns of ``x`` (T x n, NaN = missing).
+
+    ``method="spearman"`` ranks each column first (see
+    :func:`fcm_network.network.correlation_matrix`). Returns ``(corr,
+    overlap)``; ``corr[i, j]`` is NaN if the pair has fewer than
+    ``min_overlap`` common observations or zero variance on the overlap.
     """
+    if method == "spearman":
+        x = rank_columns(x)
+    elif method != "pearson":
+        raise ValueError(f"unknown correlation method {method!r}")
     m = np.isfinite(x).astype(float)
     z = np.where(m > 0, x, 0.0)
     n_ij = m.T @ m

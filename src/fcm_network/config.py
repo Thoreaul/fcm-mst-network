@@ -44,6 +44,12 @@ class Config:
     # --- cleaning -----------------------------------------------------------
     # Drop FCM-months whose domestic segregated requirement (O) is zero.
     drop_zero_domestic: bool = True
+    # Link business transfers that the data record under two IDs (e.g. Merrill
+    # Lynch -> BofA Securities, 2019): an FCM whose last month is t and exactly
+    # one FCM whose first month is t+1 with a starting balance within
+    # succession_ratio of the exiting one's last balance, and vice versa.
+    link_successions: bool = True
+    succession_ratio: tuple[float, float] = (2 / 3, 3 / 2)
     # First month of the analysis sample (records before this have no FCM ID).
     sample_start: str = "2002-03-01"
 
@@ -53,6 +59,19 @@ class Config:
     # First window starts here (one month after sample_start, because the first
     # growth rate needs a previous month).
     first_window_start: str = "2002-04-01"
+
+    # --- correlation ----------------------------------------------------------
+    # "spearman" (rank correlation; one month can move a correlation by at most
+    # about 3/(T-1)) or "pearson" (one extreme month can dominate it).
+    corr_method: str = "spearman"
+
+    # --- mergers into existing FCMs -------------------------------------------
+    # When an FCM exits and an existing FCM's balance jumps the next month by
+    # about the exiting balance, the receiver's growth in that month is a merger
+    # artifact, not a flow; it is set to missing (concentration is unchanged).
+    mask_mergers: bool = True
+    merger_ratio: tuple[float, float] = (2 / 3, 3 / 2)
+    merger_jump_mult: float = 3.0
 
     # --- node filters inside a window --------------------------------------
     # Minimum number of non-missing monthly growth observations per FCM.
@@ -73,6 +92,9 @@ class Config:
     validate: bool = False
     validate_value_types: tuple[str, ...] = ("Absolute Value",)
     null_methods: tuple[str, ...] = ("permute", "cyclic", "one_factor")
+    # Idiosyncratic noise of the one-factor null: "bootstrap" resamples each
+    # FCM's own fitted residuals; "gaussian" draws normal noise (for comparison).
+    one_factor_noise: str = "bootstrap"
     null_reps: int = 99
     bootstrap_reps: int = 100
     block_length: int = 6
@@ -88,6 +110,8 @@ class Config:
     def to_dict(self) -> dict[str, Any]:
         d = asdict(self)
         d["top_k"] = list(self.top_k)
+        d["succession_ratio"] = list(self.succession_ratio)
+        d["merger_ratio"] = list(self.merger_ratio)
         d["segments"] = list(self.segments)
         d["value_types"] = list(self.value_types)
         for key in ("specs", "validate_value_types", "null_methods"):
@@ -98,7 +122,17 @@ class Config:
     def from_yaml(cls, path: str | Path) -> Config:
         with open(path, encoding="utf-8") as f:
             raw = yaml.safe_load(f) or {}
-        for key in ("top_k", "segments", "value_types", "specs", "validate_value_types", "null_methods"):
+        tuple_keys = (
+            "top_k",
+            "segments",
+            "value_types",
+            "specs",
+            "validate_value_types",
+            "null_methods",
+            "succession_ratio",
+            "merger_ratio",
+        )
+        for key in tuple_keys:
             if key in raw:
                 raw[key] = tuple(raw[key])
         return cls(**raw)
