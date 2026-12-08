@@ -310,6 +310,7 @@ accounts. Details: [`docs/transfers_results.md`](docs/transfers_results.md).
 | the bank effect is a G-SIB effect | FCMs of G-SIB groups form a tighter block and respond more to volatility than other bank FCMs | no (p = 0.47, 0.68); [details](docs/bank_label_results.md) |
 | clients follow their FCM type when an FCM exits | exiting FCMs' customers move to the same bank / non-bank group | not detectable: monthly balances are 2-3 times noisier than exit balances (p = 0.94); [details](docs/migration_results.md) |
 | product mix (financial versus commodity futures) | gap follows relative open-interest growth and explains the VIX response | p = 0.10; explains none of the VIX response; [details](docs/products_results.md) |
+| FCM capacity (own funds in customer accounts) | bank FCMs raise their own buffer more when volatility rises, or pre-fund more when customer requirements grow | no (p = 0.34, power 1.0 at 0.25 sd; sign opposite); pre-funding test has no power; [details](docs/own_funds_results.md) |
 
 ### 9. Multiple testing
 
@@ -424,7 +425,7 @@ python scripts/run_pipeline.py ... --only global_correction figures
 
 Seeds are fixed, so a rerun reproduces every reported number.
 
-The follow-up studies (replication, SLR exclusion, bank label, migration, product mix, documented transfers) are run separately, because they need the CFTC
+The follow-up studies (replication, SLR exclusion, bank label, migration, product mix, documented transfers, own funds) are run separately, because they need the CFTC
 monthly reports published after the workbook ends:
 
 ```bash
@@ -445,6 +446,8 @@ python scripts/run_products.py --data .cache/fcm_panel_ext.xlsx \
 python scripts/run_transfers.py --data .cache/fcm_panel_ext.xlsx \
        --macro inputs/macro_monthly.csv --events .cache/transfer_events.csv \
        --out results/transfers             # coded event list not distributed
+python scripts/run_own_funds.py --data .cache/fcm_panel_ext.xlsx \
+       --macro inputs/macro_monthly.csv --out results/own_funds
 ```
 
 ## Outputs
@@ -472,7 +475,7 @@ python scripts/run_transfers.py --data .cache/fcm_panel_ext.xlsx \
 pytest
 ```
 
-233 tests. Most check results against known answers:
+237 tests. Most check results against known answers:
 
 * the star scores 1 and the path is the minimum for every tree-level index;
   random trees fall in between; closed forms match eigenvalue computations;
