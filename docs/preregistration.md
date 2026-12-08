@@ -35,8 +35,16 @@ Check a plan: `shasum -a 256 docs/<plan>.md`.
 | 22 | global correction: amendment G-1 | [`analysis_plan_global_correction.md`](analysis_plan_global_correction.md) | `877b39ce9f12f73e` | Mon Dec  7 23:08:07 UTC 2026 | earlier version |
 | 23 | MST and the mechanism: amendment S-1 | [`analysis_plan_mst_mechanism.md`](analysis_plan_mst_mechanism.md) | `2197ded0c3bfaf09` | Mon Dec  7 23:10:13 UTC 2026 | yes |
 | 24 | network extensions | [`analysis_plan_network_extensions.md`](analysis_plan_network_extensions.md) | `f79d04e939bd6fc6` | Tue Dec  8 01:04:10 UTC 2026 | earlier version |
-| 25 | global correction: amendment G-2 | [`analysis_plan_global_correction.md`](analysis_plan_global_correction.md) | `640de180ae5ccb38` | Tue Dec  8 01:04:10 UTC 2026 | yes |
+| 25 | global correction: amendment G-2 | [`analysis_plan_global_correction.md`](analysis_plan_global_correction.md) | `640de180ae5ccb38` | Tue Dec  8 01:04:10 UTC 2026 | earlier version |
 | 26 | network extensions: amendment X-1 | [`analysis_plan_network_extensions.md`](analysis_plan_network_extensions.md) | `605ec67a5281cc46` | Tue Dec  8 01:06:18 UTC 2026 | yes |
+| 27 | community methods | [`analysis_plan_communities.md`](analysis_plan_communities.md) | `a0c45c004d78831c` | Tue Dec  8 04:07:20 UTC 2026 | yes |
+| 28 | global correction: amendment G-3 | [`analysis_plan_global_correction.md`](analysis_plan_global_correction.md) | `2214a93daee5ad61` | Tue Dec  8 04:07:20 UTC 2026 | yes |
+| 29 | out-of-sample replication | [`analysis_plan_replication.md`](analysis_plan_replication.md) | `71b69ea9b2ed620e` | Tue Dec  8 21:48:05 UTC 2026 | yes (hash also sent in the project chat before the run) |
+| 30 | the 2020-21 SLR exclusion | [`analysis_plan_slr.md`](analysis_plan_slr.md) | `87a987f8d1e618c0` | Tue Dec  8 21:53:18 UTC 2026 | yes (hash also sent in the project chat before the run) |
+| 31 | what the bank label stands for | [`analysis_plan_bank_label.md`](analysis_plan_bank_label.md) | `4419f8b41c75377b` | Tue Dec  8 21:57:44 UTC 2026 | yes (hash also sent in the project chat before the run) |
+| 32 | customer migration after FCM exits | [`analysis_plan_migration.md`](analysis_plan_migration.md) | `4ba315d1b118d982` | Tue Dec  8 22:01:09 UTC 2026 | yes (hash also sent in the project chat before the run) |
+| 33 | product mix | [`analysis_plan_products.md`](analysis_plan_products.md) | `e4ea73bdfc028a1b` | Tue Dec  8 22:03:42 UTC 2026 | earlier version |
+| 34 | product mix: amendment P-1 | [`analysis_plan_products.md`](analysis_plan_products.md) | `ec86bc000203a1b6` | Tue Dec  8 22:04:20 UTC 2026 | yes (hash also sent in the project chat before the run) |
 
 ## Names used in older plans
 

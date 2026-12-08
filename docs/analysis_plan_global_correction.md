@@ -51,3 +51,10 @@ X4, X5a, X5b, X6, X7, X8) to tier 2. Surrogate-, permutation- and shift-based
 p-values enter both BH runs unchanged; X6 enters the HAC run with its
 Newey-West p-value. A test that its calibration shows to be invalid is listed
 but not counted.
+
+## Amendment G-3 (before the community tests were run)
+
+`analysis_plan_communities.md` adds seven confirmatory tests (E1, E2a, E3,
+E4, E5a, C1, C2) to tier 2. Surrogate- and permutation-based p-values enter
+both BH runs unchanged. A test that its calibration shows to be invalid is
+listed but not counted.
