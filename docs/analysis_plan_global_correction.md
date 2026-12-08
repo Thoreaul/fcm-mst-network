@@ -43,3 +43,11 @@ lenient summaries), with no change to the reading rules above.
 S4). They join tier 2, which grows to 24 tests; they have no HAC version, so
 the same p-value enters both BH runs. Tier 1 is unchanged. A test that the
 plan's calibration shows to be invalid is listed but not counted.
+
+## Amendment G-2 (before the network-extension tests were run)
+
+`analysis_plan_network_extensions.md` adds eight confirmatory tests (X2, X3,
+X4, X5a, X5b, X6, X7, X8) to tier 2. Surrogate-, permutation- and shift-based
+p-values enter both BH runs unchanged; X6 enters the HAC run with its
+Newey-West p-value. A test that its calibration shows to be invalid is listed
+but not counted.
