@@ -45,6 +45,7 @@ Check a plan: `shasum -a 256 docs/<plan>.md`.
 | 32 | customer migration after FCM exits | [`analysis_plan_migration.md`](analysis_plan_migration.md) | `4ba315d1b118d982` | Tue Dec  8 22:01:09 UTC 2026 | yes (hash also sent in the project chat before the run) |
 | 33 | product mix | [`analysis_plan_products.md`](analysis_plan_products.md) | `e4ea73bdfc028a1b` | Tue Dec  8 22:03:42 UTC 2026 | earlier version |
 | 34 | product mix: amendment P-1 | [`analysis_plan_products.md`](analysis_plan_products.md) | `ec86bc000203a1b6` | Tue Dec  8 22:04:20 UTC 2026 | yes (hash also sent in the project chat before the run) |
+| 35 | documented transfers of customer accounts | [`analysis_plan_transfers.md`](analysis_plan_transfers.md) | `b1409d3758a403ce` | Tue Dec  8 22:33:12 UTC 2026 | yes (hash also sent in the project chat before the run) |
 
 ## Names used in older plans
 
