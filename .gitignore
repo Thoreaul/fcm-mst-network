@@ -15,6 +15,7 @@ inputs/
 *.zip
 *.rar
 .env
+.cache/
 
 # python
 __pycache__/

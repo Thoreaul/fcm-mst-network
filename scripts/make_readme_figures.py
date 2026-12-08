@@ -240,6 +240,41 @@ def fig5(r: Path, out: Path):
     plt.close(fig)
 
 
+def fig6(r: Path, out: Path):
+    """Which partition describes the network best; what pooling layers buys."""
+    m = r / "communities"
+    ew = pd.read_csv(m / "e_windows.csv")
+    rec = pd.read_csv(m / "e2b_pooled_recovery.csv").groupby("ratio").mean(numeric_only=True)
+    win = pd.read_csv(r / "network_extensions" / "x1_windows.csv")
+    fig, (a, b) = plt.subplots(1, 2, figsize=(7.2, 2.9), gridspec_kw={"wspace": 0.38})
+    parts = (("bank", "bank"), ("bd", "broker-\ndealer"), ("size", "size\ntercile"), ("foreign", "foreign\nparent"))
+    rng = np.random.default_rng(0)
+    for k, (col, _lab) in enumerate(parts):
+        y = 100 * ew[f"E1_gain_{col}"]
+        a.bar(k, y.median(), color=BANK if col == "bank" else GREY, alpha=0.35, width=0.6)
+        a.scatter(k + rng.uniform(-0.15, 0.15, len(y)), y, s=12, color=BANK if col == "bank" else "#555555", zorder=3)
+    a.set_xticks(range(len(parts)))
+    a.set_xticklabels([p[1] for p in parts])
+    a.set_ylabel("extra variance of residual correlations\nexplained by the partition (%)")
+    a.set_title("The bank partition explains the most\n(largest in 6 of 7 windows)")
+    letter(a, "a", -0.2)
+    b.axvspan(win["ratio"].min(), win["ratio"].max(), color=GREY, alpha=0.15, lw=0, label="observed windows")
+    for col, c, mk, lab in (
+        ("ari_1_layers", GREY, "^", "1 window"),
+        ("ari_3_layers", "#6fa0d8", "s", "3 windows pooled"),
+        ("ari_7_layers", BANK, "o", "7 windows pooled"),
+    ):
+        b.plot(rec.index, rec[col], marker=mk, color=c, ms=3.5, lw=1.2, label=lab)
+    b.axvline(1.0, color=GREY, ls="--", lw=0.8)
+    b.set_xlabel("bank-factor strength / detectability threshold\n(per window)")
+    b.set_ylabel("unlabelled recovery (ARI)")
+    b.set_title("Pooling windows helps, but not enough\nat the observed strength")
+    b.legend(loc="upper left", fontsize=6.5)
+    letter(b, "b", -0.2)
+    fig.savefig(out / "fig6_partitions_and_pooling.png")
+    plt.close(fig)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", required=True)
@@ -256,6 +291,8 @@ def main(argv=None):
         fig4(r, out)
     if (r / "network_extensions" / "network_extensions_summary.json").exists():
         fig5(r, out)
+    if (r / "communities" / "communities_summary.json").exists():
+        fig6(r, out)
 
 
 if __name__ == "__main__":

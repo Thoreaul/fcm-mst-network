@@ -117,6 +117,20 @@ def collect(r: Path):
         }
         hac = ns.get("hac_p", {})
         tier2 += [(names[k], p, hac.get(k, p)) for k, p in ns["confirmatory_p"].items() if ns["valid"][k]]
+    # amendment G-3: community methods
+    cmf = r / "communities" / "communities_summary.json"
+    if cmf.exists():
+        cs = json.loads(cmf.read_text())
+        names = {
+            "E1": "E1 bank is the dominant partition",
+            "E2a": "E2a pooled layers, unlabelled split",
+            "E3": "E3 semi-supervised prediction (AUC)",
+            "E4": "E4 structure left after known partitions",
+            "E5a": "E5a hierarchical clustering on MST distances",
+            "C1": "C1 share vs eigenvector centrality",
+            "C2": "C2 spectral centralization",
+        }
+        tier2 += [(names[k], p, p) for k, p in cs["confirmatory_p"].items() if cs["valid"][k]]
     return tier1, tier2
 
 

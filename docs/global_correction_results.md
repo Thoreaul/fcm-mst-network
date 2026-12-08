@@ -26,6 +26,11 @@ included, including the ones expected not to reject.
   q-value of the six robust tests 0.029 -> 0.031). The four tests that hold
   under Holm across all tests are the same with 41 tests as with 37. Current
   tables: `results/global_correction/`.
+- **Update (amendment G-3).** Six community tests joined tier 2 (35 counted;
+  E1 failed its calibration and is listed, not counted). E4 (structure left
+  after the known partitions) is robust and holds under Holm across all 52
+  tests; E2a, E3, E5a, C1 and C2 are not robust. See
+  [`communities_results.md`](communities_results.md).
 - **Update (amendment G-2).** Five network-extension tests joined tier 2 (29
   counted; X2, X3 and X6 failed their calibration and are listed, not
   counted). X8 (bank clustering in the foreign-futures layer) is robust and
