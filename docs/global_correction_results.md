@@ -17,6 +17,15 @@ included, including the ones expected not to reject.
   the circular-shift test (smallest attainable p 0.0038 x 13 = 0.0498).
   The bank x VIX panel coefficient (M2a) and crisis tree length (H5) reach
   0.062.
+- **Update (amendment G-1).** The four network tests of
+  [`mst_mechanism_results.md`](mst_mechanism_results.md) joined tier 2, which
+  now has 24 tests (41 in all). Of them, S1 (purging the margin and hedging
+  factors lowers bank excess co-movement) is robust (q = 0.031 / 0.026); S2,
+  S3u and S4 are not. The tier-2 results below were unchanged in which tests
+  are robust; their q-values rise slightly with the larger family (shared
+  q-value of the six robust tests 0.029 -> 0.031). The four tests that hold
+  under Holm across all tests are the same with 41 tests as with 37. Current
+  tables: `results/global_correction/`.
 - **Mechanism search, robust under Benjamini-Hochberg with both p-value
   types (20 tests):** margin at the five largest clearing firms (C1a, R1a),
   customer P&L moving with stock returns (P1), co-movement with large-bank

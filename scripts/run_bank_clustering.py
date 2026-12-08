@@ -1,4 +1,4 @@
-"""Bank-cluster robustness and mechanism tests (docs/analysis_plan_bank.md).
+"""Bank-cluster robustness and mechanism tests (docs/analysis_plan_bank_clustering.md, with amendment B-1).
 
     python scripts/run_bank_clustering.py --data "/path/FCM workbook.xls" --macro macro_monthly.csv --out results/bank_clustering
 
@@ -26,6 +26,7 @@ from fcm_network import factors as fa
 from fcm_network import study as st
 from fcm_network.config import Config
 from fcm_network.io import load_main_data
+from fcm_network.multitest import calibrated_pooled_p, pooled_power
 from fcm_network.panel import build_panel
 from fcm_network.windows import Window, non_overlapping, rolling_windows
 
@@ -173,6 +174,76 @@ def rolling_job(i):
 
 
 # ---------------------------------------------------------------------------
+# Amendment B-1: tests that model the confounders (structural null, MRQAP with
+# the loading product), their calibration and power, and calibrated pooling
+# ---------------------------------------------------------------------------
+
+
+def b1_structural_window(i):
+    bw, corr = G["conf"][i]
+    rng = np.random.default_rng(300 + i)
+    t = bc.structural_null_test(bw, rng, 499, corr)
+    y, mats, idx = bc.dyadic_design(bw, corr)
+    mats = bc.add_loading_product(bw, mats, idx)
+    q = bc.mrqap_dsp(y, mats, "both_bank", np.random.default_rng(400 + i), 999)
+    nb = bc.mrqap_dsp(y, mats, "both_nonbank", np.random.default_rng(500 + i), 999)
+    return {
+        "window": bw.label,
+        "structural_s3": t["s3"],
+        "structural_null_mean": t["null_mean"],
+        "structural_excess": t["excess"],
+        "structural_p": t["p"],
+        "mrqap_loading_coef": q["coef"],
+        "mrqap_loading_p": q["p"],
+        "explor_nonbank_coef": nb["coef"],
+        "explor_nonbank_p": nb["p"],
+    }
+
+
+def b0_structural_job(args):
+    seed, delta, delta_bank = args
+    return b0_rep_structural(seed, delta, 199, delta_bank)
+
+
+def amendment_b1(ex, out: Path) -> dict:
+    k = len(G["conf"])
+    win = pd.DataFrame(list(ex.map(b1_structural_window, range(k))))
+    win.to_csv(out / "b1_structural_windows.csv", index=False)
+    calib = pd.DataFrame(list(ex.map(b0_structural_job, [(2000 + i, d, 0.0) for d in (0.25, 0.4) for i in range(100)])))
+    calib.to_csv(out / "b0_calibration_structural.csv", index=False)
+    power = pd.DataFrame(
+        list(ex.map(b0_structural_job, [(5000 + 60 * j + i, 0.25, db) for j, db in enumerate((0.15, 0.25, 0.35)) for i in range(60)]))
+    )
+    power.to_csv(out / "b0_power_structural.csv", index=False)
+    rng = np.random.default_rng(11)
+    res = {}
+    for col in ("structural_p", "mrqap_loading_p"):
+        r = {"pooled_p": st.fisher(win[col])}
+        for d in (0.25, 0.4):
+            r[f"calibrated_p_delta{int(d * 100):03d}"] = calibrated_pooled_p(win[col], calib.loc[calib["delta"] == d, col], rng)
+            r[f"false_positive_rate_single_window_delta{int(d * 100):03d}"] = float((calib.loc[calib["delta"] == d, col] < 0.05).mean())
+        r["windows_below_05"] = int((win[col] < 0.05).sum())
+        r["median_coef_or_excess"] = float(win["structural_excess" if col == "structural_p" else "mrqap_loading_coef"].median())
+        null25 = calib.loc[calib["delta"] == 0.25, col]
+        r["power"] = {
+            f"bank_factor_{db}": {
+                "single_window": float((power.loc[power["delta_bank"] == db, col] < 0.05).mean()),
+                f"pooled_{k}_windows": pooled_power(power.loc[power["delta_bank"] == db, col], null25, k, rng),
+            }
+            for db in (0.15, 0.25, 0.35)
+        }
+        res[col] = r
+    res["explor_nonbank"] = {
+        "pooled_p": st.fisher(win["explor_nonbank_p"]),
+        "median_coef": float(win["explor_nonbank_coef"].median()),
+        "windows_below_05": int((win["explor_nonbank_p"] < 0.05).sum()),
+    }
+    with open(out / "b1_structural_summary.json", "w") as f:
+        json.dump(res, f, indent=2)
+    return res
+
+
+# ---------------------------------------------------------------------------
 # B5 mechanism helpers
 # ---------------------------------------------------------------------------
 
@@ -287,6 +358,18 @@ def main(argv=None):
         b0 = pd.DataFrame(list(ex.map(b0_rep, range(200))))
         b0.to_csv(out / "b0_calibration.csv", index=False)
         summary["B0_rejection_rate"] = {c: float((b0[c] < 0.05).mean()) for c in ("size_only_p", "full_p", "mrqap_p")}
+        crng = np.random.default_rng(12)
+        cal = {}
+        for name, col, col0 in (("full", "full_p", "full_p"), ("mrqap", "mrqap_p", "mrqap_p"), ("size_only", "size_p", "size_only_p")):
+            draws = b0[col0].to_numpy()[crng.integers(0, len(b0), (2000, len(b1)))]
+            cal[name] = {
+                "observed_pooled_p": st.fisher(b1[col]),
+                "calibration_corrected_p": calibrated_pooled_p(b1[col], b0[col0], crng),
+                "pooled_false_positive_rate_at_05": float(np.mean([st.fisher(d) < 0.05 for d in draws])),
+            }
+        pd.DataFrame(cal).T.to_csv(out / "b1_calibration_corrected.csv")
+        # amendment B-1 (structural null, MRQAP with loading product; calibration and power)
+        summary["B1_amendment"] = amendment_b1(ex, out)
         # B2
         ids = sorted({int(i) for bw, _ in conf for i in bw.ids})
         loo = pd.DataFrame(list(ex.map(loo_job, ids)))

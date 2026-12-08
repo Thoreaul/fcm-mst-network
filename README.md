@@ -88,9 +88,10 @@ simulated confounded data): p < 1e-5, the smallest attainable. Filled points
 mark windows that are also significant on their own; most are not, because a
 single window has only 36 months, so the per-window test has little power even
 when the effect is real. The evidence is the consistency across windows, not
-any one window: in simulation the pooled test detects a moderate bank factor
-(loading 0.25) in 94% of samples, while keeping a 4% false-positive rate when
-bank status is confounded with broker-dealer status and foreign parent. (b)
+any one window: in simulations where bank status is confounded with
+broker-dealer status and foreign parent, a bank factor of loading 0.35 is
+detected in 15% of single windows but in 98% of calibrated 7-window pools
+(0.25: 5% and 59%). (b)
 Response of the bank-minus-nonbank growth gap to a change in log VIX, by
 months after the shock (local projections, 95% Newey-West intervals,
 2002-04 to 2025-10). A one-s.d. VIX shock widens the gap by about 3.2
@@ -146,7 +147,38 @@ firms, and the part of the gap that margin does not account for outside March
 2020. Answering either needs client-level margin or positions by FCM and
 product, which are not public.
 
-### 3. How each claim was tested, and why
+### 3. Does the mechanism shape the network?
+
+![Figure 4](docs/figures/fig4_robustness_and_network.png)
+
+**Figure 4.** (a) Bank excess co-movement beyond the structural null in every
+36-month window with a one-month step (248 windows) and in non-overlapping
+24- and 48-month windows. It is positive in all of them; the pooled tests at
+24 and 48 months give calibrated p = 0.0003 and p < 1e-5. (b) Bank-bank minus
+bank-nonbank correlation in the three windows where the margin data exist,
+before and after each FCM's growth is purged of the top-five margin and
+commodity-hedging factors. The null shifts both factors in time together, so
+it keeps their autocorrelation and the loss of degrees of freedom from
+purging.
+
+* **Full correlation network.** Purging the two mechanism factors lowers the
+  bank excess co-movement (shift-null p = 0.008; robust after the global
+  correction). Most of the reduction is in 2017-2020, where it halves the
+  excess; it does not depend on March-April 2020, but without the 2017-2020
+  window it is not significant (checks added after the result, labelled as
+  such).
+* **MST.** Bank assortativity of the tree falls in the same direction but
+  within the null's range (p = 0.10). The tree keeps one edge per FCM and
+  discards most of the pairwise information the full-matrix test uses.
+* **Unsupervised split and centrality.** Splitting the MST in two without
+  labels (Fiedler vector) does not recover the bank / non-bank divide, and MST
+  closeness is unrelated to margin exposure; but simulation shows that neither
+  test has power at effect sizes like these (at most 8%), so both are
+  uninformative rather than negative.
+
+Details: [`docs/mst_mechanism_results.md`](docs/mst_mechanism_results.md).
+
+### 4. How each claim was tested, and why
 
 | claim | method | why this method |
 |---|---|---|
@@ -157,9 +189,10 @@ product, which are not public.
 | timing | local projections (Jordà 2005), lead and reverse tests | separates response from anticipation and feedback |
 | no transfer between groups | dollar-flow decomposition with an equivalence test (Schuirmann 1987); FCM-failure event study against placebo months | a growth-rate gap can arise without any money moving; failures are the case most favourable to flight to quality |
 | what explains the response | share of the VIX response absorbed by a candidate, moving-block bootstrap interval | a variable can correlate with flows without accounting for the volatility response |
+| whether the mechanism shapes the network | purge each FCM's growth of the mechanism factors, recompute the correlation network and its MST; null shifts the factors in time | purging any regressors changes correlations mechanically; shifted factors keep that effect while breaking the link to the real timing |
 | the whole project | pre-registration with hashes; Holm for core tests, Benjamini-Hochberg for the mechanism search | later tests were chosen after earlier results |
 
-### 4. Explanations tested and rejected
+### 5. Explanations tested and rejected
 
 | explanation | prediction | result |
 |---|---|---|
@@ -174,25 +207,27 @@ product, which are not public.
 | capacity, retail orientation, size of non-banks | heterogeneity among non-bank FCMs | p = 0.21, 0.39, 0.71 |
 | Treasury volatility, basis-trade positions | gap responds to rate volatility or leveraged-fund shorts | p = 0.057, 0.15 |
 
-### 5. Multiple testing
+### 6. Multiple testing
 
 ![Figure 3](docs/figures/fig3_multiple_testing.png)
 
-**Figure 3.** All 37 confirmatory tests of the project. Core tests (17,
+**Figure 3.** All 41 confirmatory tests of the project. Core tests (17,
 written before the mechanism search) are Holm-adjusted; mechanism-search tests
-(20) are Benjamini-Hochberg-adjusted twice, with circular-shift or permutation
+(24, including the four network tests of section 3) are
+Benjamini-Hochberg-adjusted twice, with circular-shift or permutation
 p-values and with HAC p-values, and the larger q-value is shown. Filled:
-below 0.05. Four results hold under Holm across all 37 tests: more than one
+below 0.05. Four results hold under Holm across all 41 tests: more than one
 factor, bank clustering, the bank response surviving swap controls, and its
 timing. The gap and the bank inflow after VIX shocks reach Holm 0.0498 in the
 core family, the resolution limit of the circular-shift test.
 Details: [`docs/global_correction_results.md`](docs/global_correction_results.md).
 
-### 6. What this design cannot show
+### 7. What this design cannot show
 
 Degree centralization has almost no power at T = 36 (a planted single leader is
 found in 5-15% of simulated windows), so the data neither show nor rule out a
-dominant FCM. An undirected MST cannot say which FCM drives another. The
+dominant FCM. Likewise, an unsupervised split of the MST and node centrality
+have too little power to detect group structure of the size found here. An undirected MST cannot say which FCM drives another. The
 mechanism rests on aggregate margin and position data; client-level evidence
 is not public.
 
@@ -208,7 +243,8 @@ Full write-ups: [`study_results.md`](docs/study_results.md),
 [`addons_options_results.md`](docs/addons_options_results.md),
 [`intermediaries_dollar_results.md`](docs/intermediaries_dollar_results.md),
 [`nonbank_heterogeneity_results.md`](docs/nonbank_heterogeneity_results.md),
-[`buffers_client_base_results.md`](docs/buffers_client_base_results.md).
+[`buffers_client_base_results.md`](docs/buffers_client_base_results.md),
+[`mst_mechanism_results.md`](docs/mst_mechanism_results.md).
 
 ## Quick start
 
@@ -241,7 +277,7 @@ window length, filters, etc. The exact configuration of each run is saved as
 
 ## Reproducing the study
 
-The whole analysis is one pipeline of 12 stages; each stage answers one
+The whole analysis is one pipeline of 13 stages; each stage answers one
 question with one pre-registered plan, and later stages read earlier stages'
 outputs.
 
@@ -271,7 +307,8 @@ python scripts/run_pipeline.py ... --only global_correction figures
 | `margin_concentration` | is the margin at the largest clearing firms; buffers, deposits, capacity |
 | `rates_clients` | Treasury volatility and leveraged-fund positions |
 | `channel_tests` | add-ons, options, intermediaries, the dollar, non-bank heterogeneity, buffers, client base |
-| `global_correction` | which results survive correction across all 37 confirmatory tests |
+| `mst_mechanism` | do the margin and hedging factors organise the network and its MST |
+| `global_correction` | which results survive correction across all confirmatory tests |
 | `figures` | the README figures, from aggregate results only |
 
 Seeds are fixed, so a rerun reproduces every reported number.
@@ -301,7 +338,7 @@ Seeds are fixed, so a rerun reproduces every reported number.
 pytest
 ```
 
-197 tests. Most check results against known answers:
+206 tests. Most check results against known answers:
 
 * the star scores 1 and the path is the minimum for every tree-level index;
   random trees fall in between; closed forms match eigenvalue computations;
@@ -344,7 +381,7 @@ src/fcm_network/   package (io, panel, concentration, windows, network,
                    fastnet, validation, centrality, topology,
                    share_centrality, econometrics, plotting, pipeline,
                    cli, synthetic, factors, study, power, bankcluster, mechanism,
-                   quality, events, channels, multitest)
+                   quality, events, channels, multitest, mstmech)
 scripts/           run_pipeline.py (all stages in order), fetch_public_data.py (public inputs),
                    run_study.py (confirmatory study), run_bank_clustering.py (bank cluster),
                    run_volatility_response.py (mechanism), run_flows_capital_timing.py (dollar flows,
@@ -354,6 +391,7 @@ scripts/           run_pipeline.py (all stages in order), fetch_public_data.py (
                    run_margin_concentration.py (top-five margin, buffers, deposits),
                    run_rates_clients.py (Treasury volatility, leveraged funds),
                    run_channel_tests.py (add-ons, options, intermediaries, buffers, client base),
+                   run_mst_mechanism.py (mechanism factors and the network / MST),
                    run_global_correction.py (Holm / Benjamini-Hochberg across all tests),
                    make_readme_figures.py (README figures from aggregate results)
 tests/             pytest suite

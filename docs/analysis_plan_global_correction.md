@@ -36,3 +36,10 @@ under both.
 
 Holm and BH over all 37 tests together (the most conservative and the most
 lenient summaries), with no change to the reading rules above.
+
+## Amendment G-1 (before the MST-integration tests were run)
+
+`analysis_plan_mst_mechanism.md` adds four confirmatory tests (S1, S2, S3u,
+S4). They join tier 2, which grows to 24 tests; they have no HAC version, so
+the same p-value enters both BH runs. Tier 1 is unchanged. A test that the
+plan's calibration shows to be invalid is listed but not counted.

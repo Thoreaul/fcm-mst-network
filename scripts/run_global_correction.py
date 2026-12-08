@@ -90,6 +90,17 @@ def collect(r: Path):
         ("E1 interest rates", cb["confirmatory_p"]["E1"], _up(cb["all"]["E1"]["sum"] / cb["all"]["E1"]["se_hac"])),
         ("H1 commodity hedgers", cb["confirmatory_p"]["H1"], _up(cb["all"]["H1_g_bank0"]["t_hac"])),
     ]
+    # amendment G-1: MST-integration tests (shift / calibrated nulls; same p in both BH runs)
+    mm = r / "mst_mechanism" / "mst_mechanism_summary.json"
+    if mm.exists():
+        ms = json.loads(mm.read_text())
+        names = {
+            "S1": "S1 residual clustering (full matrix)",
+            "S2": "S2 residual clustering (MST)",
+            "S3u": "S3u unsupervised MST split",
+            "S4": "S4 MST centrality and margin",
+        }
+        tier2 += [(names[k], p, p) for k, p in ms["confirmatory_p"].items() if ms["valid"][k]]
     return tier1, tier2
 
 

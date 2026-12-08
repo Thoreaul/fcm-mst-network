@@ -169,6 +169,11 @@ def stages(data: str, inp: Path, res: Path, jobs: int) -> list[tuple[str, str, l
             ],
         ),
         (
+            "mst_mechanism",
+            "do the margin and hedging factors organise the network (MST)",
+            [[*py, s("run_mst_mechanism"), "--data", data, "--inputs", str(inp), "--out", r("mst_mechanism"), "--jobs", str(jobs)]],
+        ),
+        (
             "global_correction",
             "which results survive correction across all confirmatory tests",
             [[*py, s("run_global_correction"), "--results", str(res), "--out", r("global_correction")]],

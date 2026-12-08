@@ -59,6 +59,29 @@ confounding present:
 | 0.25 | 94% | 94% | 48% |
 | 0.35 | 100% | 100% | 99% |
 
+**Correction (pipeline rerun).** The power figures above use the nominal Fisher
+pooled p-value. The claim, however, rests on the *calibrated* pooled p-value,
+and under confounding the structural null's single-window p-values cluster at
+0.1 to 0.3 rather than being uniform, so the nominal pooled test is too
+liberal and the calibrated one has less power. Recomputed with the code now in
+`scripts/run_bank_clustering.py` (amendment B-1 section; 60 simulated windows
+per bank-factor size, calibration on 100 null windows at strength 0.25):
+
+| bank factor | structural null, single window | structural null, calibrated 7-window pool | DSP-QAP + loadings, calibrated 7-window pool |
+|---|---|---|---|
+| 0.15 | 0% | 19% | 22% |
+| 0.25 | 5% | 59% | 75% |
+| 0.35 | 15% | 98% | 100% |
+
+The single-window false-positive rate of the structural null in this rerun is
+1% at both confounding strengths. The amendment B-1 tests previously ran
+outside the scripts; they are now part of the `bank_clustering` stage, and
+the rerun reproduces the window estimates within Monte Carlo error (window
+p-values differ by at most 0.03; the calibrated pooled p-values are again
+below 1e-5). Structural null in the rerun: excess positive in 7/7 windows
+(0.011 to 0.040, median 0.030), 3 of 7 windows below 0.05 on their own,
+nominal pooled p 0.0005.
+
 ## 2. Main result (7 non-overlapping 36-month windows, 2002-2023)
 
 | test | effect in each window | pooled p | p calibrated on B0 (0.25 / 0.4) |

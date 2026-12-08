@@ -6,7 +6,7 @@ Inputs (written by the pipeline stages): bank_clustering/b1_structural_windows.c
 flows_capital_timing/quality_summary.json, failures_robustness/events_summary_B.json,
 margin_valuation/channels_summary.json, margin_concentration/lit_channels_summary.json,
 pnl_funding/pnl_funding_summary.json, channel_tests/client_base_summary.json,
-global_correction/tier1_holm.csv, global_correction/tier2_bh.csv.
+global_correction/tier1_holm.csv, global_correction/tier2_bh.csv, mst_mechanism/*.
 """
 
 from __future__ import annotations
@@ -135,7 +135,7 @@ def fig3(r: Path, out: Path):
     d = pd.concat([t1[["test", "adj", "tier"]], t2[["test", "adj", "tier"]]])
     d["test"] = d["test"].str.replace(" (structural null, calibrated)", " (structural null)", regex=False)
     d = d.sort_values(["tier", "adj"], ascending=[True, False]).reset_index(drop=True)
-    fig, ax = plt.subplots(figsize=(6.0, 6.6))
+    fig, ax = plt.subplots(figsize=(6.0, 0.16 * len(d) + 0.7))
     yy = np.arange(len(d))
     adj = np.clip(d["adj"].to_numpy(), 1e-4, 1)
     for yi, v, t in zip(yy, adj, d["tier"], strict=True):
@@ -150,12 +150,55 @@ def fig3(r: Path, out: Path):
     ax.set_yticklabels(d["test"])
     ncore = int((d["tier"] == "core").sum())
     ax.axhline(ncore - 0.5, color=GREY, lw=0.5)
-    ax.text(1.2e-3, ncore - 1.5, "core findings (17 tests, Holm)", color=BANK, va="center", fontsize=8)
-    ax.text(1.5e-4, len(d) - 1.2, "mechanism search (20 tests,\nBenjamini-Hochberg)", color=ORANGE, va="top", fontsize=8)
+    nmech = len(d) - ncore
+    ax.text(1.2e-3, ncore - 1.5, f"core findings ({ncore} tests, Holm)", color=BANK, va="center", fontsize=8)
+    ax.text(1.5e-4, len(d) - 1.2, f"mechanism search ({nmech} tests,\nBenjamini-Hochberg)", color=ORANGE, va="top", fontsize=8)
     ax.set_xlabel("adjusted p-value")
-    ax.set_title("Results surviving correction across all 37 tests (filled)")
+    ax.set_title(f"Results surviving correction across all {len(d)} tests (filled)")
     ax.margins(y=0.015)
     fig.savefig(out / "fig3_multiple_testing.png")
+    plt.close(fig)
+
+
+def fig4(r: Path, out: Path):
+    """Bank co-movement across windows and window lengths; what the mechanism factors remove."""
+    m = r / "mst_mechanism"
+    roll = pd.read_csv(m / "sens_rolling_structural.csv", parse_dates=["window_start", "window_end"])
+    ln = pd.read_csv(m / "sens_window_length.csv", parse_dates=["window_start", "window_end"])
+    pw = pd.read_csv(m / "s1_s2_s4_windows.csv", index_col=0)
+    s = json.loads((m / "mst_mechanism_summary.json").read_text())
+    fig, (a, b) = plt.subplots(1, 2, figsize=(7.2, 2.8), gridspec_kw={"wspace": 0.35, "width_ratios": [1.5, 1]})
+    mid = lambda d: d["window_start"] + (d["window_end"] - d["window_start"]) / 2  # noqa: E731
+    a.plot(mid(roll), roll["excess"], color=BANK, lw=1.0, label="36 months, rolling (1-month step)")
+    for wl, mk in ((24, "o"), (48, "s")):
+        d = ln[ln["length"] == wl]
+        lab = f"{wl} months, non-overlapping"
+        a.scatter(mid(d), d["excess"], marker=mk, s=16, facecolor="white", edgecolor=ORANGE, zorder=3, label=lab)
+    a.axhline(0, color=GREY, lw=0.6)
+    a.set_ylabel("bank-bank minus bank-nonbank\ncorrelation, beyond structural null")
+    a.set_xlabel("window midpoint")
+    a.set_title("Excess bank co-movement is positive in every\nwindow, for 24-, 36- and 48-month windows")
+    a.set_ylim(0, 1.75 * max(roll["excess"].max(), ln["excess"].max()))
+    a.legend(loc="upper left", fontsize=7)
+    a.margins(x=0.02)
+    letter(a, "a", -0.16)
+    x = np.arange(len(pw))
+    for xi, (_, row) in zip(x, pw.iterrows(), strict=True):
+        b.plot([xi - 0.12, xi + 0.12], [row["s3_raw"], row["s3_resid"]], color=GREY, lw=0.8, zorder=1)
+    b.scatter(x - 0.12, pw["s3_raw"], s=26, color=BANK, zorder=3, label="observed")
+    b.scatter(x + 0.12, pw["s3_resid"], s=26, facecolor="white", edgecolor=BANK, zorder=3, label="margin and hedging factors removed")
+    b.axhline(0, color=GREY, lw=0.6)
+    b.set_xticks(x)
+    b.set_xticklabels([w[:4] + "-" + w[11:13] for w in pw.index])
+    b.set_xlim(-0.6, len(pw) - 0.4)
+    b.set_ylabel("bank-bank minus bank-nonbank\ncorrelation (S3)")
+    b.set_xlabel("36-month window")
+    p1 = s["S1"]["p"]
+    b.set_title(f"Removing the mechanism factors lowers it\n(sum over windows, shift-null p = {p1:.3f})")
+    b.set_ylim(min(0.0, pw[["s3_raw", "s3_resid"]].min().min()) - 0.005, 1.45 * pw["s3_raw"].max())
+    b.legend(loc="upper left", fontsize=7)
+    letter(b, "b", -0.3)
+    fig.savefig(out / "fig4_robustness_and_network.png")
     plt.close(fig)
 
 
@@ -171,6 +214,8 @@ def main(argv=None):
     fig1(r, out)
     fig2(r, out)
     fig3(r, out)
+    if (r / "mst_mechanism" / "mst_mechanism_summary.json").exists():
+        fig4(r, out)
 
 
 if __name__ == "__main__":

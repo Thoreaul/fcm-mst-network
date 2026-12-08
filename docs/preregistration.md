@@ -30,7 +30,10 @@ Check a plan: `shasum -a 256 docs/<plan>.md`.
 | 17 | non-bank heterogeneity | [`analysis_plan_nonbank_heterogeneity.md`](analysis_plan_nonbank_heterogeneity.md) | `55bcda577481b345` | Mon Dec  7 21:44:09 UTC 2026 | yes |
 | 18 | buffers | [`analysis_plan_buffers.md`](analysis_plan_buffers.md) | `92b44e208eceb556` | Mon Dec  7 21:51:30 UTC 2026 | yes |
 | 19 | client base | [`analysis_plan_client_base.md`](analysis_plan_client_base.md) | `a9d5da4c6567ff1d` | Mon Dec  7 21:53:16 UTC 2026 | yes |
-| 20 | global correction | [`analysis_plan_global_correction.md`](analysis_plan_global_correction.md) | `5c7744d4c5f2ee6b` | Mon Dec  7 22:08:09 UTC 2026 | yes |
+| 20 | global correction | [`analysis_plan_global_correction.md`](analysis_plan_global_correction.md) | `5c7744d4c5f2ee6b` | Mon Dec  7 22:08:09 UTC 2026 | earlier version |
+| 21 | MST and the mechanism | [`analysis_plan_mst_mechanism.md`](analysis_plan_mst_mechanism.md) | `bed60d042ad38089` | Mon Dec  7 23:08:07 UTC 2026 | earlier version |
+| 22 | global correction: amendment G-1 | [`analysis_plan_global_correction.md`](analysis_plan_global_correction.md) | `877b39ce9f12f73e` | Mon Dec  7 23:08:07 UTC 2026 | yes |
+| 23 | MST and the mechanism: amendment S-1 | [`analysis_plan_mst_mechanism.md`](analysis_plan_mst_mechanism.md) | `2197ded0c3bfaf09` | Mon Dec  7 23:10:13 UTC 2026 | yes |
 
 ## Names used in older plans
 
