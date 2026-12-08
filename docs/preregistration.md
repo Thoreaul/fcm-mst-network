@@ -46,6 +46,7 @@ Check a plan: `shasum -a 256 docs/<plan>.md`.
 | 33 | product mix | [`analysis_plan_products.md`](analysis_plan_products.md) | `e4ea73bdfc028a1b` | Tue Dec  8 22:03:42 UTC 2026 | earlier version |
 | 34 | product mix: amendment P-1 | [`analysis_plan_products.md`](analysis_plan_products.md) | `ec86bc000203a1b6` | Tue Dec  8 22:04:20 UTC 2026 | yes (hash also sent in the project chat before the run) |
 | 35 | documented transfers of customer accounts | [`analysis_plan_transfers.md`](analysis_plan_transfers.md) | `b1409d3758a403ce` | Tue Dec  8 22:33:12 UTC 2026 | yes (hash also sent in the project chat before the run) |
+| 36 | FCMs' own funds in customer accounts | [`analysis_plan_own_funds.md`](analysis_plan_own_funds.md) | `bc9f7b48075b6144` | Tue Dec  8 22:57:24 UTC 2026 | yes (hash also sent in the project chat before the run) |
 
 ## Names used in older plans
 
