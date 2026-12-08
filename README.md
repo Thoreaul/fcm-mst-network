@@ -239,7 +239,7 @@ correlation matrices); grey band: strengths of the observed windows.
 
 Details: [`docs/communities_results.md`](docs/communities_results.md).
 
-### 6. Does it hold in new data?
+### 6. Does it hold in new data and in the public record?
 
 The CFTC has published eleven monthly reports since the workbook ends. With
 them, the most recent 36-month window (2023-10 to 2026-09) was used as a
@@ -262,6 +262,16 @@ new months were read.
   years of CFTC data.
 
 Details: [`docs/replication_results.md`](docs/replication_results.md).
+
+**Public record of transfers.** Court orders, SEC filings, CFTC orders and
+company releases were collected for 80 FCM exits, successions and mergers.
+No transfer detected by the panel's balance-based cleaning is contradicted
+by the record, and the cleaning finds two thirds of documented transfers;
+adding the missed ones changes neither the bank co-movement result nor the
+volatility response. Block transfers of customer accounts stay within the
+bank or non-bank group in 13 of 14 cases (3.4 expected by size, p = 6e-9),
+so the two groups also form largely separate markets for customer
+accounts. Details: [`docs/transfers_results.md`](docs/transfers_results.md).
 
 ### 7. How each claim was tested, and why
 
@@ -414,7 +424,7 @@ python scripts/run_pipeline.py ... --only global_correction figures
 
 Seeds are fixed, so a rerun reproduces every reported number.
 
-The follow-up studies (replication, SLR exclusion, bank label, migration, product mix) are run separately, because they need the CFTC
+The follow-up studies (replication, SLR exclusion, bank label, migration, product mix, documented transfers) are run separately, because they need the CFTC
 monthly reports published after the workbook ends:
 
 ```bash
@@ -432,6 +442,9 @@ python scripts/run_migration.py --data .cache/fcm_panel_ext.xlsx \
        --macro inputs/macro_monthly.csv --out results/migration
 python scripts/run_products.py --data .cache/fcm_panel_ext.xlsx \
        --inputs inputs --out results/products
+python scripts/run_transfers.py --data .cache/fcm_panel_ext.xlsx \
+       --macro inputs/macro_monthly.csv --events .cache/transfer_events.csv \
+       --out results/transfers             # coded event list not distributed
 ```
 
 ## Outputs
@@ -459,7 +472,7 @@ python scripts/run_products.py --data .cache/fcm_panel_ext.xlsx \
 pytest
 ```
 
-221 tests. Most check results against known answers:
+233 tests. Most check results against known answers:
 
 * the star scores 1 and the path is the minimum for every tree-level index;
   random trees fall in between; closed forms match eigenvalue computations;
@@ -532,6 +545,7 @@ The FCM workbook used in the study, and the CFTC monthly files appended to it, a
 * FRED, CBOE Volatility Index (VIXCLS) and other macro series: <https://fred.stlouisfed.org/series/VIXCLS>
 * CFTC, Cleared Margin Reports: <https://www.cftc.gov/MarketReports/ClearedMarginReports/index.htm>
 * CFTC, Traders in Financial Futures and Disaggregated Commitments of Traders: <https://publicreporting.cftc.gov>
+* Bankruptcy-court records, SEC filings, CFTC orders and company releases for FCM transfers (sources listed per event in the local event file; summarised in `docs/transfers_results.md`)
 * FSB, lists of global systemically important banks (2011-2025): <https://www.fsb.org/2025/11/2025-list-of-global-systemically-important-banks/>. The assignment of FCMs to parent groups is FCM-level and is not distributed.
 
 ## License
