@@ -178,7 +178,40 @@ purging.
 
 Details: [`docs/mst_mechanism_results.md`](docs/mst_mechanism_results.md).
 
-### 4. How each claim was tested, and why
+### 4. Why unlabelled network methods cannot see the groups, and what else the network shows
+
+![Figure 5](docs/figures/fig5_detectability_and_direction.png)
+
+**Figure 5.** (a) Simulated recovery of a bank block as a function of its
+strength relative to the random-matrix (BBP) detectability threshold, with the
+real windows' sizes, missing months and labels. Ticks: the seven observed
+windows, all below the threshold (0.19 to 0.80 of it). (b) Net directional
+connectedness (Diebold-Yilmaz) of three groups of FCMs in rolling 60-month
+windows.
+
+* **Detectability.** The bank / non-bank split is a weak two-community
+  structure. A test that knows the labels averages over hundreds of bank
+  pairs and detects blocks of this size; methods that must find the groups
+  themselves (spectral split, MST split, node centrality) recover nothing at
+  these strengths, and in simulation not until about three times the
+  threshold. The failures of the unlabelled MST tests in section 3 are
+  therefore expected, not evidence against the groups.
+* **Second market layer.** The same divide appears in foreign-futures customer
+  funds (calibrated p = 0.0003; it holds under Holm across all tests), while
+  the two layers' MSTs share no more links than chance: the groups persist
+  across markets, the specific links do not.
+* **Direction.** A directed MST of lead-lag correlations and group-level VARs
+  find no lead of banks over non-banks, nor of the five largest bank FCMs
+  over other banks after correction.
+* **Further factors.** Sharing a designated self-regulatory organisation (a
+  proxy for a common clearing relationship; historical clearing-house
+  membership is not public) adds little (p = 0.036, not robust); the bank
+  effect is unchanged with it. A quarter-end test and two network tests
+  failed their pre-registered calibration and are not counted.
+
+Details: [`docs/network_extensions_results.md`](docs/network_extensions_results.md).
+
+### 5. How each claim was tested, and why
 
 | claim | method | why this method |
 |---|---|---|
@@ -189,10 +222,12 @@ Details: [`docs/mst_mechanism_results.md`](docs/mst_mechanism_results.md).
 | timing | local projections (Jordà 2005), lead and reverse tests | separates response from anticipation and feedback |
 | no transfer between groups | dollar-flow decomposition with an equivalence test (Schuirmann 1987); FCM-failure event study against placebo months | a growth-rate gap can arise without any money moving; failures are the case most favourable to flight to quality |
 | what explains the response | share of the VIX response absorbed by a candidate, moving-block bootstrap interval | a variable can correlate with flows without accounting for the volatility response |
+| whether unlabelled methods could find the groups | random-matrix (BBP) detectability threshold per window, checked by simulation with the real masks | separates "no structure" from "structure too weak for any unlabelled method" |
+| direction | minimum spanning arborescence (directed MST) of prewhitened lead-lag correlations; VAR Granger tests with a circular-shift null; Diebold-Yilmaz connectedness | an undirected MST cannot show who leads |
 | whether the mechanism shapes the network | purge each FCM's growth of the mechanism factors, recompute the correlation network and its MST; null shifts the factors in time | purging any regressors changes correlations mechanically; shifted factors keep that effect while breaking the link to the real timing |
 | the whole project | pre-registration with hashes; Holm for core tests, Benjamini-Hochberg for the mechanism search | later tests were chosen after earlier results |
 
-### 5. Explanations tested and rejected
+### 6. Explanations tested and rejected
 
 | explanation | prediction | result |
 |---|---|---|
@@ -206,28 +241,33 @@ Details: [`docs/mst_mechanism_results.md`](docs/mst_mechanism_results.md).
 | broker-dealer leverage, the dollar, interest rates | interaction with the VIX response | p = 0.28, 0.46, 0.70 |
 | capacity, retail orientation, size of non-banks | heterogeneity among non-bank FCMs | p = 0.21, 0.39, 0.71 |
 | Treasury volatility, basis-trade positions | gap responds to rate volatility or leveraged-fund shorts | p = 0.057, 0.15 |
+| banks lead non-banks; largest banks lead other banks | lead-lag in a directed MST or a group VAR | p = 0.77, 0.72, 0.057 (not robust) |
+| common clearing relationship (shared DSRO) | pairs with the same DSRO co-move beyond bank status | p = 0.036, not robust; bank effect unchanged |
 
-### 6. Multiple testing
+### 7. Multiple testing
 
 ![Figure 3](docs/figures/fig3_multiple_testing.png)
 
-**Figure 3.** All 41 confirmatory tests of the project. Core tests (17,
-written before the mechanism search) are Holm-adjusted; mechanism-search tests
-(24, including the four network tests of section 3) are
-Benjamini-Hochberg-adjusted twice, with circular-shift or permutation
-p-values and with HAC p-values, and the larger q-value is shown. Filled:
-below 0.05. Four results hold under Holm across all 41 tests: more than one
-factor, bank clustering, the bank response surviving swap controls, and its
-timing. The gap and the bank inflow after VIX shocks reach Holm 0.0498 in the
-core family, the resolution limit of the circular-shift test.
+**Figure 3.** All 46 counted confirmatory tests of the project. Core tests
+(17, written before the mechanism search) are Holm-adjusted; mechanism-search
+and network tests (29) are Benjamini-Hochberg-adjusted twice, with
+circular-shift, surrogate or permutation p-values and with HAC p-values, and
+the larger q-value is shown. Three further tests failed their pre-registered
+calibration and are listed in the results but not counted. Filled: below
+0.05. Five results hold under Holm across all 46 tests: more than one factor,
+bank clustering, the bank response surviving swap controls, its timing, and
+bank clustering in the foreign-futures layer. The gap and the bank inflow
+after VIX shocks reach Holm 0.0498 in the core family, the resolution limit of
+the circular-shift test.
 Details: [`docs/global_correction_results.md`](docs/global_correction_results.md).
 
-### 7. What this design cannot show
+### 8. What this design cannot show
 
 Degree centralization has almost no power at T = 36 (a planted single leader is
 found in 5-15% of simulated windows), so the data neither show nor rule out a
-dominant FCM. Likewise, an unsupervised split of the MST and node centrality
-have too little power to detect group structure of the size found here. An undirected MST cannot say which FCM drives another. The
+dominant FCM. Likewise, the bank / non-bank groups are below the random-matrix
+detectability threshold, so no method that does not use the labels (MST
+split, spectral split, centrality) can be expected to find them. An undirected MST cannot say which FCM drives another. The
 mechanism rests on aggregate margin and position data; client-level evidence
 is not public.
 
@@ -244,7 +284,8 @@ Full write-ups: [`study_results.md`](docs/study_results.md),
 [`intermediaries_dollar_results.md`](docs/intermediaries_dollar_results.md),
 [`nonbank_heterogeneity_results.md`](docs/nonbank_heterogeneity_results.md),
 [`buffers_client_base_results.md`](docs/buffers_client_base_results.md),
-[`mst_mechanism_results.md`](docs/mst_mechanism_results.md).
+[`mst_mechanism_results.md`](docs/mst_mechanism_results.md),
+[`network_extensions_results.md`](docs/network_extensions_results.md).
 
 ## Quick start
 
@@ -277,7 +318,7 @@ window length, filters, etc. The exact configuration of each run is saved as
 
 ## Reproducing the study
 
-The whole analysis is one pipeline of 13 stages; each stage answers one
+The whole analysis is one pipeline of 14 stages; each stage answers one
 question with one pre-registered plan, and later stages read earlier stages'
 outputs.
 
@@ -308,6 +349,7 @@ python scripts/run_pipeline.py ... --only global_correction figures
 | `rates_clients` | Treasury volatility and leveraged-fund positions |
 | `channel_tests` | add-ons, options, intermediaries, the dollar, non-bank heterogeneity, buffers, client base |
 | `mst_mechanism` | do the margin and hedging factors organise the network and its MST |
+| `network_extensions` | detectability threshold; partial-correlation and directed MSTs; group lead-lag; quarter end; shared DSRO; foreign-futures layer |
 | `global_correction` | which results survive correction across all confirmatory tests |
 | `figures` | the README figures, from aggregate results only |
 
@@ -338,7 +380,7 @@ Seeds are fixed, so a rerun reproduces every reported number.
 pytest
 ```
 
-206 tests. Most check results against known answers:
+214 tests. Most check results against known answers:
 
 * the star scores 1 and the path is the minimum for every tree-level index;
   random trees fall in between; closed forms match eigenvalue computations;
@@ -381,7 +423,7 @@ src/fcm_network/   package (io, panel, concentration, windows, network,
                    fastnet, validation, centrality, topology,
                    share_centrality, econometrics, plotting, pipeline,
                    cli, synthetic, factors, study, power, bankcluster, mechanism,
-                   quality, events, channels, multitest, mstmech)
+                   quality, events, channels, multitest, mstmech, netext)
 scripts/           run_pipeline.py (all stages in order), fetch_public_data.py (public inputs),
                    run_study.py (confirmatory study), run_bank_clustering.py (bank cluster),
                    run_volatility_response.py (mechanism), run_flows_capital_timing.py (dollar flows,
@@ -392,6 +434,7 @@ scripts/           run_pipeline.py (all stages in order), fetch_public_data.py (
                    run_rates_clients.py (Treasury volatility, leveraged funds),
                    run_channel_tests.py (add-ons, options, intermediaries, buffers, client base),
                    run_mst_mechanism.py (mechanism factors and the network / MST),
+                   run_network_extensions.py (detectability, directed MSTs, layers, new factors),
                    run_global_correction.py (Holm / Benjamini-Hochberg across all tests),
                    make_readme_figures.py (README figures from aggregate results)
 tests/             pytest suite

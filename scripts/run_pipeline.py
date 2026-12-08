@@ -174,6 +174,26 @@ def stages(data: str, inp: Path, res: Path, jobs: int) -> list[tuple[str, str, l
             [[*py, s("run_mst_mechanism"), "--data", data, "--inputs", str(inp), "--out", r("mst_mechanism"), "--jobs", str(jobs)]],
         ),
         (
+            "network_extensions",
+            "detectability, directed and partial-correlation MSTs, lead-lag, quarter end, DSRO, second layer",
+            [
+                [
+                    *py,
+                    s("run_network_extensions"),
+                    "--data",
+                    data,
+                    "--results",
+                    str(res),
+                    "--macro",
+                    macro,
+                    "--out",
+                    r("network_extensions"),
+                    "--jobs",
+                    str(jobs),
+                ]
+            ],
+        ),
+        (
             "global_correction",
             "which results survive correction across all confirmatory tests",
             [[*py, s("run_global_correction"), "--results", str(res), "--out", r("global_correction")]],
@@ -216,6 +236,8 @@ def main(argv=None):
     env = dict(os.environ)
     env.pop("PYTHONSAFEPATH", None)  # stages import shared helpers from sibling scripts
     env["PYTHONPATH"] = os.pathsep.join(p for p in (str(HERE), env.get("PYTHONPATH", "")) if p)
+    for var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+        env.setdefault(var, "1")  # stages parallelise over processes; one BLAS thread each
     for name, question, cmds in plan:
         t0 = time.time()
         print(f"== {name}: {question}", flush=True)

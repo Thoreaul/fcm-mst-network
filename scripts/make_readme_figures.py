@@ -202,6 +202,44 @@ def fig4(r: Path, out: Path):
     plt.close(fig)
 
 
+def fig5(r: Path, out: Path):
+    """Detectability of the bank community, and directed connectedness between groups."""
+    m = r / "network_extensions"
+    curve = pd.read_csv(m / "x1_recovery_curve.csv")
+    win = pd.read_csv(m / "x1_windows.csv")
+    dy = pd.read_csv(m / "x5_dy_rolling.csv", parse_dates=["window_end"])
+    fig, (a, b) = plt.subplots(1, 2, figsize=(7.2, 2.9), gridspec_kw={"wspace": 0.38})
+    a.axvline(1.0, color=GREY, ls="--", lw=0.8)
+    a.plot(curve["ratio"], curve["label_detect"], "-o", color=BANK, ms=3.5, lw=1.2, label="label-based test (S3), detection rate")
+    a.plot(curve["ratio"], curve["ari_spectral"], "-s", color=ORANGE, ms=3.5, lw=1.2, label="no labels: spectral split, ARI")
+    a.plot(curve["ratio"], curve["ari_mst"], "-^", color=GREY, ms=3.5, lw=1.2, label="no labels: MST split, ARI")
+    a.plot(win["ratio"], np.full(len(win), -0.06), "|", color="black", ms=8, mew=1.2, label="observed windows")
+    a.set_ylim(-0.1, 1.05)
+    a.set_xlabel("bank-factor strength / detectability threshold")
+    a.set_ylabel("recovery in simulation")
+    a.set_title("Labelled tests see the bank block;\nunlabelled splits do not")
+    a.legend(loc="upper left", fontsize=6.5)
+    letter(a, "a", -0.17)
+    for col, c, lab in (
+        ("net_top5", BANK, "five largest bank FCMs"),
+        ("net_other_bank", "#6fa0d8", "other bank FCMs"),
+        ("net_nonbank", ORANGE, "non-bank FCMs"),
+    ):
+        b.plot(dy["window_end"], dy[col], color=c, lw=1.1, label=lab)
+    b.axhline(0, color=GREY, lw=0.6)
+    b.set_ylabel("net directional connectedness\n(transmitted minus received, %)")
+    b.set_xlabel("end of 60-month window")
+    import matplotlib.dates as mdates
+
+    b.xaxis.set_major_locator(mdates.YearLocator(4))
+    b.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
+    b.set_title("Who transmits shocks to whom\n(Diebold-Yilmaz, group level)")
+    b.legend(loc="best", fontsize=6.5)
+    letter(b, "b", -0.22)
+    fig.savefig(out / "fig5_detectability_and_direction.png")
+    plt.close(fig)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", required=True)
@@ -216,6 +254,8 @@ def main(argv=None):
     fig3(r, out)
     if (r / "mst_mechanism" / "mst_mechanism_summary.json").exists():
         fig4(r, out)
+    if (r / "network_extensions" / "network_extensions_summary.json").exists():
+        fig5(r, out)
 
 
 if __name__ == "__main__":

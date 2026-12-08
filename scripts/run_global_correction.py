@@ -101,6 +101,22 @@ def collect(r: Path):
             "S4": "S4 MST centrality and margin",
         }
         tier2 += [(names[k], p, p) for k, p in ms["confirmatory_p"].items() if ms["valid"][k]]
+    # amendment G-2: network extensions
+    nx_ = r / "network_extensions" / "network_extensions_summary.json"
+    if nx_.exists():
+        ns = json.loads(nx_.read_text())
+        names = {
+            "X2": "X2 spectral two-block detection",
+            "X3": "X3 partial-correlation MST",
+            "X4": "X4 directed MST: net bank lead",
+            "X5a": "X5a top-five banks lead other banks",
+            "X5b": "X5b banks lead non-banks",
+            "X6": "X6 quarter-end effect",
+            "X7": "X7 shared DSRO (clearing proxy)",
+            "X8": "X8 foreign-futures layer",
+        }
+        hac = ns.get("hac_p", {})
+        tier2 += [(names[k], p, hac.get(k, p)) for k, p in ns["confirmatory_p"].items() if ns["valid"][k]]
     return tier1, tier2
 
 

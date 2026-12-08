@@ -26,6 +26,11 @@ included, including the ones expected not to reject.
   q-value of the six robust tests 0.029 -> 0.031). The four tests that hold
   under Holm across all tests are the same with 41 tests as with 37. Current
   tables: `results/global_correction/`.
+- **Update (amendment G-2).** Five network-extension tests joined tier 2 (29
+  counted; X2, X3 and X6 failed their calibration and are listed, not
+  counted). X8 (bank clustering in the foreign-futures layer) is robust and
+  also holds under Holm across all 46 tests; X4, X5a, X5b and X7 are not
+  robust. See [`network_extensions_results.md`](network_extensions_results.md).
 - **Mechanism search, robust under Benjamini-Hochberg with both p-value
   types (20 tests):** margin at the five largest clearing firms (C1a, R1a),
   customer P&L moving with stock returns (P1), co-movement with large-bank
