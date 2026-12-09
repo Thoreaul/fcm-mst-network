@@ -47,6 +47,9 @@ Check a plan: `shasum -a 256 docs/<plan>.md`.
 | 34 | product mix: amendment P-1 | [`analysis_plan_products.md`](analysis_plan_products.md) | `ec86bc000203a1b6` | Tue Dec  8 22:04:20 UTC 2026 | yes (hash also sent in the project chat before the run) |
 | 35 | documented transfers of customer accounts | [`analysis_plan_transfers.md`](analysis_plan_transfers.md) | `b1409d3758a403ce` | Tue Dec  8 22:33:12 UTC 2026 | yes (hash also sent in the project chat before the run) |
 | 36 | FCMs' own funds in customer accounts | [`analysis_plan_own_funds.md`](analysis_plan_own_funds.md) | `bc9f7b48075b6144` | Tue Dec  8 22:57:24 UTC 2026 | yes (hash also sent in the project chat before the run) |
+| 37 | the 2014 residual interest rule | [`analysis_plan_residual_interest.md`](analysis_plan_residual_interest.md) | `41d490d4a44c04e2` | Tue Dec  8 23:41:20 UTC 2026 | yes (hash also sent in the project chat before the run) |
+| 38 | how many labels make the bank block detectable | [`analysis_plan_semisup.md`](analysis_plan_semisup.md) | `07ebb4aa36ba17c5` | Tue Dec  8 23:45:45 UTC 2026 | yes (hash also sent in the project chat before the run) |
+| 39 | dealer balance-sheet capacity | [`analysis_plan_dealer_capacity.md`](analysis_plan_dealer_capacity.md) | `fc84f3589a7eb9be` | Tue Dec  8 23:53:31 UTC 2026 | yes (hash also sent in the project chat before the run) |
 
 ## Names used in older plans
 

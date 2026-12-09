@@ -52,12 +52,12 @@ def residuals_without(d: pd.DataFrame, held_out: pd.DatetimeIndex, regressors=RE
     return pd.Series(d["gap"].to_numpy(float) - X @ b, index=d.index)
 
 
-def after_minus_before(d: pd.DataFrame, pivot: pd.Timestamp, k: int, residualise: bool = True) -> float:
+def after_minus_before(d: pd.DataFrame, pivot: pd.Timestamp, k: int, residualise: bool = True, regressors=REGRESSORS) -> float:
     """Sum of (residual) gap over pivot..pivot+k-1 minus the sum over pivot-k..pivot-1."""
     w = months(pivot, k)
     if not w.isin(d.index).all():
         return float("nan")
-    y = residuals_without(d, w) if residualise else d["gap"]
+    y = residuals_without(d, w, regressors) if residualise else d["gap"]
     return float(y.loc[w[k:]].sum() - y.loc[w[:k]].sum())
 
 

@@ -196,6 +196,14 @@ windows.
   these strengths, and in simulation not until about three times the
   threshold. The failures of the unlabelled MST tests in section 3 are
   therefore expected, not evidence against the groups.
+* **How many labels are needed.** Below the threshold, a score that uses a
+  few known bank FCMs still sorts the rest better than chance. A closed-form
+  prediction of its accuracy from the block's strength, the window length
+  and the number of labels matches simulation to within 0.03 of AUC, while
+  unlabelled spectral splits recover nothing (ARI below 0.01). The tests on
+  the real windows were not read because their calibration was slightly
+  oversized (0.09 against a limit of 0.08). Details:
+  [`docs/semisup_results.md`](docs/semisup_results.md).
 * **Second market layer.** The same divide appears in foreign-futures customer
   funds (calibrated p = 0.0003; it holds under Holm across all tests), while
   the two layers' MSTs share no more links than chance: the groups persist
@@ -311,6 +319,9 @@ accounts. Details: [`docs/transfers_results.md`](docs/transfers_results.md).
 | clients follow their FCM type when an FCM exits | exiting FCMs' customers move to the same bank / non-bank group | not detectable: monthly balances are 2-3 times noisier than exit balances (p = 0.94); [details](docs/migration_results.md) |
 | product mix (financial versus commodity futures) | gap follows relative open-interest growth and explains the VIX response | p = 0.10; explains none of the VIX response; [details](docs/products_results.md) |
 | FCM capacity (own funds in customer accounts) | bank FCMs raise their own buffer more when volatility rises, or pre-fund more when customer requirements grow | no (p = 0.34, power 1.0 at 0.25 sd; sign opposite); pre-funding test has no power; [details](docs/own_funds_results.md) |
+| FCM capacity (the 2014 residual interest rule) | forced pre-funding of customer margin changes bank and non-bank buffers differently, or moves customer funds to bank FCMs | no (p = 0.47, 0.40); [details](docs/residual_interest_results.md) |
+| dealer balance-sheet capacity | bank FCMs' extra VIX response weakens when dealers hold more Treasuries or repo is tight | no (p = 0.98, 0.91; power above 0.8; both estimates have the opposite sign); [details](docs/dealer_capacity_results.md) |
+| parent support through subordinated loans | bank broker-dealer FCMs carry more subordinated debt | descriptive only: 98% of bank and 54% of non-bank FCM-years report it, but only 13 non-bank FCMs have readable statements, too few for a test; [details](docs/x17a5_coverage.md) |
 
 ### 9. Multiple testing
 
@@ -425,7 +436,7 @@ python scripts/run_pipeline.py ... --only global_correction figures
 
 Seeds are fixed, so a rerun reproduces every reported number.
 
-The follow-up studies (replication, SLR exclusion, bank label, migration, product mix, documented transfers, own funds) are run separately, because they need the CFTC
+The follow-up studies (replication, SLR exclusion, bank label, migration, product mix, documented transfers, own funds, residual interest rule, labels needed, dealer capacity) are run separately, because they need the CFTC
 monthly reports published after the workbook ends:
 
 ```bash
@@ -448,6 +459,15 @@ python scripts/run_transfers.py --data .cache/fcm_panel_ext.xlsx \
        --out results/transfers             # coded event list not distributed
 python scripts/run_own_funds.py --data .cache/fcm_panel_ext.xlsx \
        --macro inputs/macro_monthly.csv --out results/own_funds
+python scripts/run_residual_interest.py --data .cache/fcm_panel_ext.xlsx \
+       --macro inputs/macro_monthly.csv --out results/residual_interest
+python scripts/run_semisup.py --data .cache/fcm_panel_ext.xlsx --out results/semisup
+python scripts/fetch_dealer_capacity.py --out inputs/dealer_capacity_monthly.csv
+python scripts/run_dealer_capacity.py --data .cache/fcm_panel_ext.xlsx \
+       --macro inputs/macro_monthly.csv --capacity inputs/dealer_capacity_monthly.csv \
+       --out results/dealer_capacity     # NY Fed primary dealer statistics, SOFR and EFFR
+SEC_USER_AGENT="name email" python scripts/collect_x17a5.py --data .cache/fcm_panel_ext.xlsx --out .cache/x17a5
+python scripts/summarize_x17a5.py --x17a5 .cache/x17a5 --out results/x17a5   # descriptive
 ```
 
 ## Outputs
@@ -475,7 +495,7 @@ python scripts/run_own_funds.py --data .cache/fcm_panel_ext.xlsx \
 pytest
 ```
 
-237 tests. Most check results against known answers:
+246 tests. Most check results against known answers:
 
 * the star scores 1 and the path is the minimum for every tree-level index;
   random trees fall in between; closed forms match eigenvalue computations;
@@ -548,6 +568,8 @@ The FCM workbook used in the study, and the CFTC monthly files appended to it, a
 * FRED, CBOE Volatility Index (VIXCLS) and other macro series: <https://fred.stlouisfed.org/series/VIXCLS>
 * CFTC, Cleared Margin Reports: <https://www.cftc.gov/MarketReports/ClearedMarginReports/index.htm>
 * CFTC, Traders in Financial Futures and Disaggregated Commitments of Traders: <https://publicreporting.cftc.gov>
+* SEC EDGAR Form X-17A-5 audited statements of broker-dealer FCMs (collected by `scripts/collect_x17a5.py`; coverage and description in `docs/x17a5_coverage.md`, no test)
+* New York Fed primary dealer statistics and reference rates (via the OFR), for the dealer capacity study
 * Bankruptcy-court records, SEC filings, CFTC orders and company releases for FCM transfers (sources listed per event in the local event file; summarised in `docs/transfers_results.md`)
 * FSB, lists of global systemically important banks (2011-2025): <https://www.fsb.org/2025/11/2025-list-of-global-systemically-important-banks/>. The assignment of FCMs to parent groups is FCM-level and is not distributed.
 
