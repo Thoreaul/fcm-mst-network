@@ -1,13 +1,13 @@
 # The bank / non-bank divide in FCM customer-fund co-movement
 
-Follow-up to confirmatory hypothesis H2 of [`study_results.md`](study_results.md).
-Plan: [`analysis_plan_bank_clustering.md`](analysis_plan_bank_clustering.md), written after H2 and
+Follow-up to confirmatory hypothesis H2 of [`study_results.md`](01_factors_and_networks.md).
+Plan: [`analysis_plan_bank_clustering.md`](../plans/analysis_plan_bank_clustering.md), written after H2 and
 before any test below; amendment B-1 was added after the calibration step and
 before the amended tests were run on real data (hashes and times in
 `results/study/plan_sha256.txt`). Because H2 suggested the hypothesis, these
 tests probe the robustness and mechanism of a known pattern rather than
-discover it. Code: `src/fcm_network/bankcluster.py`,
-`scripts/run_bank_clustering.py`; tests: `tests/test_bankcluster.py`.
+discover it. Code: `src/fcm_network/groups/bankcluster.py`,
+`scripts/02_bank_groups.py`; tests: `tests/test_bankcluster.py`.
 
 ## Summary
 
@@ -64,7 +64,7 @@ pooled p-value. The claim, however, rests on the *calibrated* pooled p-value,
 and under confounding the structural null's single-window p-values cluster at
 0.1 to 0.3 rather than being uniform, so the nominal pooled test is too
 liberal and the calibrated one has less power. Recomputed with the code now in
-`scripts/run_bank_clustering.py` (amendment B-1 section; 60 simulated windows
+`scripts/02_bank_groups.py` (amendment B-1 section; 60 simulated windows
 per bank-factor size, calibration on 100 null windows at strength 0.25):
 
 | bank factor | structural null, single window | structural null, calibrated 7-window pool | DSP-QAP + loadings, calibrated 7-window pool |

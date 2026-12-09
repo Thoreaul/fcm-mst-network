@@ -1,9 +1,9 @@
 # Results: documented transfers of customer accounts
 
-Plan: [`analysis_plan_transfers.md`](analysis_plan_transfers.md) (SHA-256
-`b1409d37...3a253`, sent in the project chat at 2026-12-08 22:33 UTC, before
-any statistic was computed). Code: `scripts/run_transfers.py`,
-`src/fcm_network/transfers.py`. The coded event list, with one public source
+Plan: [`analysis_plan_transfers.md`](../plans/analysis_plan_transfers.md) (SHA-256
+`b1409d37...3a253`, recorded at 2026-12-08 22:33 UTC, before
+any statistic was computed). Code: `scripts/22_documented_transfers.py`,
+`src/fcm_network/stats/proportions.py`. The coded event list, with one public source
 per documented event, is FCM-level and is not distributed.
 
 ## What was searched

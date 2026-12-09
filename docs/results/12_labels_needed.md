@@ -1,8 +1,8 @@
 # Results: how many labels make the bank block detectable
 
-Plan: [`analysis_plan_semisup.md`](analysis_plan_semisup.md) (SHA-256
-`07ebb4aa...d3ef`, sent in the project chat at 2026-12-08 23:45 UTC, before
-the run). Code: `scripts/run_semisup.py`, `src/fcm_network/semisup.py`.
+Plan: [`analysis_plan_semisup.md`](../plans/analysis_plan_semisup.md) (SHA-256
+`07ebb4aa...d3ef`, recorded at 2026-12-08 23:45 UTC, before
+the run). Code: `scripts/12_labels_needed.py`, `src/fcm_network/groups/semisup.py`.
 Eight non-overlapping 36-month windows, 2002-04 .. 2026-03 (19 to 29 bank
 FCMs per window).
 

@@ -14,13 +14,13 @@
   margin owed by bank FCMs' customers, which biases the mediated share down;
   excess cash deposits are the other candidate. Public data cannot separate
   the two. Customer P&L and funding liquidity were tested next and do not
-  account for it ([`pnl_funding_results.md`](pnl_funding_results.md)).
+  account for it ([`pnl_funding_results.md`](../appendix/pnl_funding.md)).
 - Banks hold about twice the share of gold as of crude-oil open interest,
   which fits the response to gold but not oil volatility.
 
-Plan: [`analysis_plan_margin_valuation.md`](analysis_plan_margin_valuation.md), written before
+Plan: [`analysis_plan_margin_valuation.md`](../plans/analysis_plan_margin_valuation.md), written before
 any of the data below was downloaded (hash in `results/study/plan_sha256.txt`).
-Code: `src/fcm_network/channels.py`, `scripts/run_margin_valuation.py`; tests:
+Code: `src/fcm_network/mechanism/channels.py`, `scripts/06_margin_and_valuation.py`; tests:
 `tests/test_channels.py`.
 
 ## Deviations from the plan (data access)

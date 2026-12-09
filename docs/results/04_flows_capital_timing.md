@@ -1,21 +1,21 @@
 # Reallocation, capital strength and timing
 
-> **Follow-up ([`failures_robustness_results.md`](failures_robustness_results.md)).** The total-flow rise in
+> **Follow-up ([`failures_robustness_results.md`](05_failures.md)).** The total-flow rise in
 > Q1 is about a quarter of its size without the crisis months and is mostly a
 > 2020 effect; it is significant under the circular-shift test only. Failures
 > of non-bank FCMs produce no outflow from the remaining non-banks. Bank FCMs
 > also respond to gold volatility orthogonal to VIX, so "financial-market
 > volatility" below should read "equity and gold volatility".
 
-Plan: [`analysis_plan_flows_capital_timing.md`](analysis_plan_flows_capital_timing.md) (written, and
+Plan: [`analysis_plan_flows_capital_timing.md`](../plans/analysis_plan_flows_capital_timing.md) (written, and
 amended once, before any test below was run; hashes in
-`results/study/plan_sha256.txt`). Code: `src/fcm_network/quality.py`,
-`scripts/run_flows_capital_timing.py`; tests: `tests/test_quality.py`.
+`results/study/plan_sha256.txt`). Code: `src/fcm_network/mechanism/flows.py`,
+`scripts/04_flows_capital_timing.py`; tests: `tests/test_quality.py`.
 
 ## Summary
 
 The three tests were designed to turn the flight-to-quality reading of
-[`volatility_response_results.md`](volatility_response_results.md) into direct evidence. Two of them
+[`volatility_response_results.md`](03_volatility_response.md) into direct evidence. Two of them
 point the other way, and that reading is revised:
 
 - In dollars, the extra funds that bank FCMs receive after a volatility shock

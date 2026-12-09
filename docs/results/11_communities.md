@@ -1,8 +1,8 @@
 # Results: community methods for the weak bank / non-bank structure
 
-Plan: [`analysis_plan_communities.md`](analysis_plan_communities.md) (hashed
-before the run). Code: `scripts/run_communities.py`,
-`src/fcm_network/communities.py`; pipeline stage `communities`. Only
+Plan: [`analysis_plan_communities.md`](../plans/analysis_plan_communities.md) (hashed
+before the run). Code: `scripts/11_communities.py`,
+`src/fcm_network/groups/communities.py`; pipeline stage `communities`. Only
 aggregate statistics are reported; FCM-level scores are computed and
 discarded.
 
@@ -11,7 +11,7 @@ discarded.
 - **Among the partitions available, bank explains the most.** Its gain in
   explained variance of residual correlations is the largest in 6 of 7
   windows (median 1.6% against 1.0% for broker-dealer, 0.4% for size and
-  0.04% for foreign parent). The pre-registered pooled test (E1) failed its
+  0.04% for foreign parent). The pre-specified pooled test (E1) failed its
   validity check and is not counted (see below).
 - **A FCM's correlations alone predict whether it is a bank** (leave-one-out
   AUC median 0.81; calibrated p = 0.024; q = 0.07 after correction, not
@@ -23,7 +23,7 @@ discarded.
   community or a size-based core.
 - **Pooling 14 windows and layers does not make the groups findable without
   labels** beyond what the confounders produce (E2a), as simulation predicts
-  for the observed strength (Figure 6b).
+  for the observed strength (README Figure 5b).
 - **Hierarchical clustering on MST distances (E5a) and the global-position
   centralities (C1, C2) show nothing**; E5a and C1 have essentially no power,
   C2 has moderate power (85% for a leader of strength 0.4), so a dominant
@@ -79,7 +79,7 @@ reported but, by the plan's rule, not counted.
   39% of its mass is on the top size tercile (one third if uniform). The
   remaining structure is a further continuous factor (consistent with H1's
   three or more factors), not a size-based core-periphery split.
-- E2b (simulation, Figure 6b): pooling 7 windows raises unlabelled recovery
+- E2b (simulation, README Figure 5b): pooling 7 windows raises unlabelled recovery
   from ARI 0.02 to 0.14 at the threshold and to 0.33 at 1.5 times it; at the
   observed strengths (0.19 to 0.80 of the threshold) the expected pooled ARI
   is below 0.1.

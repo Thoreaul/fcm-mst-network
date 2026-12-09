@@ -1,11 +1,11 @@
 # Results: out-of-sample replication (2023-10 .. 2026-09)
 
-Plan: [`analysis_plan_replication.md`](analysis_plan_replication.md). Its
-SHA-256 (`71b69ea9...a0dd`) was sent in the project chat at 2026-12-08
+Plan: [`analysis_plan_replication.md`](../plans/analysis_plan_replication.md). Its
+SHA-256 (`71b69ea9...a0dd`) was recorded at 2026-12-08
 21:48 UTC, before any statistic was computed from the new months. New data:
 the CFTC "Financial Data for FCMs" files for 2025-11 to 2026-09, appended
-with `scripts/extend_panel.py` (64 FCM names matched to the workbook's last
-month, 14 new names without labels); code `scripts/run_replication.py`. The
+with `scripts/20_extend_panel.py` (64 FCM names matched to the workbook's last
+month, 14 new names without labels); code `scripts/21_replication.py`. The
 extended panel reproduces the original bank / non-bank gap series exactly in
 the 283 overlapping months (largest difference 1e-16).
 

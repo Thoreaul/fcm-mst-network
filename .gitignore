@@ -3,8 +3,8 @@ data/raw/*
 !data/raw/.gitkeep
 data/synthetic/
 pseudo/
-results/
-inputs/
+/results/
+/inputs/
 *.xls
 *.xlsx
 *.xlsm

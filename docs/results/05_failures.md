@@ -1,8 +1,8 @@
 # FCM failures and open robustness checks
 
-Plan: [`analysis_plan_failures_robustness.md`](analysis_plan_failures_robustness.md), written before any
+Plan: [`analysis_plan_failures_robustness.md`](../plans/analysis_plan_failures_robustness.md), written before any
 outcome below was computed (hash in `results/study/plan_sha256.txt`). Code:
-`src/fcm_network/events.py`, `scripts/run_failures_robustness.py`; tests:
+`src/fcm_network/mechanism/failures.py`, `scripts/05_failures.py`; tests:
 `tests/test_events.py`. Only aggregate results are reported.
 
 ## Summary
@@ -10,7 +10,7 @@ outcome below was computed (hash in `results/study/plan_sha256.txt`). Code:
 - When a non-bank FCM fails, the remaining non-bank FCMs do not lose customer
   funds. Over the four months from the failure month, their funds rose by 0.9%
   of all FCMs' customer funds on average across Refco (2005), MF Global (2011)
-  and Peregrine (2012) (p = 0.92 for the pre-registered outflow test). An
+  and Peregrine (2012) (p = 0.92 for the pre-specified outflow test). An
   outflow of 0.9% or more would have been detected. Flight to quality is not
   found in the setting most favourable to it.
 - The rise in total customer funds after VIX shocks (Q1) is positive without
@@ -32,18 +32,15 @@ outcome below was computed (hash in `results/study/plan_sha256.txt`). Code:
 
 ## A. FCM failures
 
-### Size of the events
+### Events
 
-Last reported domestic customer funds of the failed FCM, as a share of all
-FCMs' funds in that month:
-
-| FCM | event month | last report | share |
-|---|---|---|---|
-| Refco LLC | 2005-10 | 2005-09 | 6.9% |
-| MF Global Inc | 2011-10 | 2011-08 | 4.3% |
-| Peregrine Financial Group | 2012-07 | 2012-05 | 0.26% |
-| Sentinel Management Group (secondary) | 2007-08 | 2007-07 | 1.3% |
-| Lehman Brothers Inc (secondary, bank-labelled) | 2008-09 | 2008-07 | 3.9% |
+| FCM | event month | role |
+|---|---|---|
+| Refco LLC | 2005-10 | primary |
+| MF Global Inc | 2011-10 | primary |
+| Peregrine Financial Group | 2012-07 | primary |
+| Sentinel Management Group | 2007-08 | secondary |
+| Lehman Brothers Inc (bank-labelled) | 2008-09 | secondary |
 
 ### Results
 
@@ -78,11 +75,11 @@ read as evidence of flight to quality.
 - The confirmatory test E1 does not reject; the point estimate has the wrong
   sign for flight to quality in all three events and all sensitivity checks.
 - Mechanical transfers could mask an outflow only if part of the failed FCM's
-  accounts went to non-bank FCMs. This bound is up to 4.3% for MF Global
-  (whose positions were bulk-transferred to several clearing firms) but not
-  for Peregrine, whose funds were 0.26% of the total while non-bank funds rose
-  by 1.3% of the total beyond what dVIX predicts. For Refco, the receipt by Man Financial (November 2005) is a masked
-  merger month and is not in TN.
+  accounts went to non-bank FCMs. This is possible for MF Global, whose
+  positions were bulk-transferred to several clearing firms, but not for
+  Peregrine, whose funds were much smaller than the rise in non-bank funds
+  beyond what dVIX predicts (1.3% of the total). For Refco, the receipt by Man
+  Financial (November 2005) is a masked merger month and is not in TN.
 - With three events the test can see a pooled outflow of about 0.9% of all
   funds; a smaller, diffuse movement of customers from non-bank to bank FCMs
   cannot be excluded.
@@ -132,7 +129,7 @@ permutations):
 ### B4. Wording
 
 The bank co-movement cluster survives the removal of VIX, interest-rate and
-farm-price shocks ([`bank_clustering_results.md`](bank_clustering_results.md)), so the
+farm-price shocks ([`bank_clustering_results.md`](02_bank_groups.md)), so the
 volatility sensitivity documented here does not explain why bank FCMs move
 together. The two are reported as separate findings.
 
@@ -146,7 +143,7 @@ together. The two are reported as separate findings.
   transfer, no role for capital) or after failures of non-bank FCMs (no
   outflow from the remaining non-banks).
 - Weak: that total funds rise after VIX shocks outside 2020.
-- Followed up in [`margin_valuation_results.md`](margin_valuation_results.md): margin explains
+- Followed up in [`margin_valuation_results.md`](06_margin_and_valuation.md): margin explains
   most of the bank inflow and part of the gap. Open: the source of the equity
   and gold sensitivity. Margin deposits by bank
   FCMs' customers in equity-index and precious-metal futures would produce it.

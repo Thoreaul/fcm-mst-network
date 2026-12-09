@@ -1,6 +1,6 @@
 # Correction across all confirmatory tests
 
-Plan: [`analysis_plan_global_correction.md`](analysis_plan_global_correction.md)
+Plan: [`analysis_plan_global_correction.md`](../plans/analysis_plan_global_correction.md)
 (written after the tests, fixing how they are combined; hash in
 `results/study/plan_sha256.txt`). All 37 confirmatory tests of the project are
 included, including the ones expected not to reject.
@@ -18,7 +18,7 @@ included, including the ones expected not to reject.
   The bank x VIX panel coefficient (M2a) and crisis tree length (H5) reach
   0.062.
 - **Update (amendment G-1).** The four network tests of
-  [`mst_mechanism_results.md`](mst_mechanism_results.md) joined tier 2, which
+  [`mst_mechanism_results.md`](09_mechanism_and_network.md) joined tier 2, which
   now has 24 tests (41 in all). Of them, S1 (purging the margin and hedging
   factors lowers bank excess co-movement) is robust (q = 0.031 / 0.026); S2,
   S3u and S4 are not. The tier-2 results below were unchanged in which tests
@@ -30,12 +30,12 @@ included, including the ones expected not to reject.
   E1 failed its calibration and is listed, not counted). E4 (structure left
   after the known partitions) is robust and holds under Holm across all 52
   tests; E2a, E3, E5a, C1 and C2 are not robust. See
-  [`communities_results.md`](communities_results.md).
+  [`communities_results.md`](11_communities.md).
 - **Update (amendment G-2).** Five network-extension tests joined tier 2 (29
   counted; X2, X3 and X6 failed their calibration and are listed, not
   counted). X8 (bank clustering in the foreign-futures layer) is robust and
   also holds under Holm across all 46 tests; X4, X5a, X5b and X7 are not
-  robust. See [`network_extensions_results.md`](network_extensions_results.md).
+  robust. See [`network_extensions_results.md`](10_detectability_and_layers.md).
 - **Mechanism search, robust under Benjamini-Hochberg with both p-value
   types (20 tests):** margin at the five largest clearing firms (C1a, R1a),
   customer P&L moving with stock returns (P1), co-movement with large-bank
@@ -94,7 +94,7 @@ the primary test.
 | L1a add-ons at bank FCMs | 0.95 | 0.99 | 0.95 | 0.99 | no |
 
 A robust association is not the same as an explanation: P1 and R3 are robust
-associations that their own pre-registered share tests showed do not account
+associations that their own pre-specified share tests showed do not account
 for the VIX response (`pnl_funding_results.md`, `lit_margin_valuation_results.md`).
 
 ## All 37 tests together

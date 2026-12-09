@@ -1,9 +1,9 @@
 # Results: detectability, directed and partial-correlation trees, layers and new factors
 
-Plan: [`analysis_plan_network_extensions.md`](analysis_plan_network_extensions.md)
+Plan: [`analysis_plan_network_extensions.md`](../plans/analysis_plan_network_extensions.md)
 (hashed before the run; amendment X-1 changed the directed statistic after a
 unit test on simulated data, before any real-data run). Code:
-`scripts/run_network_extensions.py`, `src/fcm_network/netext.py`; pipeline
+`scripts/10_detectability_and_layers.py`, `src/fcm_network/groups/extensions.py`; pipeline
 stage `network_extensions`. Only aggregate statistics are reported.
 
 ## Summary
@@ -85,7 +85,7 @@ equals that of other FCMs (0.99); bank-to-bank edges are 7 to 38% of edges.
 Diebold-Yilmaz (generalized FEVD, horizon 10), full sample: total
 connectedness 28.6%; net (transmitted minus received) -0.6 for the five
 largest bank FCMs, +2.8 for other bank FCMs, -2.2 for non-bank FCMs. In
-rolling 60-month windows the signs change over time (README Figure 5b); the
+rolling 60-month windows the signs change over time (README Figure 4b); the
 largest swing is non-banks' net receiving around 2020.
 
 ## X6. Quarter end

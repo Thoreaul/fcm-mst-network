@@ -1,9 +1,9 @@
 # Study results: factor structure, bank clustering, breaks and crises
 
-Plan: [`analysis_plan.md`](analysis_plan.md) (three amendments, all recorded
+Plan: [`analysis_plan.md`](../plans/analysis_plan.md) (three amendments, all recorded
 before the real-data tests were run; their SHA-256 hashes and times are in
-`results/study/plan_sha256.txt`). Code: `src/fcm_network/factors.py`,
-`study.py`, `power.py`, `scripts/run_study.py`. Only aggregate statistics are
+`results/study/plan_sha256.txt`). Code: `src/fcm_network/networks/factors.py`,
+`study.py`, `power.py`, `scripts/01_factors_and_networks.py`. Only aggregate statistics are
 reported; FCM-level data stay outside the repository.
 
 Data: CFTC FCM panel 2002-03 to 2025-10, segment O (domestic customer funds),

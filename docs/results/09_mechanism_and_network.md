@@ -1,9 +1,9 @@
 # Results: does the mechanism organise the network?
 
-Plan: [`analysis_plan_mst_mechanism.md`](analysis_plan_mst_mechanism.md)
+Plan: [`analysis_plan_mst_mechanism.md`](../plans/analysis_plan_mst_mechanism.md)
 (hashed before the run; amendment S-1 changed the edge weight of the
 unsupervised split after a unit test on simulated data, before any real-data
-run). Code: `scripts/run_mst_mechanism.py`, `src/fcm_network/mstmech.py`;
+run). Code: `scripts/09_mechanism_and_network.py`, `src/fcm_network/mechanism/purging.py`;
 pipeline stage `mst_mechanism`. Only aggregate statistics are reported.
 
 ## Calibration (simulated panels with the real windows' sizes and missing months)
