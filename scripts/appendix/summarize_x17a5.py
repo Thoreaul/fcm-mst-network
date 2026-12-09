@@ -1,6 +1,6 @@
-"""Coverage and descriptive ratios of the X-17A-5 reports collected by scripts/collect_x17a5.py.
+"""Coverage and descriptive ratios of the X-17A-5 reports collected by scripts/appendix/collect_x17a5.py.
 
-    python scripts/summarize_x17a5.py --x17a5 .cache/x17a5 --out results/x17a5
+    python scripts/appendix/summarize_x17a5.py --x17a5 .cache/x17a5 --out results/x17a5
 
 Writes ``.cache/x17a5/firm_year.csv`` (FCM-level, not distributed) and an
 aggregate ``coverage_summary.json``. Descriptive only; no test.
@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from fcm_network import x17a5 as xr
+from fcm_network.appendix import x17a5 as xr
 
 
 def main(argv=None):

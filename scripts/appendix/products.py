@@ -1,6 +1,6 @@
-"""Product mix as a mechanism (docs/analysis_plan_products.md).
+"""Product mix as a mechanism (docs/plans/analysis_plan_products.md).
 
-    python scripts/run_products.py --data EXTENDED.xlsx --inputs inputs --out results/products [--fia FIA.xlsx]
+    python scripts/appendix/products.py --data EXTENDED.xlsx --inputs inputs --out results/products [--fia FIA.xlsx]
 
 Only aggregate statistics are written.
 """
@@ -13,13 +13,13 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import run_replication as rr
 
-from fcm_network import bankcluster as bc
 from fcm_network.config import Config
-from fcm_network.io import load_main_data
-from fcm_network.multitest import holm
-from fcm_network.panel import build_panel
+from fcm_network.data import inputs as din
+from fcm_network.data.io import load_main_data
+from fcm_network.data.panel import build_panel
+from fcm_network.groups import bankcluster as bc
+from fcm_network.stats.multitest import holm
 
 FIN = ("020601", "042601", "043602", "044601", "13874A")
 COMM = ("001602", "002602", "005602", "023651", "067651")
@@ -92,7 +92,7 @@ def main(argv=None):
     cfg = Config()
     panel, rep = build_panel(load_main_data(a.data), cfg)
     attrs = bc.load_attributes(a.data, rep.links)
-    gap = rr.gap_series(panel, attrs)["gap"]
+    gap = din.gap_series(panel, attrs)["gap"]
     fin = monthly_oi(inp / "tff_options_futures.csv", FIN, kind="futonly")
     com = monthly_oi(inp / "disagg_commodities.csv", COMM)
     vix = pd.read_csv(inp / "macro_monthly.csv", parse_dates=["Date"]).set_index("Date")["VIX"]

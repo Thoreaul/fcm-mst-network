@@ -2,10 +2,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from fcm_network.concentration import concentration_table
 from fcm_network.config import Config
-from fcm_network.io import load_main_data, load_vix, parse_month
-from fcm_network.panel import build_panel, growth_col, share_col, wide_growth
+from fcm_network.data.io import load_main_data, load_vix, parse_month
+from fcm_network.data.panel import build_panel, growth_col, share_col, wide_growth
+from fcm_network.networks.concentration import concentration_table
 
 
 @pytest.mark.parametrize(

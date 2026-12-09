@@ -1,6 +1,6 @@
 import pytest
 
-from fcm_network import x17a5 as xr
+from fcm_network.appendix import x17a5 as xr
 
 SOFC = """
 STATEMENT OF FINANCIAL CONDITION

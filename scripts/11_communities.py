@@ -1,6 +1,6 @@
-"""Community methods for the weak bank / non-bank structure (docs/analysis_plan_communities.md).
+"""Community methods for the weak bank / non-bank structure (docs/plans/analysis_plan_communities.md).
 
-    python scripts/run_communities.py --data "/path/FCM workbook.xls" --results results \\
+    python scripts/11_communities.py --data "/path/FCM workbook.xls" --results results \\
         --out results/communities
 
 Only aggregate statistics are written.
@@ -18,18 +18,18 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from fcm_network import bankcluster as bc
-from fcm_network import communities as cm
-from fcm_network import factors as fa
-from fcm_network import mstmech as mm
-from fcm_network import netext as ne
-from fcm_network import power as pw
-from fcm_network import study as st
 from fcm_network.config import Config
-from fcm_network.io import load_main_data
-from fcm_network.multitest import calibrated_pooled_p, pooled_power
-from fcm_network.panel import build_panel
-from fcm_network.windows import Window, non_overlapping, rolling_windows
+from fcm_network.data.io import load_main_data
+from fcm_network.data.panel import build_panel
+from fcm_network.data.windows import Window, non_overlapping, rolling_windows
+from fcm_network.groups import bankcluster as bc
+from fcm_network.groups import communities as cm
+from fcm_network.groups import extensions as ne
+from fcm_network.mechanism import purging as mm
+from fcm_network.networks import factors as fa
+from fcm_network.networks import power as pw
+from fcm_network.networks import study as st
+from fcm_network.stats.multitest import calibrated_pooled_p, pooled_power
 
 G: dict = {}
 

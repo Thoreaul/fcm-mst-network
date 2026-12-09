@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from fcm_network import residual_interest as ri
+from fcm_network.appendix import residual_interest as ri
 
 
 def test_window_change_min_months():

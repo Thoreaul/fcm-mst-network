@@ -1,13 +1,13 @@
 # Liquidity-constrained clients at non-bank FCMs
 
-Plan: [`analysis_plan_nonbank_heterogeneity.md`](analysis_plan_nonbank_heterogeneity.md) (hash in
-`results/study/plan_sha256.txt`). Code: `scripts/run_channel_tests.py --test nonbank_heterogeneity`.
+Plan: [`analysis_plan_nonbank_heterogeneity.md`](../plans/analysis_plan_nonbank_heterogeneity.md) (hash in
+`results/study/plan_sha256.txt`). Code: `scripts/08_channel_tests.py --test nonbank_heterogeneity`.
 
 ## Summary
 
 Neither prediction is supported. Within non-bank FCMs, neither those with
 retail clients nor the smaller ones lose more customer funds after VIX shocks.
-The pattern in [`addons_options_results.md`](addons_options_results.md) (non-bank customer funds lag clearing-house margin) is
+The pattern in [`addons_options_results.md`](../results/08_addons_options.md) (non-bank customer funds lag clearing-house margin) is
 therefore general across non-bank FCMs, not concentrated in retail or small
 firms.
 

@@ -1,6 +1,6 @@
 import numpy as np
 
-from fcm_network import banklabel as bl
+from fcm_network.appendix import bank_label as bl
 
 
 def test_pair_mean_counts_each_pair_once():

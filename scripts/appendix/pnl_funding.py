@@ -1,6 +1,6 @@
-"""Customer P&L and funding-liquidity channels (docs/analysis_plan_pnl_funding.md).
+"""Customer P&L and funding-liquidity channels (docs/plans/analysis_plan_pnl_funding.md).
 
-python scripts/run_pnl_funding.py --results RESULTS_DIR --fred fred_daily.csv --dgs10 DGS10_daily.csv \
+python scripts/appendix/pnl_funding.py --results RESULTS_DIR --fred fred_daily.csv --dgs10 DGS10_daily.csv \
     --gold IR14270.csv --margin cleared_margin_customer_futures.csv --out RESULTS_DIR/pnl_funding
 
 ``fred_daily.csv``: Date and the FRED series NASDAQCOM, DCPF3M, DTB3, NFCI, DCOILWTICO.
@@ -14,9 +14,9 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from run_margin_valuation import DURATION, load
 
-from fcm_network import channels as ch
+from fcm_network.mechanism import channels as ch
+from fcm_network.mechanism.channels import DURATION, load
 
 CRISIS = [("2008-09-01", "2009-03-01"), ("2020-03-01", "2020-04-01")]
 

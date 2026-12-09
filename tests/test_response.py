@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 import statsmodels.api as sm
 
-from fcm_network import mechanism as me
+from fcm_network.mechanism import response as me
 
 
 def toy_panel(n_firms=60, n_months=120, seed=0, bank_effect=0.0, bd_effect=0.0, confound=0.85, missing=0.15):

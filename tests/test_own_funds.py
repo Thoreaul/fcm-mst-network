@@ -1,12 +1,8 @@
-import sys
-from pathlib import Path
-
 import numpy as np
 import pandas as pd
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-import run_own_funds as of  # noqa: E402
+from fcm_network.appendix import own_funds as of
 
 
 def _rows(id_, months, R, E):

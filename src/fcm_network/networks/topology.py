@@ -34,7 +34,7 @@ import networkx as nx
 import numpy as np
 import pandas as pd
 
-from .centrality import tree_spectrum
+from fcm_network.networks.centrality import tree_spectrum
 
 
 def _scale(x: float, lo: float, hi: float) -> float:
@@ -82,7 +82,7 @@ def tree_topology(tree: nx.Graph, centralities: pd.DataFrame | None = None) -> d
         raise ValueError("expected a tree")
 
     if centralities is None:
-        from .centrality import node_centralities
+        from fcm_network.networks.centrality import node_centralities
 
         centralities = node_centralities(tree)
     deg = centralities["degree"].to_numpy(float)

@@ -303,8 +303,8 @@ all windows (descriptive) and over the 7 non-overlapping windows.
 
 ## 10. Factor models, calibration and power (confirmatory study)
 
-The confirmatory study (`docs/analysis_plan.md`, results in
-`docs/study_results.md`) replaces the one-factor null by a ladder of k-factor
+The confirmatory study (`docs/plans/analysis_plan.md`, results in
+`docs/results/01_factors_and_networks.md`) replaces the one-factor null by a ladder of k-factor
 nulls and checks every test on simulated windows before it is applied.
 
 **Number of factors.** Each firm's growth rates in a window are replaced by
@@ -369,7 +369,7 @@ regression of pairwise Fisher-z correlations on both-bank, both-nonbank,
 both-broker-dealer and both-foreign indicators, size terms and the product of
 the two FCMs' market loadings, with p-values from double semi-partialling QAP
 (Dekker, Krackhardt and Snijders 2007). Both rejected at most 4% of the same null
-windows. See `docs/bank_clustering_results.md`.
+windows. See `docs/results/02_bank_groups.md`.
 
 **Mechanism tests.** Value-weighted growth of bank and non-bank FCMs'
 customer funds (FCMs reporting in both months with an unchanged label) is
@@ -379,7 +379,7 @@ sensitivity is estimated in a two-way fixed-effects panel (FCM and month
 effects; interactions of shocks with bank, broker-dealer, foreign and size),
 with p-values from permuting FCM-level bank labels within size-by-broker-dealer-
 by-foreign strata and two-way clustered errors (Cameron, Gelbach and Miller
-2011) as a check. See `docs/volatility_response_results.md`.
+2011) as a check. See `docs/results/03_volatility_response.md`.
 
 **Dollar flows, capital and timing.** Dollar changes of bank and non-bank
 FCMs' customer funds are scaled by their combined funds in the previous month
@@ -390,7 +390,7 @@ net capital to the net capital requirement, interacted with the shock in the
 same fixed-effects panel and permuted across FCMs within bank, broker-dealer,
 foreign and size strata. Timing uses leads of the shock (anticipation), local
 projections of the growth gap at horizons 0-6 (Jordà 2005) and the gap's
-power to predict the next month's shock. See `docs/flows_capital_timing_results.md`.
+power to predict the next month's shock. See `docs/results/04_flows_capital_timing.md`.
 
 **FCM failures.** For the failures of Refco (2005-10), MF Global (2011-10) and
 Peregrine (2012-07), dated from public records, the dollar flows of the
@@ -398,7 +398,7 @@ remaining non-bank and bank FCMs (failed FCM's rows dropped from six months
 before) are adjusted for the response to VIX shocks and summed over the failure
 month and the next three. Each sum is compared with the same sum over every
 non-event window, and the three events are pooled by their mean against draws
-of three non-overlapping placebo windows. See `docs/failures_robustness_results.md`.
+of three non-overlapping placebo windows. See `docs/results/05_failures.md`.
 
 **Margin and valuation channels.** The bank-minus-nonbank growth gap and the
 bank dollar flow are regressed on current and lagged changes in log customer
@@ -407,7 +407,7 @@ from December 2013) and in log VIX; the share of the VIX response explained by
 margin is 1 minus the ratio of the VIX coefficient sums with and without
 margin, with a moving-block bootstrap interval. A valuation channel is tested
 with same-month Treasury returns (minus 8 times the change in the 10-year
-yield). See `docs/margin_valuation_results.md`.
+yield). See `docs/results/06_margin_and_valuation.md`.
 
 **Customer P&L and funding liquidity.** The growth gap is regressed on the
 same-month NASDAQ return and on a time-series momentum P&L proxy (sign of each
@@ -415,7 +415,7 @@ asset's past 12-month return times its current return, averaged over equity,
 Treasuries, gold and oil; Moskowitz, Ooi and Pedersen 2012), and on changes in
 the financial commercial paper minus T-bill spread as a measure of funding
 liquidity (Brunnermeier and Pedersen 2009), each beyond current and lagged VIX
-shocks. See `docs/pnl_funding_results.md`.
+shocks. See `docs/appendix/pnl_funding.md`.
 
 ## 11. Limitations
 

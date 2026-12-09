@@ -1,6 +1,6 @@
-"""How many labels make the bank block detectable (docs/analysis_plan_semisup.md).
+"""How many labels make the bank block detectable (docs/plans/analysis_plan_semisup.md).
 
-    python scripts/run_semisup.py --data WORKBOOK --out results/semisup
+    python scripts/12_labels_needed.py --data WORKBOOK --out results/semisup
 
 Only aggregate statistics are written.
 """
@@ -15,15 +15,15 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from fcm_network import bankcluster as bc
-from fcm_network import communities as cm
-from fcm_network import netext as ne
-from fcm_network import semisup as ss
 from fcm_network.config import Config
-from fcm_network.io import load_main_data
-from fcm_network.multitest import holm
-from fcm_network.panel import build_panel
-from fcm_network.windows import Window, non_overlapping, rolling_windows
+from fcm_network.data.io import load_main_data
+from fcm_network.data.panel import build_panel
+from fcm_network.data.windows import Window, non_overlapping, rolling_windows
+from fcm_network.groups import bankcluster as bc
+from fcm_network.groups import communities as cm
+from fcm_network.groups import extensions as ne
+from fcm_network.groups import semisup as ss
+from fcm_network.stats.multitest import holm
 
 G: dict = {}
 TESTS = {"SS1": 0.25, "SS2": 0.10}

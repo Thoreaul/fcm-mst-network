@@ -30,7 +30,7 @@ import math
 import numpy as np
 from scipy.stats import norm
 
-from .fastnet import pairwise_corr, rank_columns
+from fcm_network.networks.fastnet import pairwise_corr, rank_columns
 
 
 def normal_scores(x: np.ndarray) -> np.ndarray:

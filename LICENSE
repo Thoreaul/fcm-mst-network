@@ -1,3 +1,27 @@
+This replication package is licensed in three parts.
+
+1. Code: src/, scripts/, tests/, configs/ and notebooks/ are under the MIT License
+   (text below).
+
+2. Text and figures: README.md, CITATION.cff and everything under docs/ (results notes,
+   analysis plans, figures) are under the Creative Commons Attribution 4.0 International
+   License (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/legalcode.
+
+3. Data: the package distributes no data.
+   - The FCM workbook, the coded list of documented transfers and the FCM-to-G-SIB parent
+     map are not included and are not licensed here; see "Data availability and
+     provenance" in README.md.
+   - Public inputs downloaded by scripts/00_fetch_public_data.py and
+     scripts/appendix/fetch_dealer_capacity.py stay under the terms of their providers
+     (CFTC, Board of Governors of the Federal Reserve System, Federal Reserve Bank of
+     St. Louis (FRED) and the original owners of the series it hosts, Federal Reserve Bank
+     of New York, Office of Financial Research, U.S. Securities and Exchange Commission,
+     Financial Stability Board).
+   - Pseudo data written by scripts/make_pseudo_data.py are drawn by code under part 1,
+     contain no real observations, and may be used without restriction.
+
+-------------------------------------------------------------------------------
+
 MIT License
 
 Copyright (c) 2026 Haoran Teng

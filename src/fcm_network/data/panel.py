@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 
-from .config import Config
+from fcm_network.config import Config
 
 log = logging.getLogger(__name__)
 

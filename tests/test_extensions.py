@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from fcm_network import netext as ne
+from fcm_network.groups import extensions as ne
 
 
 def test_mp_edge_and_detectability():

@@ -1,6 +1,6 @@
 import numpy as np
 
-from fcm_network.multitest import benjamini_hochberg, holm
+from fcm_network.stats.multitest import benjamini_hochberg, holm
 
 
 def test_holm_known_values():

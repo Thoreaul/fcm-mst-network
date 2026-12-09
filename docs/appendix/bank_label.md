@@ -1,8 +1,8 @@
 # Results: what the bank label stands for
 
-Plan: [`analysis_plan_bank_label.md`](analysis_plan_bank_label.md) (SHA-256
-`4419f8b4...f8ca0`, sent in the project chat at 2026-12-08 21:57 UTC, before
-the run). Code: `scripts/run_bank_label.py`, `src/fcm_network/banklabel.py`.
+Plan: [`analysis_plan_bank_label.md`](../plans/analysis_plan_bank_label.md) (SHA-256
+`4419f8b4...f8ca0`, recorded at 2026-12-08 21:57 UTC, before
+the run). Code: `scripts/appendix/bank_label.py`, `src/fcm_network/appendix/bank_label.py`.
 G-SIB parent: the parent group was on the FSB list in any year 2011-2025
 (FCM-level assignment not distributed). Per window: 18 to 23 G-SIB-parent
 and 4 to 7 other bank FCMs; 7 to 12 non-bank broker-dealers.

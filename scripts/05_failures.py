@@ -1,6 +1,6 @@
-"""FCM failure event study and open robustness checks (docs/analysis_plan_events.md).
+"""FCM failure event study and open robustness checks (docs/plans/analysis_plan_failures_robustness.md).
 
-python scripts/run_failures_robustness.py --data WORKBOOK --macro macro_monthly.csv --out results/failures_robustness [--part A|B|all]
+python scripts/05_failures.py --data WORKBOOK --macro macro_monthly.csv --out results/failures_robustness [--part A|B|all]
 """
 
 from __future__ import annotations
@@ -11,35 +11,15 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from run_volatility_response import CONTROLS, load_inputs, m2_sample
 
-from fcm_network import events as ev
-from fcm_network import mechanism as me
-from fcm_network import quality as q
+from fcm_network.data.inputs import CONTROLS, load_inputs, m2_sample
+from fcm_network.mechanism import failures as ev
+from fcm_network.mechanism import flows as q
+from fcm_network.mechanism import response as me
+from fcm_network.mechanism.failures import FAILED, flows_panel
 
-FAILED = {  # ID_For -> event month (public records)
-    154: ("Refco", "2005-10-01"),
-    226: ("MF Global", "2011-10-01"),
-    145: ("Peregrine", "2012-07-01"),
-    170: ("Sentinel", "2007-08-01"),
-    105: ("Lehman", "2008-09-01"),
-}
 PRIMARY = ["Refco", "MF Global", "Peregrine"]
 CRISIS = [("2008-09-01", "2009-03-01"), ("2020-03-01", "2020-04-01")]
-
-
-def flows_panel(panel, attrs, drop_failed=True):
-    p = panel[["ID_For", "Date", "O", "growth Absolute Value O"]].merge(
-        attrs[["ID_For", "Date", "bank"]].drop_duplicates(["ID_For", "Date"]), on=["ID_For", "Date"], how="left"
-    )
-    p = p.sort_values(["ID_For", "Date"])
-    p["bank_prev"] = p.groupby("ID_For")["bank"].shift(1)
-    p = p[p["bank"] == p["bank_prev"]]
-    if drop_failed:
-        for fid, (_, e) in FAILED.items():
-            cut = pd.Timestamp(e) - pd.DateOffset(months=6)
-            p = p[~((p["ID_For"] == fid) & (p["Date"] >= cut))]
-    return p
 
 
 def failed_shares(panel):
@@ -189,8 +169,11 @@ def main(argv=None):
         b2, pw = part_b2(df)
         pw.to_csv(out / "b2_power_m2b.csv", index=False)
         summ["B1"], summ["B2"], summ["B3"] = b1, b2, part_b3(df, shocks)
-    with open(out / f"events_summary_{a.part}.json", "w") as f:
-        json.dump(summ, f, indent=2, default=lambda o: o.item() if hasattr(o, "item") else str(o))
+    # one file per part, whichever parts ran: 13_multiple_testing reads A, 14_figures reads B
+    for part, keys in (("A", ("A",)), ("B", ("B1", "B2", "B3"))):
+        if keys[0] in summ:
+            with open(out / f"events_summary_{part}.json", "w") as f:
+                json.dump({k: summ[k] for k in keys}, f, indent=2, default=lambda o: o.item() if hasattr(o, "item") else str(o))
     return summ
 
 

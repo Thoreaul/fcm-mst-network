@@ -1,6 +1,6 @@
-"""Does the mechanism organise the network? (docs/analysis_plan_mst_mechanism.md)
+"""Does the mechanism organise the network? (docs/plans/analysis_plan_mst_mechanism.md)
 
-    python scripts/run_mst_mechanism.py --data "/path/FCM workbook.xls" --inputs inputs --out results/mst_mechanism
+    python scripts/09_mechanism_and_network.py --data "/path/FCM workbook.xls" --inputs inputs --out results/mst_mechanism
 
 Confirmatory: S1 (residual S3), S2 (residual MST bank assortativity), S3u
 (unsupervised MST split vs bank label), S4 (MST closeness vs margin exposure).
@@ -20,19 +20,18 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from fcm_network import bankcluster as bc
-from fcm_network import factors as fa
-from fcm_network import mstmech as mm
-from fcm_network import study as st
 from fcm_network.config import Config
-from fcm_network.io import load_main_data
-from fcm_network.multitest import calibrated_pooled_p, pooled_power
-from fcm_network.panel import build_panel
-from fcm_network.windows import Window, non_overlapping, rolling_windows
+from fcm_network.data.inputs import load_factors
+from fcm_network.data.io import load_main_data
+from fcm_network.data.panel import build_panel
+from fcm_network.data.windows import Window, non_overlapping, rolling_windows
+from fcm_network.groups import bankcluster as bc
+from fcm_network.mechanism import purging as mm
+from fcm_network.mechanism.purging import HEDGE_FOCAL, shift_test, window_prep
+from fcm_network.networks import study as st
+from fcm_network.stats.multitest import calibrated_pooled_p, pooled_power
 
 G: dict = {}  # read-only globals for worker processes (filled before forking)
-MARGIN_FOCAL = [0, 1]  # columns of the lagged factor matrix: dIM5_t, dIM5_{t-1}
-HEDGE_FOCAL = [2, 3]
 
 
 # ---------------------------------------------------------------------------
@@ -40,74 +39,9 @@ HEDGE_FOCAL = [2, 3]
 # ---------------------------------------------------------------------------
 
 
-def load_factors(inputs: Path) -> pd.DataFrame:
-    """Monthly dIM5 (top-five customer futures margin) and dHedge (commodity hedgers' gross positions)."""
-    c = pd.read_excel(inputs / "cleared_margin.xlsx")
-    c.columns = [x.replace("\n", " ") for x in c.columns]
-    c["Date"] = pd.to_datetime(c["Business Date"]).dt.to_period("M").dt.to_timestamp()
-    c = c.set_index("Date").sort_index()
-    im5 = c["Customer Futures"].astype(float) * c["Top5 % Futures"].astype(float)
-    t = pd.read_csv(inputs / "disagg_commodities.csv", dtype={"cftc_contract_market_code": str}, parse_dates=["date"])
-    t["month"] = t["date"].dt.to_period("M").dt.to_timestamp()
-    t["gross"] = t["prod_merc_positions_long"] + t["prod_merc_positions_short"]
-    last = t.sort_values("date").groupby(["cftc_contract_market_code", "month"]).tail(1)
-    hedge = last.groupby("month")["gross"].sum()
-    return pd.DataFrame({"dIM5": np.log(im5).diff(), "dHedge": np.log(hedge).diff()}).dropna()
-
-
 # ---------------------------------------------------------------------------
 # S1, S2, S4 (factor windows, circular shift of the factors)
 # ---------------------------------------------------------------------------
-
-
-def window_prep(bw) -> dict:
-    lab = bw.attrs["bank"]
-    r = mm.raw_stats(bw.x, lab)
-    u, v, d = r["tree"]
-    close = mm.closeness(bw.x.shape[1], u, v, d)
-    F, L, _, _ = fa.em_pca(fa.normal_scores(bw.x), 1)
-    return {"x": bw.x, "lab": lab, "s3": r["s3"], "assort": r["assort"], "close": close, "pc1": F[:, 0], "pc1abs": np.abs(L[:, 0])}
-
-
-def factor_stats(preps: list[dict], rows: list[np.ndarray], Zfull: np.ndarray, focal=MARGIN_FOCAL) -> dict:
-    """Sums over windows of residual - raw S3 and assortativity; mean partial correlation."""
-    d_s3, d_as, pc, per = 0.0, 0.0, [], []
-    for p, rw in zip(preps, rows, strict=True):
-        Z = Zfull[rw]
-        r = mm.residual_stats(p["x"], p["lab"], Z)
-        c = mm.centrality_stat(p["x"], Z, focal, p["close"], p["pc1"], p["pc1abs"])
-        d_s3 += r["s3"] - p["s3"]
-        d_as += r["assort"] - p["assort"]
-        pc.append(c)
-        per.append(
-            {
-                "s3_raw": p["s3"],
-                "s3_resid": r["s3"],
-                "d_s3": r["s3"] - p["s3"],
-                "assort_raw": p["assort"],
-                "assort_resid": r["assort"],
-                "d_assort": r["assort"] - p["assort"],
-                "partial": c,
-            }
-        )
-    return {"S1": d_s3, "S2": d_as, "S4": float(np.nanmean(pc)), "per_window": per}
-
-
-def shift_test(preps, rows, F: np.ndarray, focal=MARGIN_FOCAL) -> dict:
-    obs = factor_stats(preps, rows, mm.lagged(F, 1, circular=True), focal)
-    null = {k: [] for k in ("S1", "S2", "S4")}
-    for k in mm.valid_shifts(len(F), 12):
-        s = factor_stats(preps, rows, mm.lagged(mm.shift_factors(F, k), 1, circular=True), focal)
-        for key in null:
-            null[key].append(s[key])
-    out = {"per_window": obs["per_window"], "n_shifts": len(null["S1"]), "null": null}
-    for key, side in (("S1", "lower"), ("S2", "lower"), ("S4", "upper")):
-        nv = np.asarray(null[key], float)
-        nv = nv[np.isfinite(nv)]
-        o = obs[key]
-        hits = (nv <= o).sum() if side == "lower" else (nv >= o).sum()
-        out[key] = {"stat": o, "null_mean": float(nv.mean()), "null_sd": float(nv.std()), "p": (1 + int(hits)) / (len(nv) + 1)}
-    return out
 
 
 def simulate_factor_windows(seed: int, loading: float) -> list[dict]:

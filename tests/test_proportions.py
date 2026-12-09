@@ -1,7 +1,7 @@
 import numpy as np
 from scipy import stats
 
-from fcm_network.transfers import poisson_binomial_upper, wilson
+from fcm_network.stats.proportions import poisson_binomial_upper, wilson
 
 
 def test_poisson_binomial_matches_binomial():

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pandas as pd
 
-from .config import Config
-from .panel import share_col
+from fcm_network.config import Config
+from fcm_network.data.panel import share_col
 
 
 def concentration_table(panel: pd.DataFrame, cfg: Config) -> pd.DataFrame:

@@ -3,10 +3,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from fcm_network.fastnet import critical_r, mst_edges, pairwise_corr, remove_market_mode, tree_stats
-from fcm_network.network import mantegna_distance
-from fcm_network.topology import tree_topology
-from fcm_network.validation import (
+from fcm_network.networks.fastnet import critical_r, mst_edges, pairwise_corr, remove_market_mode, tree_stats
+from fcm_network.networks.network import mantegna_distance
+from fcm_network.networks.topology import tree_topology
+from fcm_network.networks.validation import (
     ValidationSettings,
     block_bootstrap_rows,
     bootstrap_support,
@@ -243,6 +243,6 @@ def test_rank_columns_matches_pandas_rank():
     rng = np.random.default_rng(14)
     x = _with_gaps(rng.normal(size=(30, 8)), rng, 0.2)
     x[3, 0] = x[4, 0]  # a tie
-    from fcm_network.fastnet import rank_columns
+    from fcm_network.networks.fastnet import rank_columns
 
     np.testing.assert_allclose(rank_columns(x), pd.DataFrame(x).rank().to_numpy(), equal_nan=True)

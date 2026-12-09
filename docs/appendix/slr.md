@@ -1,8 +1,8 @@
 # Results: the 2020-21 SLR exclusion
 
-Plan: [`analysis_plan_slr.md`](analysis_plan_slr.md) (SHA-256 `87a987f8...8715`,
-sent in the project chat at 2026-12-08 21:53 UTC, before the run). Code:
-`scripts/run_slr.py`, `src/fcm_network/slr.py`. Outcome: the bank minus
+Plan: [`analysis_plan_slr.md`](../plans/analysis_plan_slr.md) (SHA-256 `87a987f8...8715`,
+recorded at 2026-12-08 21:53 UTC, before the run). Code:
+`scripts/appendix/slr.py`, `src/fcm_network/appendix/slr.py`. Outcome: the bank minus
 non-bank growth gap in customer segregated funds, residualised on VIX and
 top-five clearing margin (and their lags) with each tested window left out of
 the fit. Sample with all regressors: 2014-02 .. 2026-09 (152 months).

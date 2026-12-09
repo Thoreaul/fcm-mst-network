@@ -1,4 +1,4 @@
-"""The 2014 residual interest rule (docs/analysis_plan_residual_interest.md)."""
+"""The 2014 residual interest rule (docs/plans/analysis_plan_residual_interest.md)."""
 
 from __future__ import annotations
 

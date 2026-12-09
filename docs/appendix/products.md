@@ -1,8 +1,7 @@
 # Results: product mix as a mechanism
 
-Plan: [`analysis_plan_products.md`](analysis_plan_products.md) with amendment
-P-1 (SHA-256 `e4ea73bd...9ec03`, amended `ec86bc00...4fe5b`, both sent in the
-project chat before the run). Code: `scripts/run_products.py`.
+Plan: [`analysis_plan_products.md`](../plans/analysis_plan_products.md) with amendment
+P-1 (SHA-256 `e4ea73bd...9ec03`, amended `ec86bc00...4fe5b`, both recorded before the run). Code: `scripts/appendix/products.py`.
 
 The FIA file for this item holds a single month (February 2026 against
 February 2025), so the factors come from CFTC Commitments of Traders
@@ -33,12 +32,12 @@ mechanism is not a product-mix effect at this level of aggregation.
   strongly downward (sum -0.37, lower-tail p = 0.005): when commodity
   futures activity rises, non-bank FCMs' customer funds grow faster than
   banks'. Financial open interest alone shows nothing (-0.05, p = 0.25
-  lower tail). The pre-registered difference mixes the two and is diluted
+  lower tail). The pre-specified difference mixes the two and is diluted
   by the Treasury contracts (Treasury minus commodity: -0.03, p = 0.65),
   while E-mini minus commodity is positive (0.24, p = 0.005).
 * The options share of financial open interest moves with the gap
   (0.61, two-sided p = 0.027).
-* These patterns were not pre-registered; a test of commodity activity and
+* These patterns were not pre-specified; a test of commodity activity and
   non-bank funds would need its own plan, ideally on data not used here.
 * FIA, February 2026, U.S. exchanges (context only): interest-rate futures
   13% of contract volume, equity futures 5%, energy, agriculture and metals

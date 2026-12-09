@@ -1,6 +1,6 @@
-"""Where customer funds go when an FCM exits (docs/analysis_plan_migration.md).
+"""Where customer funds go when an FCM exits (docs/plans/analysis_plan_migration.md).
 
-    python scripts/run_migration.py --data EXTENDED.xlsx --macro inputs/macro_monthly.csv --out results/migration
+    python scripts/appendix/migration.py --data EXTENDED.xlsx --macro inputs/macro_monthly.csv --out results/migration
 
 Only aggregate statistics are written.
 """
@@ -14,12 +14,12 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from fcm_network import bankcluster as bc
-from fcm_network import migration as mg
+from fcm_network.appendix import migration as mg
 from fcm_network.config import Config
-from fcm_network.io import load_main_data
-from fcm_network.multitest import holm
-from fcm_network.panel import build_panel, detect_mergers
+from fcm_network.data.io import load_main_data
+from fcm_network.data.panel import build_panel, detect_mergers
+from fcm_network.groups import bankcluster as bc
+from fcm_network.stats.multitest import holm
 
 
 def family(bal, labels, mergers, events, pool, rng, n_rep, kinds=("group", "top5")):

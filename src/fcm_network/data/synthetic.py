@@ -24,7 +24,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .config import COL_ID, COL_MONTH, COL_O_RAW, COL_S_RAW, COL_YEAR
+from fcm_network.config import COL_ID, COL_MONTH, COL_O_RAW, COL_S_RAW, COL_YEAR
 
 
 def generate(seed: int = 7, n_firms: int = 120, start: str = "1995-01", end: str = "2025-12"):

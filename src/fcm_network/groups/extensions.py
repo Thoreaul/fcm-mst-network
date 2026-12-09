@@ -1,5 +1,5 @@
 """Detectability, spectral and partial-correlation trees, directed trees, VAR connectedness
-(docs/analysis_plan_network_extensions.md).
+(docs/plans/analysis_plan_network_extensions.md).
 
 Every network object is a minimum spanning tree (MST) or a minimum spanning
 arborescence (directed MST).
@@ -11,10 +11,10 @@ from dataclasses import replace
 
 import numpy as np
 
-from . import bankcluster as bc
-from . import factors as fa
-from . import mstmech as mm
-from .fastnet import pairwise_corr, remove_market_mode
+from fcm_network.groups import bankcluster as bc
+from fcm_network.mechanism import purging as mm
+from fcm_network.networks import factors as fa
+from fcm_network.networks.fastnet import pairwise_corr, remove_market_mode
 
 # ---------------------------------------------------------------------------
 # random-matrix quantities

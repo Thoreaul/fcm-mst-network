@@ -1,4 +1,4 @@
-"""Event study of FCM failures with a placebo-month null (docs/analysis_plan_events.md).
+"""Event study of FCM failures with a placebo-month null (docs/plans/analysis_plan_failures_robustness.md).
 
 For a monthly series y (e.g. the dollar flow of non-bank FCMs) and event
 months E, the statistic is the sum of y's residuals over E..E+h after a
@@ -126,3 +126,26 @@ def event_study(
         "n_placebo": int(len(plac)),
         "placebo_sd": float(plac.std()),
     }
+
+
+FAILED = {  # ID_For -> event month (public records)
+    154: ("Refco", "2005-10-01"),
+    226: ("MF Global", "2011-10-01"),
+    145: ("Peregrine", "2012-07-01"),
+    170: ("Sentinel", "2007-08-01"),
+    105: ("Lehman", "2008-09-01"),
+}
+
+
+def flows_panel(panel, attrs, drop_failed=True):
+    p = panel[["ID_For", "Date", "O", "growth Absolute Value O"]].merge(
+        attrs[["ID_For", "Date", "bank"]].drop_duplicates(["ID_For", "Date"]), on=["ID_For", "Date"], how="left"
+    )
+    p = p.sort_values(["ID_For", "Date"])
+    p["bank_prev"] = p.groupby("ID_For")["bank"].shift(1)
+    p = p[p["bank"] == p["bank_prev"]]
+    if drop_failed:
+        for fid, (_, e) in FAILED.items():
+            cut = pd.Timestamp(e) - pd.DateOffset(months=6)
+            p = p[~((p["ID_For"] == fid) & (p["Date"] >= cut))]
+    return p

@@ -1,9 +1,9 @@
 # Data report: broker-dealer FCMs' audited statements (SEC Form X-17A-5)
 
-Descriptive only. No test was pre-registered, because the coverage below is
-too thin on the non-bank side for one. Code: `scripts/collect_x17a5.py`
-(EDGAR collection), `src/fcm_network/x17a5.py` (reading the statement of
-financial condition), `scripts/summarize_x17a5.py` (this summary). The
+Descriptive only. No test was pre-specified, because the coverage below is
+too thin on the non-bank side for one. Code: `scripts/appendix/collect_x17a5.py`
+(EDGAR collection), `src/fcm_network/appendix/x17a5.py` (reading the statement of
+financial condition), `scripts/appendix/summarize_x17a5.py` (this summary). The
 FCM-level files stay in the git-ignored `.cache/x17a5`.
 
 ## What was collected

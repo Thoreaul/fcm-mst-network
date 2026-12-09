@@ -1,4 +1,4 @@
-"""What the bank label stands for: G-SIB parents and broker-dealers (docs/analysis_plan_bank_label.md)."""
+"""What the bank label stands for: G-SIB parents and broker-dealers (docs/plans/analysis_plan_bank_label.md)."""
 
 from __future__ import annotations
 
@@ -6,8 +6,8 @@ from dataclasses import replace
 
 import numpy as np
 
-from . import bankcluster as bc
-from . import communities as cm
+from fcm_network.groups import bankcluster as bc
+from fcm_network.groups import communities as cm
 
 
 def pair_mean(corr: np.ndarray, a: np.ndarray, b: np.ndarray) -> float:

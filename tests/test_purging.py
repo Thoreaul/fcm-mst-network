@@ -2,8 +2,8 @@ import numpy as np
 import pytest
 from sklearn.metrics import adjusted_rand_score
 
-from fcm_network import mstmech as mm
-from fcm_network.multitest import calibrated_pooled_p, pooled_power
+from fcm_network.mechanism import purging as mm
+from fcm_network.stats.multitest import calibrated_pooled_p, pooled_power
 
 
 def test_assortativity_extremes():

@@ -1,7 +1,7 @@
-"""Mechanism tests (docs/analysis_plan_mechanism.md).
+"""Mechanism tests (docs/plans/analysis_plan_volatility_response.md).
 
-    python scripts/run_volatility_response.py calibrate --data WORKBOOK --macro macro_monthly.csv --out results/volatility_response
-    python scripts/run_volatility_response.py run       --data WORKBOOK --macro macro_monthly.csv --out results/volatility_response
+    python scripts/03_volatility_response.py calibrate --data WORKBOOK --macro macro_monthly.csv --out results/volatility_response
+    python scripts/03_volatility_response.py run       --data WORKBOOK --macro macro_monthly.csv --out results/volatility_response
 
 ``macro_monthly.csv``: Date, VIX, FEDFUNDS, WPU01, OVX, GVZ (FRED monthly means).
 """
@@ -17,46 +17,12 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from fcm_network import bankcluster as bc
-from fcm_network import factors as fa
-from fcm_network import mechanism as me
-from fcm_network import study as st
-from fcm_network.config import Config
-from fcm_network.io import load_main_data, parse_month
-from fcm_network.panel import build_panel, link_successions
-from fcm_network.windows import non_overlapping, rolling_windows
-
-CONTROLS = ("bd", "foreign", "size")
-
-
-def load_inputs(data: str, macro_path: str):
-    cfg = Config()
-    panel, rep = build_panel(load_main_data(data), cfg)
-    attrs = bc.load_attributes(data, rep.links)
-    sw = pd.read_excel(data, sheet_name="MainData", usecols=["ID_For", "Year", "Month", "Customer Amount Cleared Swap Seg Required"])
-    sw["Date"] = pd.to_datetime(
-        {"year": pd.to_numeric(sw["Year"], errors="coerce"), "month": sw["Month"].map(parse_month), "day": 1}, errors="coerce"
-    )
-    sw = sw.dropna(subset=["ID_For", "Date"]).copy()
-    sw["ID_For"] = sw["ID_For"].astype(int)
-    sw = link_successions(sw, rep.links)
-    sw["swap"] = (pd.to_numeric(sw["Customer Amount Cleared Swap Seg Required"], errors="coerce") > 0).astype(float)
-    sw = sw.groupby(["ID_For", "Date"], as_index=False)["swap"].max()
-    m = pd.read_csv(macro_path, parse_dates=["Date"]).set_index("Date").sort_index()
-    shocks = pd.DataFrame(
-        {
-            "dVIX": np.log(m["VIX"]).diff(),
-            "dOVX": np.log(m["OVX"]).diff(),
-            "dGVZ": np.log(m["GVZ"]).diff(),
-            "dFF": m["FEDFUNDS"].diff(),
-        }
-    )
-    df = me.firm_month_panel(panel, attrs, shocks, sw)
-    return cfg, panel, attrs, sw, shocks, df
-
-
-def m2_sample(df):
-    return df[(df["Date"] >= "2007-07-01")].copy()
+from fcm_network.data.inputs import CONTROLS, load_inputs, m2_sample
+from fcm_network.data.windows import non_overlapping, rolling_windows
+from fcm_network.groups import bankcluster as bc
+from fcm_network.mechanism import response as me
+from fcm_network.networks import factors as fa
+from fcm_network.networks import study as st
 
 
 def calibrate(df, out: Path, reps=200, n_perm=99, seed=11):

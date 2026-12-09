@@ -1,11 +1,11 @@
 """Append CFTC "Financial Data for FCMs" monthly files to the workbook panel.
 
-    python scripts/extend_panel.py --data "FCM workbook.xls" --new-dir "dir with the monthly .xlsx" \\
+    python scripts/20_extend_panel.py --data "FCM workbook.xls" --new-dir "dir with the monthly .xlsx" \\
         --out extended_panel.xlsx
 
 The output keeps the workbook's MainData columns (sheet MainData) and copies
 the IDlookup sheet, so every stage script can read it in place of the
-workbook. Matching rule (docs/analysis_plan_replication.md): normalised name
+workbook. Matching rule (docs/plans/analysis_plan_replication.md): normalised name
 of an FCM in a new file equals the normalised name of an FCM reporting in the
 workbook's last month; matched FCMs keep their ID and their bank, region and
 country labels; unmatched FCMs get new IDs and no labels. A matching report

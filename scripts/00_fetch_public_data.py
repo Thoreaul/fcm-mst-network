@@ -1,6 +1,6 @@
 """Download the public inputs of the pipeline into one folder.
 
-python scripts/fetch_public_data.py --out inputs [--cleared-margin-xlsx PATH]
+python scripts/00_fetch_public_data.py --out inputs [--cleared-margin-xlsx PATH]
 
 FRED (fred.stlouisfed.org) and the CFTC public reporting API
 (publicreporting.cftc.gov) are fetched directly. Two inputs need a browser:

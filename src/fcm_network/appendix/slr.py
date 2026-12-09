@@ -1,4 +1,4 @@
-"""The 2020-21 SLR exclusion as a natural experiment (docs/analysis_plan_slr.md).
+"""The 2020-21 SLR exclusion as a natural experiment (docs/plans/analysis_plan_slr.md).
 
 All functions work on monthly aggregate series indexed by month start.
 """
@@ -8,7 +8,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from .panel import growth_col
+from fcm_network.data.panel import growth_col
 
 REGRESSORS = ("dVIX", "dVIX_l1", "dIM5", "dIM5_l1")
 

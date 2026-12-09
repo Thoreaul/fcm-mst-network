@@ -1,6 +1,6 @@
-"""Correction across all confirmatory tests (docs/analysis_plan_global_correction.md).
+"""Correction across all confirmatory tests (docs/plans/analysis_plan_global_correction.md).
 
-python scripts/run_global_correction.py --results RESULTS_DIR --out RESULTS_DIR/global_correction
+python scripts/13_multiple_testing.py --results RESULTS_DIR --out RESULTS_DIR/global_correction
 
 Tier 1 (core findings, Holm): every confirmatory test of the plans written before
 the channel search. Tier 2 (channel search, Benjamini-Hochberg): every confirmatory
@@ -18,7 +18,7 @@ from pathlib import Path
 import pandas as pd
 from scipy import stats
 
-from fcm_network.multitest import benjamini_hochberg, holm
+from fcm_network.stats.multitest import benjamini_hochberg, holm
 
 
 def _up(t):

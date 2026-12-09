@@ -1,4 +1,4 @@
-"""Robustness and mechanism tests for the bank cluster (docs/analysis_plan_bank.md).
+"""Robustness and mechanism tests for the bank cluster (docs/plans/analysis_plan_bank_clustering.md).
 
 The confirmatory study found that bank-affiliated FCMs co-move more with each
 other than with non-bank FCMs, beyond firm size. Bank affiliation is strongly
@@ -25,12 +25,12 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from . import factors as fa
-from .config import Config
-from .fastnet import pairwise_corr, remove_market_mode
-from .io import parse_month
-from .panel import growth_col, link_successions, share_col
-from .windows import Window
+from fcm_network.config import Config
+from fcm_network.data.io import parse_month
+from fcm_network.data.panel import growth_col, link_successions, share_col
+from fcm_network.data.windows import Window
+from fcm_network.networks import factors as fa
+from fcm_network.networks.fastnet import pairwise_corr, remove_market_mode
 
 EXCHANGE_DSROS = {"CME", "CBOT", "NYME", "KCBT", "NYCE", "NYBT", "EUXUS", "CEI"}
 ATTRS = ("bank", "bd", "foreign", "exch")

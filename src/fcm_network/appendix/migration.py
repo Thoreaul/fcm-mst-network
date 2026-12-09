@@ -1,4 +1,4 @@
-"""Where customer funds go when an FCM exits (docs/analysis_plan_migration.md)."""
+"""Where customer funds go when an FCM exits (docs/plans/analysis_plan_migration.md)."""
 
 from __future__ import annotations
 

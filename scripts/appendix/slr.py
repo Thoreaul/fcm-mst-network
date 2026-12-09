@@ -1,6 +1,6 @@
-"""The 2020-21 SLR exclusion as a natural experiment (docs/analysis_plan_slr.md).
+"""The 2020-21 SLR exclusion as a natural experiment (docs/plans/analysis_plan_slr.md).
 
-    python scripts/run_slr.py --data EXTENDED.xlsx --inputs inputs --out results/slr
+    python scripts/appendix/slr.py --data EXTENDED.xlsx --inputs inputs --out results/slr
 
 Only aggregate statistics are written.
 """
@@ -13,14 +13,14 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import run_mst_mechanism as rmm
 
-from fcm_network import bankcluster as bc
-from fcm_network import slr
+from fcm_network.appendix import slr
 from fcm_network.config import Config
-from fcm_network.io import load_main_data
-from fcm_network.multitest import holm
-from fcm_network.panel import build_panel
+from fcm_network.data import inputs as din
+from fcm_network.data.io import load_main_data
+from fcm_network.data.panel import build_panel
+from fcm_network.groups import bankcluster as bc
+from fcm_network.stats.multitest import holm
 
 EVENT_SPAN = ("2019-10-01", "2021-09-01")
 TESTS = {"SL1": (pd.Timestamp("2021-04-01"), -1.0), "SL2": (pd.Timestamp("2020-04-01"), 1.0)}  # pivot, sign of after-before
@@ -44,7 +44,7 @@ def run_family(d: pd.DataFrame, k: int, residualise: bool = True) -> dict:
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--data", required=True, help="workbook extended with the new months (scripts/extend_panel.py)")
+    ap.add_argument("--data", required=True, help="workbook extended with the new months (scripts/20_extend_panel.py)")
     ap.add_argument("--inputs", required=True)
     ap.add_argument("--out", default="results/slr")
     a = ap.parse_args(argv)
@@ -56,7 +56,7 @@ def main(argv=None):
     raw = load_main_data(a.data)
     panel, rep = build_panel(raw, cfg)
     attrs = bc.load_attributes(a.data, rep.links)
-    fac = rmm.load_factors(inp)
+    fac = din.load_factors(inp)
     mac = pd.read_csv(inp / "macro_monthly.csv", parse_dates=["Date"]).set_index("Date")
     d = slr.design(slr.segment_gap(panel, attrs, "O"), fac["dIM5"], mac["VIX"])
     s: dict = {"sample": [str(d.index[0].date()), str(d.index[-1].date())], "n_months": len(d)}

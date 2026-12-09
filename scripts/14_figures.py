@@ -1,6 +1,6 @@
 """Draw the README figures from aggregate results (no FCM-level data).
 
-python scripts/make_readme_figures.py --results RESULTS_DIR --out docs/figures
+python scripts/14_figures.py --results RESULTS_DIR --out docs/figures
 
 Inputs (written by the pipeline stages): bank_clustering/b1_structural_windows.csv,
 flows_capital_timing/quality_summary.json, failures_robustness/events_summary_B.json,
@@ -127,7 +127,7 @@ def fig2(r: Path, out: Path):
     plt.close(fig)
 
 
-def fig3(r: Path, out: Path):
+def fig6(r: Path, out: Path):
     t1 = pd.read_csv(r / "global_correction" / "tier1_holm.csv")
     t2 = pd.read_csv(r / "global_correction" / "tier2_bh.csv")
     t1["adj"], t1["tier"] = t1["holm_tier1"], "core"
@@ -156,11 +156,11 @@ def fig3(r: Path, out: Path):
     ax.set_xlabel("adjusted p-value")
     ax.set_title(f"Results surviving correction across all {len(d)} tests (filled)")
     ax.margins(y=0.015)
-    fig.savefig(out / "fig3_multiple_testing.png")
+    fig.savefig(out / "fig6_multiple_testing.png")
     plt.close(fig)
 
 
-def fig4(r: Path, out: Path):
+def fig3(r: Path, out: Path):
     """Bank co-movement across windows and window lengths; what the mechanism factors remove."""
     m = r / "mst_mechanism"
     roll = pd.read_csv(m / "sens_rolling_structural.csv", parse_dates=["window_start", "window_end"])
@@ -198,11 +198,11 @@ def fig4(r: Path, out: Path):
     b.set_ylim(min(0.0, pw[["s3_raw", "s3_resid"]].min().min()) - 0.005, 1.45 * pw["s3_raw"].max())
     b.legend(loc="upper left", fontsize=7)
     letter(b, "b", -0.3)
-    fig.savefig(out / "fig4_robustness_and_network.png")
+    fig.savefig(out / "fig3_robustness_and_network.png")
     plt.close(fig)
 
 
-def fig5(r: Path, out: Path):
+def fig4(r: Path, out: Path):
     """Detectability of the bank community, and directed connectedness between groups."""
     m = r / "network_extensions"
     curve = pd.read_csv(m / "x1_recovery_curve.csv")
@@ -236,11 +236,11 @@ def fig5(r: Path, out: Path):
     b.set_title("Who transmits shocks to whom\n(Diebold-Yilmaz, group level)")
     b.legend(loc="best", fontsize=6.5)
     letter(b, "b", -0.22)
-    fig.savefig(out / "fig5_detectability_and_direction.png")
+    fig.savefig(out / "fig4_detectability_and_direction.png")
     plt.close(fig)
 
 
-def fig6(r: Path, out: Path):
+def fig5(r: Path, out: Path):
     """Which partition describes the network best; what pooling layers buys."""
     m = r / "communities"
     ew = pd.read_csv(m / "e_windows.csv")
@@ -271,7 +271,7 @@ def fig6(r: Path, out: Path):
     b.set_title("Pooling windows helps, but not enough\nat the observed strength")
     b.legend(loc="upper left", fontsize=6.5)
     letter(b, "b", -0.2)
-    fig.savefig(out / "fig6_partitions_and_pooling.png")
+    fig.savefig(out / "fig5_partitions_and_pooling.png")
     plt.close(fig)
 
 
@@ -286,13 +286,13 @@ def main(argv=None):
     r = Path(a.results)
     fig1(r, out)
     fig2(r, out)
-    fig3(r, out)
     if (r / "mst_mechanism" / "mst_mechanism_summary.json").exists():
-        fig4(r, out)
+        fig3(r, out)
     if (r / "network_extensions" / "network_extensions_summary.json").exists():
-        fig5(r, out)
+        fig4(r, out)
     if (r / "communities" / "communities_summary.json").exists():
-        fig6(r, out)
+        fig5(r, out)
+    fig6(r, out)
 
 
 if __name__ == "__main__":

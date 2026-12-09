@@ -1,6 +1,6 @@
-"""Bank-cluster robustness and mechanism tests (docs/analysis_plan_bank_clustering.md, with amendment B-1).
+"""Bank-cluster robustness and mechanism tests (docs/plans/analysis_plan_bank_clustering.md, with amendment B-1).
 
-    python scripts/run_bank_clustering.py --data "/path/FCM workbook.xls" --macro macro_monthly.csv --out results/bank_clustering
+    python scripts/02_bank_groups.py --data "/path/FCM workbook.xls" --macro macro_monthly.csv --out results/bank_clustering
 
 ``macro_monthly.csv`` has columns Date, VIX, FEDFUNDS, WPU01 (FRED monthly
 averages). Outputs are aggregate tables and ``bank_followup_summary.json``.
@@ -21,14 +21,14 @@ import pandas as pd
 import statsmodels.api as sm
 from scipy import stats
 
-from fcm_network import bankcluster as bc
-from fcm_network import factors as fa
-from fcm_network import study as st
 from fcm_network.config import Config
-from fcm_network.io import load_main_data
-from fcm_network.multitest import calibrated_pooled_p, pooled_power
-from fcm_network.panel import build_panel
-from fcm_network.windows import Window, non_overlapping, rolling_windows
+from fcm_network.data.io import load_main_data
+from fcm_network.data.panel import build_panel
+from fcm_network.data.windows import Window, non_overlapping, rolling_windows
+from fcm_network.groups import bankcluster as bc
+from fcm_network.networks import factors as fa
+from fcm_network.networks import study as st
+from fcm_network.stats.multitest import calibrated_pooled_p, pooled_power
 
 G = {}  # read-only globals for worker processes (filled before forking)
 BREAK = pd.Timestamp("2014-04-01")

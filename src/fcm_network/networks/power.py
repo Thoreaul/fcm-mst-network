@@ -23,8 +23,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from . import factors as fa
-from . import study as st
+from fcm_network.networks import factors as fa
+from fcm_network.networks import study as st
 
 
 @dataclass

@@ -1,6 +1,6 @@
-"""The 2014 residual interest rule (docs/analysis_plan_residual_interest.md).
+"""The 2014 residual interest rule (docs/plans/analysis_plan_residual_interest.md).
 
-    python scripts/run_residual_interest.py --data WORKBOOK --macro macro_monthly.csv --out results/residual_interest
+    python scripts/appendix/residual_interest.py --data WORKBOOK --macro macro_monthly.csv --out results/residual_interest
 
 Only aggregate statistics are written.
 """
@@ -13,16 +13,16 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import run_own_funds as of
-import run_volatility_response as rvr
 
-from fcm_network import bankcluster as bc
-from fcm_network import residual_interest as ri
-from fcm_network import slr
+from fcm_network.appendix import own_funds as of
+from fcm_network.appendix import residual_interest as ri
+from fcm_network.appendix import slr
 from fcm_network.config import Config
-from fcm_network.io import load_main_data
-from fcm_network.multitest import holm
-from fcm_network.panel import build_panel
+from fcm_network.data import inputs as din
+from fcm_network.data.io import load_main_data
+from fcm_network.data.panel import build_panel
+from fcm_network.groups import bankcluster as bc
+from fcm_network.stats.multitest import holm
 
 BEFORE = ("2012-01-01", "2013-10-01")
 BEFORE_X = ("2012-01-01", "2014-10-01")
@@ -80,7 +80,7 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
 
     _, rep = build_panel(load_main_data(a.data), Config())
-    _, panel, _, _, _, df = rvr.load_inputs(a.data, a.macro)
+    _, panel, _, _, _, df = din.load_inputs(a.data, a.macro)
     attrs = bc.load_attributes(a.data, rep.links)
     o = buffer_panel(a.data, rep.links, df)
     s: dict = {}

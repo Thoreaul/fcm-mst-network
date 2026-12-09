@@ -1,6 +1,6 @@
-"""Documented transfers of customer accounts (docs/analysis_plan_transfers.md).
+"""Documented transfers of customer accounts (docs/plans/analysis_plan_transfers.md).
 
-    python scripts/run_transfers.py --data WORKBOOK --macro inputs/macro_monthly.csv \
+    python scripts/22_documented_transfers.py --data WORKBOOK --macro inputs/macro_monthly.csv \
         --events EVENTS.csv --out results/transfers
 
 EVENTS.csv is the coded event list (FCM-level, not distributed): kind (succession / merger / exit),
@@ -16,16 +16,16 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import run_replication as rr
 from scipy import stats
 
-from fcm_network import bankcluster as bc
-from fcm_network import mechanism as me
 from fcm_network.config import Config
-from fcm_network.io import load_main_data
-from fcm_network.panel import build_panel, mask_merger_months
-from fcm_network.transfers import poisson_binomial_upper, wilson
-from fcm_network.windows import Window
+from fcm_network.data import inputs as din
+from fcm_network.data.io import load_main_data
+from fcm_network.data.panel import build_panel, mask_merger_months
+from fcm_network.data.windows import Window
+from fcm_network.groups import bankcluster as bc
+from fcm_network.mechanism import response as me
+from fcm_network.stats.proportions import poisson_binomial_upper, wilson
 
 WINDOWS = [
     ("2002-04-01", "2005-03-01"),
@@ -45,7 +45,7 @@ def core_results(panel, attrs, cfg, macro, seed: int = 5100, reps: int = 499) ->
         bw = bc.bank_window(panel, attrs, Window(pd.Timestamp(s), pd.Timestamp(e)), cfg)
         t = bc.structural_null_test(bw, np.random.default_rng(seed + i), reps)
         out["B1"].append({"window": bw.label, "excess": float(t["excess"]), "p": float(t["p"])})
-    gg = rr.gap_series(panel, attrs)
+    gg = din.gap_series(panel, attrs)
     v = np.log(macro["VIX"]).diff().rename("dVIX")
     d = gg[["gap"]].join(v).dropna()
     hac = me.lagged_sum_regression(d["gap"], d["dVIX"], 1)
@@ -89,7 +89,7 @@ def main(argv=None):
             "contradicted": contra,
             "precision_excluding_undocumented": doc / (doc + contra) if doc + contra else float("nan"),
             "ci_excluding_undocumented": wilson(doc, doc + contra),
-            "precision_undocumented_as_errors": doc / len(d),
+            "precision_undocumented_as_errors": doc / len(d) if len(d) else float("nan"),
             "ci_undocumented_as_errors": wilson(doc, len(d)),
         }
     s["V1"] = v1

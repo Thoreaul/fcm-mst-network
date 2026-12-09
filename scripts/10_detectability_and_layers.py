@@ -1,7 +1,7 @@
 """Detectability, spectral / partial-correlation / directed MSTs, group lead-lag, quarter-end,
-DSRO-sharing and the foreign-futures layer (docs/analysis_plan_network_extensions.md).
+DSRO-sharing and the foreign-futures layer (docs/plans/analysis_plan_network_extensions.md).
 
-    python scripts/run_network_extensions.py --data "/path/FCM workbook.xls" --results results \\
+    python scripts/10_detectability_and_layers.py --data "/path/FCM workbook.xls" --results results \\
         --macro inputs/macro_monthly.csv --out results/network_extensions
 
 Only aggregate statistics are written.
@@ -20,15 +20,15 @@ import numpy as np
 import pandas as pd
 import statsmodels.api as sm
 
-from fcm_network import bankcluster as bc
-from fcm_network import mstmech as mm
-from fcm_network import netext as ne
-from fcm_network import study as st
 from fcm_network.config import Config
-from fcm_network.io import load_main_data, parse_month
-from fcm_network.multitest import calibrated_pooled_p, pooled_power
-from fcm_network.panel import build_panel, link_successions
-from fcm_network.windows import Window, non_overlapping, rolling_windows
+from fcm_network.data.io import load_main_data, parse_month
+from fcm_network.data.panel import build_panel, link_successions
+from fcm_network.data.windows import Window, non_overlapping, rolling_windows
+from fcm_network.groups import bankcluster as bc
+from fcm_network.groups import extensions as ne
+from fcm_network.mechanism import purging as mm
+from fcm_network.networks import study as st
+from fcm_network.stats.multitest import calibrated_pooled_p, pooled_power
 
 G: dict = {}
 DSRO_GROUPS = {

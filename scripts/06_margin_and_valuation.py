@@ -1,6 +1,6 @@
-"""Margin and valuation channels (docs/analysis_plan_channels.md).
+"""Margin and valuation channels (docs/plans/analysis_plan_margin_valuation.md).
 
-python scripts/run_margin_valuation.py --results RESULTS_DIR --dgs10 DGS10_daily.csv --gold IR14270.csv \
+python scripts/06_margin_and_valuation.py --results RESULTS_DIR --dgs10 DGS10_daily.csv --gold IR14270.csv \
     [--margin cleared_margin_monthly.csv] --out RESULTS_DIR/channels
 
 Inputs from earlier steps: RESULTS_DIR/mechanism/m1_group_growth.csv (gap, dVIX)
@@ -18,22 +18,8 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from fcm_network import channels as ch
-
-DURATION = 8.0
-
-
-def load(results: Path, dgs10: str, gold: str):
-    gg = pd.read_csv(results / "volatility_response" / "m1_group_growth.csv", index_col=0, parse_dates=True)
-    fl = pd.read_csv(results / "flows_capital_timing" / "q1_dollar_flows.csv", index_col=0, parse_dates=True)
-    y = pd.read_csv(dgs10, parse_dates=["observation_date"]).set_index("observation_date")["DGS10"]
-    y = pd.to_numeric(y, errors="coerce")
-    ym = ch.month_end(y) / 100
-    rT = (-DURATION * ym.diff()).rename("rT")
-    g = pd.read_csv(gold, parse_dates=["observation_date"]).set_index("observation_date").iloc[:, 0]
-    rG = np.log(pd.to_numeric(g, errors="coerce")).diff().rename("rG")
-    df = pd.concat([gg["gap"], fl["TB"], gg["dVIX"], rT, rG], axis=1).loc["2002-04-01":"2025-10-01"]
-    return df
+from fcm_network.mechanism import channels as ch
+from fcm_network.mechanism.channels import load
 
 
 def c2(df: pd.DataFrame) -> dict:

@@ -1,8 +1,8 @@
 # Results: dealer balance-sheet capacity and the bank FCMs' volatility response
 
-Plan: [`analysis_plan_dealer_capacity.md`](analysis_plan_dealer_capacity.md)
-(SHA-256 `fc84f358...abb7`, sent in the project chat at 2026-12-08 23:53
-UTC, before the run). Code: `scripts/run_dealer_capacity.py`. States from
+Plan: [`analysis_plan_dealer_capacity.md`](../plans/analysis_plan_dealer_capacity.md)
+(SHA-256 `fc84f358...abb7`, recorded at 2026-12-08 23:53
+UTC, before the run). Code: `scripts/appendix/dealer_capacity.py`. States from
 the New York Fed primary dealer statistics (net Treasury positions, from
 2013-04) and reference rates via the OFR (SOFR minus the effective federal
 funds rate, from 2018-04), monthly means, lagged one month, standardised.
@@ -30,7 +30,7 @@ probability.
 Neither test supports the prediction. Both interactions have the opposite
 sign: the bank FCMs' extra response to volatility is, if anything, larger
 when dealers hold more Treasuries or repo is tighter. For DC1 the upper
-tail p is 0.019 and for DC2 0.091; these were not the pre-registered
+tail p is 0.019 and for DC2 0.091; these were not the pre-specified
 direction and are not claims.
 
 ## Exploratory (no claim)

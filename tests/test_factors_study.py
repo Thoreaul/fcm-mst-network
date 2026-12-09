@@ -5,9 +5,9 @@ import pandas as pd
 import pytest
 from scipy import stats
 
-from fcm_network import factors as fa
-from fcm_network import study as st
-from fcm_network.panel import detect_mergers, mask_merger_months
+from fcm_network.data.panel import detect_mergers, mask_merger_months
+from fcm_network.networks import factors as fa
+from fcm_network.networks import study as st
 
 
 def factor_panel(T=36, n=60, k=2, strength=1.0, seed=0, missing=0.0):

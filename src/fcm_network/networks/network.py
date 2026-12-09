@@ -25,9 +25,9 @@ import networkx as nx
 import numpy as np
 import pandas as pd
 
-from .config import Config
-from .fastnet import remove_market_mode
-from .windows import Window
+from fcm_network.config import Config
+from fcm_network.data.windows import Window
+from fcm_network.networks.fastnet import remove_market_mode
 
 
 @dataclass

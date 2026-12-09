@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from fcm_network import events as ev
+from fcm_network.mechanism import failures as ev
 
 
 def _series(n=240, seed=0):

@@ -9,12 +9,11 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.10", "3.12"]
+        python-version: ["3.10", "3.13"]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python-version }}
-      - run: pip install -e ".[dev]"
-      - run: ruff check src tests
-      - run: pytest
+      - uses: astral-sh/setup-uv@v6
+      # the environment pinned in uv.lock; fails if the lock is out of date with pyproject.toml
+      - run: uv sync --locked --extra dev --python ${{ matrix.python-version }}
+      - run: uv run --frozen ruff check src scripts tests
+      - run: uv run --frozen pytest

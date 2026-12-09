@@ -1,8 +1,8 @@
-"""Run the confirmatory study of docs/analysis_plan.md on the CFTC panel.
+"""Run the confirmatory study of docs/plans/analysis_plan.md on the CFTC panel.
 
 Usage (data stay outside the repository):
 
-    python scripts/run_study.py --data "/path/FCM workbook.xls" --vix /path/VIXCLS.csv --out results/study
+    python scripts/01_factors_and_networks.py --data "/path/FCM workbook.xls" --vix /path/VIXCLS.csv --out results/study
 
 Writes window-level tables (aggregate statistics only, no FCM names) and
 ``study_summary.json``. Seeds are fixed per window, so reruns reproduce the
@@ -22,12 +22,12 @@ import numpy as np
 import pandas as pd
 import statsmodels.api as sm
 
-from fcm_network import factors as fa
-from fcm_network import study as st
 from fcm_network.config import Config
-from fcm_network.io import load_main_data, load_vix, parse_month
-from fcm_network.panel import build_panel, link_successions
-from fcm_network.windows import non_overlapping, rolling_windows
+from fcm_network.data.io import load_main_data, load_vix, parse_month
+from fcm_network.data.panel import build_panel, link_successions
+from fcm_network.data.windows import non_overlapping, rolling_windows
+from fcm_network.networks import factors as fa
+from fcm_network.networks import study as st
 
 CRISES = [("2008-09-01", "2009-03-01"), ("2011-10-01", "2012-07-01"), ("2020-03-01", "2020-04-01")]
 BREAK = pd.Timestamp("2014-04-01")  # first non-overlapping window after mid-2014 starts here

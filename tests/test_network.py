@@ -5,13 +5,13 @@ import pytest
 from scipy.sparse.csgraph import minimum_spanning_tree as scipy_mst
 
 from fcm_network.config import Config
-from fcm_network.network import (
+from fcm_network.data.windows import Window, non_overlapping, rolling_windows
+from fcm_network.networks.network import (
     build_window_network,
     correlation_matrix,
     filter_nodes,
     mantegna_distance,
 )
-from fcm_network.windows import Window, non_overlapping, rolling_windows
 
 
 def test_window_count_matches_original_study():

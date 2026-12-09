@@ -1,7 +1,7 @@
-"""Out-of-sample replication on 2023-10..2026-09 (docs/analysis_plan_replication.md).
+"""Out-of-sample replication on 2023-10..2026-09 (docs/plans/analysis_plan_replication.md).
 
-    python scripts/extend_panel.py --data WORKBOOK --new-dir NEW_MONTHS --out EXTENDED.xlsx
-    python scripts/run_replication.py --data EXTENDED.xlsx --inputs inputs --out results/replication
+    python scripts/20_extend_panel.py --data WORKBOOK --new-dir NEW_MONTHS --out EXTENDED.xlsx
+    python scripts/21_replication.py --data EXTENDED.xlsx --inputs inputs --out results/replication
 
 Only aggregate statistics are written.
 """
@@ -14,17 +14,18 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import run_mst_mechanism as rmm
 from scipy import stats
 
-from fcm_network import bankcluster as bc
-from fcm_network import communities as cm
-from fcm_network import mechanism as me
 from fcm_network.config import Config
-from fcm_network.io import load_main_data
-from fcm_network.multitest import holm
-from fcm_network.panel import build_panel
-from fcm_network.windows import Window
+from fcm_network.data import inputs as din
+from fcm_network.data.inputs import gap_series
+from fcm_network.data.io import load_main_data
+from fcm_network.data.panel import build_panel
+from fcm_network.data.windows import Window
+from fcm_network.groups import bankcluster as bc
+from fcm_network.groups import communities as cm
+from fcm_network.mechanism import purging as mm
+from fcm_network.stats.multitest import holm
 
 R = Window(pd.Timestamp("2023-10-01"), pd.Timestamp("2026-09-01"))
 FIT_END = pd.Timestamp("2025-10-01")
@@ -36,19 +37,9 @@ def _p_upper(obs, null):
     return (1 + int((nv >= obs).sum())) / (len(nv) + 1)
 
 
-def gap_series(panel, attrs):
-    p = panel[["ID_For", "Date", "O", "growth Absolute Value O"]].merge(
-        attrs[["ID_For", "Date", "bank"]].drop_duplicates(["ID_For", "Date"]), on=["ID_For", "Date"], how="left"
-    )
-    p = p.sort_values(["ID_For", "Date"])
-    p["bank_prev"] = p.groupby("ID_For")["bank"].shift(1)
-    p = p[p["bank"] == p["bank_prev"]]
-    return me.group_growth(p, "bank").loc["2002-04-01":]
-
-
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--data", required=True, help="workbook extended with the new months (scripts/extend_panel.py)")
+    ap.add_argument("--data", required=True, help="workbook extended with the new months (scripts/20_extend_panel.py)")
     ap.add_argument("--inputs", required=True)
     ap.add_argument("--out", default="results/replication")
     a = ap.parse_args(argv)
@@ -87,11 +78,11 @@ def main(argv=None):
     s["explor_E1_gains"] = {k: float(v) for k, v in cm.e1_stat(bw.x, cm.partitions(bw)).items()}
 
     # R3: S1 residual clustering
-    fac = rmm.load_factors(inp)
+    fac = din.load_factors(inp)
     rows = fac.index.get_indexer(pd.date_range(R.start, R.end, freq="MS"))
     if (rows < 0).any() or R.start - pd.DateOffset(months=1) < fac.index[0]:
         raise SystemExit("factor series do not cover the replication window")
-    r3 = rmm.shift_test([rmm.window_prep(bw)], [rows], fac.to_numpy(float))
+    r3 = mm.shift_test([mm.window_prep(bw)], [rows], fac.to_numpy(float))
     s["R3"] = {"d_s3": r3["S1"]["stat"], "null_mean": r3["S1"]["null_mean"], "p": r3["S1"]["p"], "n_shifts": r3["n_shifts"]}
     s["explor_R3_mst_assort_change"] = {"stat": r3["S2"]["stat"], "p": r3["S2"]["p"]}
 

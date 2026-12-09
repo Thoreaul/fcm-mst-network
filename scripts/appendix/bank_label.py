@@ -1,6 +1,6 @@
-"""What the bank label stands for (docs/analysis_plan_bank_label.md).
+"""What the bank label stands for (docs/plans/analysis_plan_bank_label.md).
 
-    python scripts/run_bank_label.py --data WORKBOOK --macro inputs/macro_monthly.csv \
+    python scripts/appendix/bank_label.py --data WORKBOOK --macro inputs/macro_monthly.csv \
         --gsib-map GSIB_MAP.csv --out results/bank_label
 
 GSIB_MAP.csv (ID_For, gsib_parent, ambiguous) is FCM-level and not distributed.
@@ -15,13 +15,13 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import run_volatility_response as rvr
 
-from fcm_network import bankcluster as bc
-from fcm_network import banklabel as bl
-from fcm_network import mechanism as me
-from fcm_network.multitest import holm
-from fcm_network.windows import Window
+from fcm_network.appendix import bank_label as bl
+from fcm_network.data import inputs as din
+from fcm_network.data.windows import Window
+from fcm_network.groups import bankcluster as bc
+from fcm_network.mechanism import response as me
+from fcm_network.stats.multitest import holm
 
 WINDOWS = [
     ("2002-04-01", "2005-03-01"),
@@ -41,9 +41,9 @@ def gsib_array(ids, gmap: pd.Series, bank: np.ndarray) -> np.ndarray:
 
 
 def vol_test(df, lab_col: str, subset, rng, n_perm: int) -> tuple:
-    d = rvr.m2_sample(df)
+    d = din.m2_sample(df)
     d = d[subset(d)].copy()
-    des = me.build_design(d, ("dVIX",), rvr.CONTROLS)
+    des = me.build_design(d, ("dVIX",), din.CONTROLS)
     _, strata = me.firm_strata(des)
     lab = des.df.groupby("ID_For")[lab_col].first().reindex(des.firms).to_numpy(float)
     r = me.permutation_test(des, None, rng, n_perm, lab, strata)["dVIX"]
@@ -63,7 +63,7 @@ def main(argv=None):
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
 
-    cfg, panel, attrs, sw, shocks, df = rvr.load_inputs(a.data, a.macro)
+    cfg, panel, attrs, sw, shocks, df = din.load_inputs(a.data, a.macro)
     gm = pd.read_csv(a.gsib_map)
     gmap = gm.set_index("ID_For")["gsib_parent"]
     amb = set(gm.loc[gm["ambiguous"] == 1, "ID_For"].astype(int))

@@ -9,7 +9,7 @@ import sys
 from dataclasses import replace
 from pathlib import Path
 
-from .config import Config
+from fcm_network.config import Config
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -40,7 +40,7 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.DEBUG if a.verbose else logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
     if a.cmd == "synthetic":
-        from .synthetic import write_synthetic
+        from fcm_network.data.synthetic import write_synthetic
 
         x, v = write_synthetic(a.out, a.seed)
         print(f"wrote {x} and {v}")
@@ -48,7 +48,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if not a.data:
         p.error("no data file: pass --data or set the FCM_DATA environment variable")
-    from .pipeline import run
+    from fcm_network.networks.pipeline import run
 
     cfg = Config.from_yaml(a.config) if a.config else Config()
     overrides = {

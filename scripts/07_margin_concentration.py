@@ -1,6 +1,6 @@
-"""Literature-based channels for the unexplained gap (docs/analysis_plan_lit_channels.md).
+"""Literature-based channels for the unexplained gap (docs/plans/analysis_plan_margin_concentration.md).
 
-python scripts/run_margin_concentration.py --data WORKBOOK --macro macro_monthly.csv --results RESULTS_DIR \
+python scripts/07_margin_concentration.py --data WORKBOOK --macro macro_monthly.csv --results RESULTS_DIR \
     --margin-xlsx CFTC_ClearedMarginReport.xlsx --deposits DPSLCBW027SBOG.csv --out RESULTS_DIR/lit_channels
 """
 
@@ -13,14 +13,14 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import statsmodels.api as sm
-from run_failures_robustness import flows_panel
-from run_volatility_response import CONTROLS, load_inputs
 
-from fcm_network import channels as ch
-from fcm_network import mechanism as me
-from fcm_network import quality as q
-from fcm_network.io import load_main_data, parse_month
-from fcm_network.panel import build_panel, link_successions
+from fcm_network.data.inputs import CONTROLS, load_inputs, margin_split, workbook_fields
+from fcm_network.data.io import load_main_data
+from fcm_network.data.panel import build_panel
+from fcm_network.mechanism import channels as ch
+from fcm_network.mechanism import flows as q
+from fcm_network.mechanism import response as me
+from fcm_network.mechanism.failures import flows_panel
 
 CRISIS = [("2008-09-01", "2009-03-01"), ("2020-03-01", "2020-04-01")]
 
@@ -30,31 +30,6 @@ def _mask(idx, spans):
     for a, b in spans:
         m |= (idx >= a) & (idx <= b)
     return m
-
-
-def workbook_fields(data, links, cols):
-    md = pd.read_excel(data, sheet_name="MainData", usecols=["ID_For", "Year", "Month", *cols])
-    md["Date"] = pd.to_datetime(
-        {"year": pd.to_numeric(md["Year"], errors="coerce"), "month": md["Month"].map(parse_month), "day": 1}, errors="coerce"
-    )
-    md = md.dropna(subset=["ID_For", "Date"]).copy()
-    md["ID_For"] = md["ID_For"].astype(int)
-    md = link_successions(md, links)
-    for c in cols:
-        md[c] = pd.to_numeric(md[c], errors="coerce")
-    return md.groupby(["ID_For", "Date"], as_index=False)[cols].sum(min_count=1)
-
-
-def margin_split(xlsx):
-    c = pd.read_excel(xlsx)
-    c.columns = [x.replace("\n", " ") for x in c.columns]
-    c["Date"] = pd.to_datetime(c["Business Date"]).dt.to_period("M").dt.to_timestamp()
-    c = c.set_index("Date")
-    im = c["Customer Futures"].astype(float)
-    sh = c["Top5 % Futures"].astype(float)
-    return pd.DataFrame(
-        {"dIM": np.log(im).diff(), "dIM5": np.log(im * sh).diff(), "dIMr": np.log(im * (1 - sh)).diff(), "dTop5": sh.diff()}
-    )
 
 
 def r1(base: pd.DataFrame) -> dict:

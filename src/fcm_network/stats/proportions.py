@@ -1,4 +1,4 @@
-"""Small statistics for the documented-transfer study (docs/analysis_plan_transfers.md)."""
+"""Small statistics for the documented-transfer study (docs/plans/analysis_plan_transfers.md)."""
 
 from __future__ import annotations
 

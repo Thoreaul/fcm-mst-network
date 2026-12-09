@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from fcm_network import slr
+from fcm_network.appendix import slr
 
 
 def _design(n=120, seed=0, effect=0.0, pivot="2015-01-01"):

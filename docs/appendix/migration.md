@@ -1,8 +1,8 @@
 # Results: where customer funds go when an FCM exits
 
-Plan: [`analysis_plan_migration.md`](analysis_plan_migration.md) (SHA-256
-`4ba315d1...58bb1`, sent in the project chat at 2026-12-08 22:01 UTC, before
-the run). Code: `scripts/run_migration.py`, `src/fcm_network/migration.py`.
+Plan: [`analysis_plan_migration.md`](../plans/analysis_plan_migration.md) (SHA-256
+`4ba315d1...58bb1`, recorded at 2026-12-08 22:01 UTC, before
+the run). Code: `scripts/appendix/migration.py`, `src/fcm_network/appendix/migration.py`.
 
 47 exits of FCMs with at least 0.05% of customer funds (18 bank, 29
 non-bank), 2001 to 2026, excluding the 7 detected mergers.

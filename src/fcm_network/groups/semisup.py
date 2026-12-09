@@ -1,11 +1,11 @@
-"""How many labels make the bank block detectable (docs/analysis_plan_semisup.md)."""
+"""How many labels make the bank block detectable (docs/plans/analysis_plan_semisup.md)."""
 
 from __future__ import annotations
 
 import numpy as np
 from scipy import stats
 
-from .communities import auc
+from fcm_network.groups.communities import auc
 
 
 def reveal(lab: np.ndarray, r: float | str, rng: np.random.Generator) -> np.ndarray | None:

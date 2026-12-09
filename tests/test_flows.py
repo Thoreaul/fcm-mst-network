@@ -4,8 +4,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from fcm_network import mechanism as me
-from fcm_network import quality as q
+from fcm_network.mechanism import flows as q
+from fcm_network.mechanism import response as me
 
 
 def test_dollar_flows_add_up():

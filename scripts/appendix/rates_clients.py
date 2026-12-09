@@ -1,6 +1,6 @@
-"""Treasury volatility and leveraged-fund positions (docs/analysis_plan_rates_clients.md).
+"""Treasury volatility and leveraged-fund positions (docs/plans/analysis_plan_rates_clients.md).
 
-python scripts/run_rates_clients.py --results RESULTS_DIR --dgs10 DGS10_daily.csv --tff tff_financial.csv \
+python scripts/appendix/rates_clients.py --results RESULTS_DIR --dgs10 DGS10_daily.csv --tff tff_financial.csv \
     --margin cleared_margin_customer_futures.csv --out RESULTS_DIR/rates_clients
 """
 
@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from fcm_network import channels as ch
+from fcm_network.mechanism import channels as ch
 
 CRISIS = [("2008-09-01", "2009-03-01"), ("2020-03-01", "2020-04-01")]
 TSY = ["042601", "044601", "043602", "020601", "020604", "043607"]

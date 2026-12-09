@@ -1,7 +1,7 @@
 # Intermediary balance sheets and the dollar
 
-Plan: [`analysis_plan_intermediaries_dollar.md`](analysis_plan_intermediaries_dollar.md) (hash in
-`results/study/plan_sha256.txt`). Code: `scripts/run_channel_tests.py --test intermediaries_dollar`.
+Plan: [`analysis_plan_intermediaries_dollar.md`](../plans/analysis_plan_intermediaries_dollar.md) (hash in
+`results/study/plan_sha256.txt`). Code: `scripts/08_channel_tests.py --test intermediaries_dollar`.
 
 ## Summary
 

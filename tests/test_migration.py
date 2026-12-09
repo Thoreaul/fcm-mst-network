@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from fcm_network import migration as mg
+from fcm_network.appendix import migration as mg
 
 
 def _bal(b0, b1):

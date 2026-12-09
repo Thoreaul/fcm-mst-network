@@ -1,6 +1,6 @@
 """Collect broker-dealer FCMs' annual audited statements (SEC Form X-17A-5) from EDGAR.
 
-    SEC_USER_AGENT="name email" python scripts/collect_x17a5.py --data WORKBOOK --out .cache/x17a5
+    SEC_USER_AGENT="name email" python scripts/appendix/collect_x17a5.py --data WORKBOOK --out .cache/x17a5
 
 SEC asks automated clients to identify themselves in the User-Agent header and
 to stay under 10 requests per second; this script reads the header from the

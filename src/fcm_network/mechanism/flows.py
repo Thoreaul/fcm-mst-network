@@ -1,4 +1,4 @@
-"""Reallocation, capital strength and timing tests (docs/analysis_plan_quality.md).
+"""Reallocation, capital strength and timing tests (docs/plans/analysis_plan_flows_capital_timing.md).
 
 * Dollar-flow conservation: do the bank inflow and the non-bank outflow after
   volatility shocks offset each other? Two one-sided tests (TOST) of
@@ -17,8 +17,8 @@ import pandas as pd
 import statsmodels.api as sm
 from scipy import stats
 
-from .bankcluster import strata_codes
-from .mechanism import FEDesign
+from fcm_network.groups.bankcluster import strata_codes
+from fcm_network.mechanism.response import FEDesign
 
 # ---------------------------------------------------------------------------
 # dollar flows and equivalence

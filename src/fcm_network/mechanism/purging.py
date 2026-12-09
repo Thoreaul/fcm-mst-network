@@ -1,4 +1,4 @@
-"""Does the mechanism organise the network? (docs/analysis_plan_mst_mechanism.md)
+"""Does the mechanism organise the network? (docs/plans/analysis_plan_mst_mechanism.md)
 
 Tools to bring the minimum spanning tree (MST) back into the mechanism tests:
 
@@ -17,9 +17,9 @@ from scipy import stats
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components, shortest_path
 
-from . import bankcluster as bc
-from . import factors as fa
-from .fastnet import mst_edges
+from fcm_network.groups import bankcluster as bc
+from fcm_network.networks import factors as fa
+from fcm_network.networks.fastnet import mst_edges
 
 # ---------------------------------------------------------------------------
 # tree statistics
@@ -220,3 +220,59 @@ def structural_split_test(bw, rng: np.random.Generator, reps: int = 199, corr: n
 def n_components(n: int, u: np.ndarray, v: np.ndarray) -> int:
     g = coo_matrix((np.ones(len(u)), (u, v)), shape=(n, n))
     return int(connected_components(g, directed=False)[0])
+
+
+MARGIN_FOCAL = [0, 1]  # columns of the lagged factor matrix: dIM5_t, dIM5_{t-1}
+
+
+HEDGE_FOCAL = [2, 3]
+
+
+def window_prep(bw) -> dict:
+    lab = bw.attrs["bank"]
+    r = raw_stats(bw.x, lab)
+    u, v, d = r["tree"]
+    close = closeness(bw.x.shape[1], u, v, d)
+    F, L, _, _ = fa.em_pca(fa.normal_scores(bw.x), 1)
+    return {"x": bw.x, "lab": lab, "s3": r["s3"], "assort": r["assort"], "close": close, "pc1": F[:, 0], "pc1abs": np.abs(L[:, 0])}
+
+
+def factor_stats(preps: list[dict], rows: list[np.ndarray], Zfull: np.ndarray, focal=MARGIN_FOCAL) -> dict:
+    """Sums over windows of residual - raw S3 and assortativity; mean partial correlation."""
+    d_s3, d_as, pc, per = 0.0, 0.0, [], []
+    for p, rw in zip(preps, rows, strict=True):
+        Z = Zfull[rw]
+        r = residual_stats(p["x"], p["lab"], Z)
+        c = centrality_stat(p["x"], Z, focal, p["close"], p["pc1"], p["pc1abs"])
+        d_s3 += r["s3"] - p["s3"]
+        d_as += r["assort"] - p["assort"]
+        pc.append(c)
+        per.append(
+            {
+                "s3_raw": p["s3"],
+                "s3_resid": r["s3"],
+                "d_s3": r["s3"] - p["s3"],
+                "assort_raw": p["assort"],
+                "assort_resid": r["assort"],
+                "d_assort": r["assort"] - p["assort"],
+                "partial": c,
+            }
+        )
+    return {"S1": d_s3, "S2": d_as, "S4": float(np.nanmean(pc)), "per_window": per}
+
+
+def shift_test(preps, rows, F: np.ndarray, focal=MARGIN_FOCAL) -> dict:
+    obs = factor_stats(preps, rows, lagged(F, 1, circular=True), focal)
+    null = {k: [] for k in ("S1", "S2", "S4")}
+    for k in valid_shifts(len(F), 12):
+        s = factor_stats(preps, rows, lagged(shift_factors(F, k), 1, circular=True), focal)
+        for key in null:
+            null[key].append(s[key])
+    out = {"per_window": obs["per_window"], "n_shifts": len(null["S1"]), "null": null}
+    for key, side in (("S1", "lower"), ("S2", "lower"), ("S4", "upper")):
+        nv = np.asarray(null[key], float)
+        nv = nv[np.isfinite(nv)]
+        o = obs[key]
+        hits = (nv <= o).sum() if side == "lower" else (nv >= o).sum()
+        out[key] = {"stat": o, "null_mean": float(nv.mean()), "null_sd": float(nv.std()), "p": (1 + int(hits)) / (len(nv) + 1)}
+    return out

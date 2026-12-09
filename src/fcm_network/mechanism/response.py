@@ -1,4 +1,4 @@
-"""Mechanism tests for the bank / non-bank divide (docs/analysis_plan_mechanism.md).
+"""Mechanism tests for the bank / non-bank divide (docs/plans/analysis_plan_volatility_response.md).
 
 Two designs:
 
@@ -23,7 +23,7 @@ import numpy as np
 import pandas as pd
 import statsmodels.api as sm
 
-from .bankcluster import strata_codes
+from fcm_network.groups.bankcluster import strata_codes
 
 # ---------------------------------------------------------------------------
 # fixed effects

@@ -1,6 +1,6 @@
-"""Monthly dealer capacity and repo spread inputs for scripts/run_dealer_capacity.py.
+"""Monthly dealer capacity and repo spread inputs for scripts/appendix/dealer_capacity.py.
 
-    python scripts/fetch_dealer_capacity.py --out inputs/dealer_capacity_monthly.csv
+    python scripts/appendix/fetch_dealer_capacity.py --out inputs/dealer_capacity_monthly.csv
 
 Sources (public, aggregate): New York Fed primary dealer statistics API
 (net Treasury positions PDPOSGST-TOT; Treasury repo PDSORA-UTSETTOT and

@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from fcm_network import semisup as ss
+from fcm_network.groups import semisup as ss
 
 
 def test_reveal_counts():

@@ -1,9 +1,9 @@
 # Results: the 2014 residual interest rule
 
-Plan: [`analysis_plan_residual_interest.md`](analysis_plan_residual_interest.md)
-(SHA-256 `41d490d4...0fc2`, sent in the project chat at 2026-12-08 23:41
-UTC, before the run). Code: `scripts/run_residual_interest.py`,
-`src/fcm_network/residual_interest.py`.
+Plan: [`analysis_plan_residual_interest.md`](../plans/analysis_plan_residual_interest.md)
+(SHA-256 `41d490d4...0fc2`, recorded at 2026-12-08 23:41
+UTC, before the run). Code: `scripts/appendix/residual_interest.py`,
+`src/fcm_network/appendix/residual_interest.py`.
 
 From 14 November 2014 every FCM has had to cover its customers' margin
 deficits with its own funds by 6 p.m. on the settlement date. If bank FCMs

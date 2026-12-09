@@ -1,8 +1,8 @@
 # Results: FCMs' own funds in customer accounts
 
-Plan: [`analysis_plan_own_funds.md`](analysis_plan_own_funds.md) (SHA-256
-`bc9f7b48...0aa43`, sent in the project chat at 2026-12-08 22:57 UTC, before
-the run). Code: `scripts/run_own_funds.py`. Sample: 2012-01 .. 2026-09,
+Plan: [`analysis_plan_own_funds.md`](../plans/analysis_plan_own_funds.md) (SHA-256
+`bc9f7b48...0aa43`, recorded at 2026-12-08 22:57 UTC, before
+the run). Code: `scripts/appendix/own_funds.py`. Sample: 2012-01 .. 2026-09,
 9,527 FCM-months of 92 FCMs (36 bank FCMs by modal label).
 
 The excess of customer segregated assets over the amount required is the
@@ -44,7 +44,7 @@ uninformative. Its conventional t-statistic (10.1) is far from its
 permutation p, which is the extreme-value problem above: the permutation
 test does not trust it, correctly.
 
-## Post-hoc (not pre-registered; no claim)
+## Post-hoc (not pre-specified; no claim)
 
 Added after seeing BF2's calibration, to ask whether BF2 fails only because
 of the extreme regressor values: the same test with the growth of the

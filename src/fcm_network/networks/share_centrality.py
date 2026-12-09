@@ -17,9 +17,9 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from .centrality import CENTRALITY_COLUMNS
-from .panel import share_col
-from .windows import Window, non_overlapping
+from fcm_network.data.panel import share_col
+from fcm_network.data.windows import Window, non_overlapping
+from fcm_network.networks.centrality import CENTRALITY_COLUMNS
 
 
 def window_share_stats(panel: pd.DataFrame, windows: list[Window], segments) -> pd.DataFrame:

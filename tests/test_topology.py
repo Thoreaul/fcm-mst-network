@@ -5,8 +5,8 @@ import numpy as np
 import pytest
 from conftest import random_tree
 
-from fcm_network.centrality import laplacian_centrality, node_centralities, tree_spectrum
-from fcm_network.topology import laplacian_energy_bounds, spectral_bounds, tree_topology
+from fcm_network.networks.centrality import laplacian_centrality, node_centralities, tree_spectrum
+from fcm_network.networks.topology import laplacian_energy_bounds, spectral_bounds, tree_topology
 
 CENTRALIZATIONS = [
     "degree_centralization",

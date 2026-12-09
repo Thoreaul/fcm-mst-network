@@ -4,8 +4,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from fcm_network import bankcluster as bc
-from fcm_network.fastnet import pairwise_corr
+from fcm_network.groups import bankcluster as bc
+from fcm_network.networks.fastnet import pairwise_corr
 
 
 def make_window(n=60, T=36, seed=0, bank_effect=0.0, bd_effect=0.0, confound=0.9):

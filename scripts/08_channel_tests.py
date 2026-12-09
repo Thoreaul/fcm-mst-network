@@ -1,13 +1,13 @@
-"""Channel tests for the bank-minus-nonbank gap (one pre-registered plan each).
+"""Channel tests for the bank-minus-nonbank gap (one pre-specified plan each).
 
 Tests and plans:
-  buffers                docs/analysis_plan_buffers.md
-  addons_options         docs/analysis_plan_addons_options.md
-  intermediaries_dollar  docs/analysis_plan_intermediaries_dollar.md
-  nonbank_heterogeneity  docs/analysis_plan_nonbank_heterogeneity.md
-  client_base            docs/analysis_plan_client_base.md
+  buffers                docs/plans/analysis_plan_buffers.md
+  addons_options         docs/plans/analysis_plan_addons_options.md
+  intermediaries_dollar  docs/plans/analysis_plan_intermediaries_dollar.md
+  nonbank_heterogeneity  docs/plans/analysis_plan_nonbank_heterogeneity.md
+  client_base            docs/plans/analysis_plan_client_base.md
 
-python scripts/run_channel_tests.py --test client_base --data WORKBOOK --inputs INPUTS_DIR \
+python scripts/08_channel_tests.py --test client_base --data WORKBOOK --inputs INPUTS_DIR \
     --results RESULTS_DIR --margin-xlsx INPUTS_DIR/cleared_margin.xlsx --out RESULTS_DIR/channel_tests
 """
 
@@ -19,10 +19,10 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from run_margin_concentration import margin_split
 from scipy import stats
 
-from fcm_network import channels as ch
+from fcm_network.data.inputs import margin_split
+from fcm_network.mechanism import channels as ch
 
 CRISIS = [("2008-09-01", "2009-03-01"), ("2020-03-01", "2020-04-01")]
 FIN = ["13874A", "043602", "044601", "042601", "020601"]
@@ -126,9 +126,8 @@ def _fred_csv(path: Path) -> pd.Series:
 
 
 def intermediaries_dollar(results: Path, inputs: Path, margin_xlsx: str, data: Path) -> dict:
-    from run_volatility_response import load_inputs
-
-    from fcm_network import mechanism as me
+    from fcm_network.data.inputs import load_inputs
+    from fcm_network.mechanism import response as me
 
     gg = pd.read_csv(results / "volatility_response" / "m1_group_growth.csv", index_col=0, parse_dates=True).loc["2002-04-01":"2025-09-01"]
     q = gg[["gap", "dVIX"]].resample("QS").sum(min_count=3)
@@ -176,14 +175,12 @@ def intermediaries_dollar(results: Path, inputs: Path, margin_xlsx: str, data: P
 
 
 def nonbank_heterogeneity(results: Path, inputs: Path, margin_xlsx: str, data: Path) -> dict:
-    from run_margin_concentration import workbook_fields
-    from run_volatility_response import load_inputs
-
-    from fcm_network import mechanism as me
-    from fcm_network import quality as qu
-    from fcm_network.bankcluster import strata_codes
-    from fcm_network.io import load_main_data
-    from fcm_network.panel import build_panel
+    from fcm_network.data.inputs import load_inputs, workbook_fields
+    from fcm_network.data.io import load_main_data
+    from fcm_network.data.panel import build_panel
+    from fcm_network.groups.bankcluster import strata_codes
+    from fcm_network.mechanism import flows as qu
+    from fcm_network.mechanism import response as me
 
     data = str(data)
     cfg, panel, attrs, sw, shocks, df = load_inputs(data, str(inputs / "macro_monthly.csv"))
@@ -214,7 +211,8 @@ def nonbank_heterogeneity(results: Path, inputs: Path, margin_xlsx: str, data: P
 
 def buffers(results: Path, inputs: Path, margin_xlsx: str, data: Path) -> dict:
     import statsmodels.api as sm
-    from run_volatility_response import load_inputs
+
+    from fcm_network.data.inputs import load_inputs
 
     cfg, panel, attrs, sw, shocks, df = load_inputs(str(data), str(inputs / "macro_monthly.csv"))
     c = pd.read_excel(margin_xlsx)

@@ -1,8 +1,8 @@
 # Treasury volatility and leveraged-fund positions
 
-Plan: [`analysis_plan_rates_clients.md`](analysis_plan_rates_clients.md), written
+Plan: [`analysis_plan_rates_clients.md`](../plans/analysis_plan_rates_clients.md), written
 before any regression below was run (hash in `results/study/plan_sha256.txt`).
-Code: `scripts/run_rates_clients.py`, `src/fcm_network/channels.py`
+Code: `scripts/appendix/rates_clients.py`, `src/fcm_network/mechanism/channels.py`
 (`interaction_test`); tests: `tests/test_channels.py`. Data: FRED DGS10; CFTC
 Traders in Financial Futures (futures only), June 2006 onward.
 
@@ -42,7 +42,7 @@ supported, and the search stops with this batch.
 
 ## Where the search ends
 
-Supported, with pre-registered tests:
+Supported, with pre-specified tests:
 
 1. Bank FCMs' customer funds respond more to equity and gold volatility.
 2. Clearing-house margin accounts for most of the bank inflow (64-82%).

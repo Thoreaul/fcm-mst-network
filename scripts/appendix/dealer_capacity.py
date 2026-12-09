@@ -1,7 +1,7 @@
 """Dealer balance-sheet capacity and the bank FCMs' volatility response
-(docs/analysis_plan_dealer_capacity.md).
+(docs/plans/analysis_plan_dealer_capacity.md).
 
-    python scripts/run_dealer_capacity.py --data WORKBOOK --macro macro_monthly.csv \
+    python scripts/appendix/dealer_capacity.py --data WORKBOOK --macro macro_monthly.csv \
         --capacity dealer_capacity_monthly.csv --out results/dealer_capacity
 
 ``dealer_capacity_monthly.csv``: Date, pd_tsy_net, pd_tsy_repo_gross, sofr_minus_effr
@@ -17,12 +17,12 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import run_own_funds as of
-import run_volatility_response as rvr
 import statsmodels.api as sm
 
-from fcm_network import mechanism as me
-from fcm_network.multitest import holm
+from fcm_network.appendix import own_funds as of
+from fcm_network.data import inputs as din
+from fcm_network.mechanism import response as me
+from fcm_network.stats.multitest import holm
 
 TESTS = {"DC1": ("pd_tsy_net", "2013-05-01"), "DC2": ("sofr_minus_effr", "2018-05-01")}
 END = "2026-09-01"
@@ -45,7 +45,7 @@ def frame(df, cap, col, start, lag=1):
 
 
 def run_one(d, rng, n_perm):
-    des = me.build_design(d, ("dVIX", "S", "dVIXxS"), rvr.CONTROLS)
+    des = me.build_design(d, ("dVIX", "S", "dVIXxS"), din.CONTROLS)
     lab, strata = me.firm_strata(des)
     r = me.permutation_test(des, None, rng, n_perm, lab, strata)["dVIXxS"]
     return des, lab, strata, r
@@ -78,14 +78,14 @@ def main(argv=None):
     a = ap.parse_args(argv)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    _, panel, attrs, _, shocks, df = rvr.load_inputs(a.data, a.macro)
+    _, panel, attrs, _, shocks, df = din.load_inputs(a.data, a.macro)
     cap = states(a.capacity)
     s: dict = {"calibration": {}}
 
     frames = {k: frame(df, cap, col, start) for k, (col, start) in TESTS.items()}
     designs = {}
     for i, (k, d) in enumerate(frames.items()):
-        des = me.build_design(d, ("dVIX", "S", "dVIXxS"), rvr.CONTROLS)
+        des = me.build_design(d, ("dVIX", "S", "dVIXxS"), din.CONTROLS)
         lab, strata = me.firm_strata(des)
         designs[k] = (des, lab, strata)
         s["calibration"][k] = calibrate_lower(des, lab, strata, np.random.default_rng(9100 + i), a.draws)

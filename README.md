@@ -1,578 +1,536 @@
-# Topology and Concentration of Correlation Networks among U.S. Futures Commission Merchants
+# Bank and Non-Bank Futures Commission Merchants: Two Co-Movement Groups and the Clearing-Margin Channel
 
 [![tests](https://github.com/Thoreaul/fcm-mst-network/actions/workflows/tests.yml/badge.svg)](https://github.com/Thoreaul/fcm-mst-network/actions/workflows/tests.yml)
 ![python](https://img.shields.io/badge/python-3.10%2B-blue)
-![license](https://img.shields.io/badge/license-MIT-green)
+![license](https://img.shields.io/badge/license-MIT%20%7C%20CC%20BY%204.0-green)
 
-Futures Commission Merchants (FCMs) hold the margin of U.S. futures customers.
-This project measures how concentrated the industry is in two different senses
-and how the two relate:
+Code and results for a study of the customer funds held by U.S. Futures Commission
+Merchants (FCMs), 2002-2026, using correlation networks and minimum spanning trees
+(MSTs) of FCMs' monthly growth. Research assistant project at the School of Finance,
+Shanghai University of Finance and Economics, advised by Prof. Han Ma.
 
-* **Stock concentration**: who holds the customer funds (CR4, CR8, HHI).
-* **Co-movement concentration**: whether the month-to-month growth of FCMs'
-  customer funds is organised around a few central firms. Measured on
-  **minimum spanning trees (MSTs)** of rolling-window correlation networks.
+## Overview
 
-Each window has more FCMs than months (n/T > 1), so most of the correlation
-matrix is noise, and a single common factor on its own makes the MST
-star-shaped. Every topology result is therefore **tested**: against
-permutation, cyclic-shift and one-factor null models run through the
-identical pipeline, on market-mode-removed correlations, and with
-block-bootstrap reliability for every MST edge.
+**Finding.** Bank-affiliated and non-bank FCMs form two co-movement groups because they
+serve different clients. Bank FCMs' customer funds follow clearing-house margin on
+financial futures, which rises with equity volatility and is concentrated at the largest
+bank-affiliated clearing firms; non-bank FCMs' funds follow commodity hedging. Customers
+do not move money between the two groups. The groups are real but weak: they lie below
+the threshold at which any network method that does not know the labels can find them.
 
-Data: CFTC monthly *Financial Data for FCMs*, 2002–2025 (~33,000 FCM-month
-records). Research assistant project at the School of Finance, Shanghai
-University of Finance and Economics, advised by Prof. Han Ma. Work in progress.
+**How the argument runs.**
 
-## Pipeline
+1. The industry's co-movement has more than one common factor ([section 1](#1-concentration-and-co-movement-structure)).
+2. One of the structures beyond the market factor is a bank / non-bank divide ([section 2](#2-two-co-movement-groups)).
+3. Bank FCMs' funds respond more to equity-volatility shocks, after the shock and not before ([section 3](#3-bank-fcms-funds-respond-to-volatility)).
+4. The response is clearing-house margin at the five largest clearing firms; non-bank funds follow commodity hedgers; no money moves between groups ([section 4](#4-the-mechanism-clearing-house-margin)).
+5. Network methods confirm the groups when the labels are known and cannot find them otherwise, as random-matrix theory predicts for blocks this weak ([section 5](#5-what-network-methods-can-and-cannot-see)).
+6. The network results point the same way in a held-out window, and documented transfers of customer accounts stay within groups ([section 6](#6-out-of-sample-and-the-public-record)).
 
-```mermaid
-flowchart LR
-    A[CFTC FCM panel<br/>~33k FCM-months] --> B[Clean + align<br/>dedupe, zero filter]
-    B --> C[Market shares<br/>O, S, O+S]
-    C --> D[Monthly growth<br/>continuity-checked]
-    C --> E[CR4 / CR8 / HHI]
-    D --> F[250 rolling 36-month windows<br/>x 6 series]
-    F --> G[Pairwise correlations<br/>min 12 common months]
-    G --> H[Mantegna distance<br/>sqrt 2 1-rho]
-    H --> I[1,500 MSTs]
-    I --> J[Node centralities<br/>degree, betweenness, closeness,<br/>eigenvector, Laplacian]
-    I --> K[Tree-level indices<br/>Freeman, spectral, Laplacian energy]
-    H --> V[Validation<br/>3 null models, block bootstrap,<br/>market-mode removal]
-    V --> K
-    J --> L[Share vs centrality<br/>within-window rank tests]
-    E --> M[HHI vs VIX<br/>ADF, Newey-West, Granger]
-```
+**Testing protocol.** Each confirmatory test was specified in a written plan, hashed
+before the test was run; the plans and the full list of tests, including those that found
+nothing, are in [`docs/analysis_plans.md`](docs/analysis_plans.md). Each test was checked
+on simulated data for its false-positive rate and power before being applied, and all 52
+counted tests are corrected for multiple testing together
+([section 7](#7-multiple-testing)). Only aggregate statistics are published; no FCM-level
+data are in this repository.
 
-| step | what is done | where |
-|---|---|---|
-| Cleaning | parse mixed month formats and text amounts; drop records without FCM ID; drop zero domestic balances; detect duplicate FCM-months; link business transfers recorded under two IDs (one-to-one, audited in `entity_links.csv`) | `io.py`, `panel.py` |
-| Shares and growth | shares on the full monthly cross-section; growth only between consecutive reported months and from a positive base | `panel.py` |
-| Windows | 36-month windows, one-month step: 250 windows; FCMs need 24 non-missing growth rates and must survive to the window end | `windows.py`, `network.py` |
-| Networks | pairwise-complete Spearman (default, robust to single extreme months) or Pearson correlations (min 12 overlapping months), Mantegna distance, Kruskal MST on defined distances only; `raw` and `market_residual` (market mode removed) specifications | `network.py`, `fastnet.py` |
-| Centrality | five node centralities, including a closed-form Laplacian centrality checked against the eigenvalue definition | `centrality.py` |
-| Tree concentration | Freeman degree / betweenness / closeness centralization; spectral radius and Laplacian energy rescaled between the path and the star | `topology.py` |
-| Share vs centrality | within-window Spearman correlations; tests on non-overlapping windows; share quartile profiles; forward partial correlations | `share_centrality.py` |
-| Validation | permutation, cyclic-shift and one-factor surrogates (residual bootstrap, so heavy tails are kept) with the same missing-data mask; Monte Carlo p-values; moving-block bootstrap edge support; per-edge noise floor | `validation.py`, `fastnet.py` |
-| Econometrics | HHI–VIX merged by month; ADF/KPSS; OLS with Newey–West errors in levels and differences; Granger tests with AIC lag selection | `econometrics.py` |
-
-Definitions and derivations are in [`docs/methodology.md`](docs/methodology.md).
+**Replication package.** The code in `scripts/` reproduces every number and figure below
+from the FCM workbook and public data, stage by stage in the order of this README
+(`scripts/run_all.py`; about 1.5 hours on 2 cores). The workbook cannot be
+distributed ([data availability](#data-availability-and-provenance)); pseudo data in its
+exact layout let every program run without it ([instructions](#instructions-to-replicators)).
 
 ## Main results
 
-All claims below come from tests whose plans were written and hashed before the
-tests were run (plans in `docs/analysis_plan_*.md`, hashes and the order in
-which they were written in [`docs/preregistration.md`](docs/preregistration.md)),
-and every test was first checked on simulated
-data for false-positive rate and power. Only aggregate estimates are shown; no
-FCM-level data are published. Panel: CFTC *Financial Data for FCMs*, 2002-03 to
-2025-10, 179 FCMs.
+Panel: CFTC *Financial Data for FCMs*, 2002-03 to 2025-10 (179 FCMs, about 33,000
+FCM-months); the held-out window adds the reports to 2026-09.
 
-**In one sentence.** Bank-affiliated and non-bank FCMs form two co-movement
-groups because they serve different clients: bank FCMs' customer funds follow
-clearing-house margin on financial futures, which rises with equity volatility
-and concentrates at the largest bank-affiliated clearing firms, while non-bank
-FCMs' funds follow commodity hedging activity; customers do not move money
-between the two groups.
+### 1. Concentration and co-movement structure
 
-### 1. Two co-movement groups, and a response that follows volatility
+* Top-eight concentration of domestic customer funds rose from 0.56 to 0.71 (HHI from
+  0.055 to 0.087).
+* Each 36-month window has more FCMs than months, so most of a correlation matrix is
+  noise and a single common factor alone makes an MST star-shaped. Every network
+  statistic is therefore tested against permutation, cyclic-shift and one-factor null
+  models run through the same pipeline, on market-mode-removed correlations, with
+  block-bootstrap support for every MST edge.
+* Co-movement has more than one common factor (parallel analysis, Holm p < 1e-7).
+  Larger FCMs are not shown to be more central than the factor structure implies
+  (p = 0.12).
+
+Details: [`docs/results/01_factors_and_networks.md`](docs/results/01_factors_and_networks.md).
+
+### 2. Two co-movement groups
 
 ![Figure 1](docs/figures/fig1_clustering_and_timing.png)
 
-**Figure 1.** (a) In each non-overlapping 36-month window, bank-bank minus
-bank-nonbank correlation of FCM growth after removing market,
-broker-dealer-group and foreign-group factors with firm-specific loadings
-(the structural null). The excess is positive in all 7 windows. The
-confirmatory test pools the 7 windows (Fisher's method, calibrated on
-simulated confounded data): p < 1e-5, the smallest attainable. Filled points
-mark windows that are also significant on their own; most are not, because a
-single window has only 36 months, so the per-window test has little power even
-when the effect is real. The evidence is the consistency across windows, not
-any one window: in simulations where bank status is confounded with
-broker-dealer status and foreign parent, a bank factor of loading 0.35 is
-detected in 15% of single windows but in 98% of calibrated 7-window pools
-(0.25: 5% and 59%). (b)
-Response of the bank-minus-nonbank growth gap to a change in log VIX, by
-months after the shock (local projections, 95% Newey-West intervals,
-2002-04 to 2025-10). A one-s.d. VIX shock widens the gap by about 3.2
-percentage points over two months; about 30% reverses by month six. Future
-shocks do not predict the gap (p = 0.61), and the gap does not predict VIX
-(p = 0.49).
+**Figure 1.** (a) In each non-overlapping 36-month window, bank-bank minus bank-nonbank
+correlation of FCM growth after removing market, broker-dealer-group and foreign-group
+factors with firm-specific loadings (the structural null). Filled points: windows also
+significant on their own. (b) Response of the bank-minus-nonbank growth gap to a change
+in log VIX, by months after the shock (local projections, 95% Newey-West intervals).
 
-Further core findings: the industry's co-movement has more than one common
-factor (parallel analysis, Holm p < 1e-7); top-8 concentration of domestic
-customer funds rose from 0.56 to 0.71 (HHI 0.055 to 0.087); crises tighten
-co-movement beyond what a one-factor model predicts (p = 0.006, Holm 0.06
-after the global correction); larger FCMs are not shown to be more central
-than the factor structure implies (p = 0.12).
+* The excess correlation is positive in all 7 windows; the pooled test (Fisher's method,
+  calibrated on simulated confounded data) gives p < 1e-5, the smallest attainable.
+* Bank affiliation overlaps broker-dealer status, foreign parent and size; a plain label
+  permutation had 59-98% false positives in simulation, so the null keeps those
+  structures and removes only the bank block.
+* Single windows have little power (a bank factor of loading 0.35 is detected in 15% of
+  simulated windows, in 98% of calibrated 7-window pools); the evidence is the
+  consistency across windows. It holds in every rolling 36-month window (248) and in
+  24- and 48-month windows (calibrated p = 0.0003 and p < 1e-5).
 
-### 2. What drives the gap
+Details: [`docs/results/02_bank_groups.md`](docs/results/02_bank_groups.md).
+
+### 3. Bank FCMs' funds respond to volatility
+
+* A one-standard-deviation VIX shock widens the bank-minus-nonbank growth gap by about
+  3.2 percentage points over two months; about 30% reverses by month six (Figure 1b).
+* The response follows the shock: future shocks do not predict the gap (p = 0.61), and
+  the gap does not predict VIX (p = 0.49).
+* In a two-way fixed-effects panel of FCM growth (114 FCMs, 2008-07 to 2025-10), with
+  broker-dealer status, foreign parent and size each interacted with the shocks, the bank
+  x VIX interaction remains, also with controls for swap-clearing FCMs (Figure 2a; robust
+  to Holm across all 52 tests). Inference permutes the bank label within size x
+  broker-dealer x foreign strata, which kept a false-positive rate of 4-6.5% in
+  calibration.
+
+Details: [`docs/results/03_volatility_response.md`](docs/results/03_volatility_response.md),
+[`docs/results/04_flows_capital_timing.md`](docs/results/04_flows_capital_timing.md).
+
+### 4. The mechanism: clearing-house margin
 
 ![Figure 2](docs/figures/fig2_volatility_and_margin.png)
 
-**Figure 2.** (a) Bank x shock coefficients in a two-way fixed-effects panel
-of FCM growth (114 FCMs, 2008-07 to 2025-10), with broker-dealer, foreign
-parent and size each interacted with the shocks; oil (OVX) and gold (GVZ)
-volatility are orthogonalized to VIX; 95% intervals from two-way clustered
-errors (the gold coefficient has a stratified-permutation p of 0.02). (b)
-Share of the gap's VIX response that disappears when each candidate variable
-is added, with 90% moving-block bootstrap intervals. Margin rows use the CFTC
-Cleared Margin Reports (2014-01 to 2025-10); without March-April 2020 their
-shares are 22% (top five) and 17% (all margin). A negative share means the
-variable masks part of the response.
+**Figure 2.** (a) Bank x shock coefficients in the two-way fixed-effects panel; oil
+(OVX) and gold (GVZ) volatility orthogonalised to VIX; 95% intervals from two-way
+clustered errors. (b) Share of the gap's VIX response absorbed when each candidate
+variable is added, with 90% moving-block bootstrap intervals. Margin rows use the CFTC
+Cleared Margin Reports (2014-01 to 2025-10); without March-April 2020 their shares are
+22% (top five) and 17% (all margin).
 
-**Mechanism.**
+1. When equity volatility rises, clearing houses raise initial margin on financial
+   futures. Asset managers and hedge funds cut positions at the same time (TFF data,
+   t = -2.0), so the extra margin is margin per position.
+2. The increase is concentrated at the five largest clearing firms, all bank affiliated:
+   their share of customer futures margin rises with VIX (t = 2.5), and the gap moves
+   with margin at those firms (+0.51, Holm-corrected p = 0.017) and not with margin
+   elsewhere (-0.006).
+3. Bank FCMs' customers post that margin as new cash: clearing-house margin accounts for
+   64-82% of the bank inflow after VIX shocks, and there is no money beyond it (customer
+   funds minus top-five margin: -0.024).
+4. Non-bank FCMs' funds follow commodity hedgers' positions in grain and energy futures
+   (+0.24, t = 2.9), which are unrelated to VIX (correlation 0.01).
+5. Customers do not move between groups: no dollar transfer (equivalence p = 0.78) and
+   no outflow from non-bank FCMs after the failures of Refco, MF Global and Peregrine
+   (p = 0.92, with an outflow of 0.9% of all funds detectable).
 
-1. When equity volatility rises, clearing houses raise initial margin on
-   financial futures. Asset managers and hedge funds cut positions at the same
-   time (TFF data, t = -2.0), so the extra margin is margin per position.
-2. The increase is concentrated at the five largest clearing firms, all bank
-   affiliated: their share of customer futures margin rises with VIX
-   (t = 2.5), and the gap moves with margin at those firms (+0.51,
-   Holm-corrected within its test family p = 0.017) and not with margin elsewhere
-   (-0.006).
-3. Bank FCMs' customers post that margin as new cash: clearing-house margin
-   accounts for 64-82% of the bank inflow after VIX shocks, and there is no
-   money beyond it (customer funds minus top-five margin: -0.024).
-4. Non-bank FCMs' customer funds follow commodity hedgers' positions in grain
-   and energy futures (+0.24, t = 2.9; unrelated to VIX, correlation 0.01),
-   not equity volatility.
-5. Hence the gap: the two groups' customers face different margin shocks.
-   Customers do not move between groups (no dollar transfer, equivalence
-   p = 0.78; no outflow from non-banks after the failures of Refco, MF Global
-   and Peregrine, p = 0.92, with an outflow of 0.9% of all funds detectable).
+Details: [`docs/results/05_failures.md`](docs/results/05_failures.md),
+[`docs/results/06_margin_and_valuation.md`](docs/results/06_margin_and_valuation.md),
+[`docs/results/07_margin_concentration.md`](docs/results/07_margin_concentration.md),
+[`docs/results/08_addons_options.md`](docs/results/08_addons_options.md).
 
-What remains open: why margin per position rises more at the largest clearing
-firms, and the part of the gap that margin does not account for outside March
-2020. Answering either needs client-level margin or positions by FCM and
-product, which are not public.
+### 5. What network methods can and cannot see
 
-### 3. Does the mechanism shape the network?
+![Figure 3](docs/figures/fig3_robustness_and_network.png)
 
-![Figure 4](docs/figures/fig4_robustness_and_network.png)
+**Figure 3.** (a) Bank excess co-movement beyond the structural null in every rolling
+36-month window and in non-overlapping 24- and 48-month windows. (b) Bank-bank minus
+bank-nonbank correlation in the three windows with margin data, before and after each
+FCM's growth is purged of the top-five margin and commodity-hedging factors.
 
-**Figure 4.** (a) Bank excess co-movement beyond the structural null in every
-36-month window with a one-month step (248 windows) and in non-overlapping
-24- and 48-month windows. It is positive in all of them; the pooled tests at
-24 and 48 months give calibrated p = 0.0003 and p < 1e-5. (b) Bank-bank minus
-bank-nonbank correlation in the three windows where the margin data exist,
-before and after each FCM's growth is purged of the top-five margin and
-commodity-hedging factors. The null shifts both factors in time together, so
-it keeps their autocorrelation and the loss of degrees of freedom from
-purging.
+* **The mechanism shapes the correlation network.** Purging the two factors lowers the
+  bank excess co-movement (shift-null p = 0.008, robust to the global correction), most
+  in 2017-2020. In the MST, bank assortativity falls in the same direction but within
+  the null's range (p = 0.10): the tree keeps one edge per FCM and discards most of the
+  pairwise information.
 
-* **Full correlation network.** Purging the two mechanism factors lowers the
-  bank excess co-movement (shift-null p = 0.008; robust after the global
-  correction). Most of the reduction is in 2017-2020, where it halves the
-  excess; it does not depend on March-April 2020, but without the 2017-2020
-  window it is not significant (checks added after the result, labelled as
-  such).
-* **MST.** Bank assortativity of the tree falls in the same direction but
-  within the null's range (p = 0.10). The tree keeps one edge per FCM and
-  discards most of the pairwise information the full-matrix test uses.
-* **Unsupervised split and centrality.** Splitting the MST in two without
-  labels (Fiedler vector) does not recover the bank / non-bank divide, and MST
-  closeness is unrelated to margin exposure; but simulation shows that neither
-  test has power at effect sizes like these (at most 8%), so both are
-  uninformative rather than negative.
+![Figure 4](docs/figures/fig4_detectability_and_direction.png)
 
-Details: [`docs/mst_mechanism_results.md`](docs/mst_mechanism_results.md).
+**Figure 4.** (a) Simulated recovery of a bank block against its strength relative to
+the random-matrix (BBP) detectability threshold, with the real windows' sizes, missing
+months and labels; ticks mark the seven observed windows. (b) Net directional
+connectedness (Diebold-Yilmaz) of three groups of FCMs in rolling 60-month windows.
 
-### 4. Why unlabelled network methods cannot see the groups, and what else the network shows
+* **The groups are below the detectability threshold.** All seven windows lie at 0.19 to
+  0.80 of the threshold. A test that knows the labels averages over hundreds of bank
+  pairs and detects blocks of this size; methods that must find the groups themselves
+  (spectral split, MST split, node centrality) recover nothing at these strengths, and in
+  simulation not until about three times the threshold. Unlabelled MST splits and
+  centralities therefore have no power here (at most 8%) and are uninformative, not
+  evidence against the groups.
+* **A few labels are enough.** A score built from a few known bank FCMs sorts the rest
+  better than chance below the threshold. A closed-form prediction of its accuracy from
+  the block's strength, the window length and the number of labels matches simulation to
+  within 0.03 of AUC, while unlabelled spectral splits reach an ARI below 0.01.
+* **Second market layer.** The same divide appears in foreign-futures customer funds
+  (calibrated p = 0.0003, robust to Holm across all tests), while the two layers' MSTs
+  share no more links than chance: the groups persist across markets, the specific links
+  do not.
+* **No leader.** Directed MSTs of lead-lag correlations and group VARs find no lead of
+  bank over non-bank FCMs.
 
-![Figure 5](docs/figures/fig5_detectability_and_direction.png)
+![Figure 5](docs/figures/fig5_partitions_and_pooling.png)
 
-**Figure 5.** (a) Simulated recovery of a bank block as a function of its
-strength relative to the random-matrix (BBP) detectability threshold, with the
-real windows' sizes, missing months and labels. Ticks: the seven observed
-windows, all below the threshold (0.19 to 0.80 of it). (b) Net directional
-connectedness (Diebold-Yilmaz) of three groups of FCMs in rolling 60-month
-windows.
+**Figure 5.** (a) Extra variance of residual correlations explained by each partition,
+beyond firm-specific loadings (bars: median over 7 windows). (b) Simulated recovery of
+the groups without labels when 1, 3 or 7 windows are pooled.
 
-* **Detectability.** The bank / non-bank split is a weak two-community
-  structure. A test that knows the labels averages over hundreds of bank
-  pairs and detects blocks of this size; methods that must find the groups
-  themselves (spectral split, MST split, node centrality) recover nothing at
-  these strengths, and in simulation not until about three times the
-  threshold. The failures of the unlabelled MST tests in section 3 are
-  therefore expected, not evidence against the groups.
-* **How many labels are needed.** Below the threshold, a score that uses a
-  few known bank FCMs still sorts the rest better than chance. A closed-form
-  prediction of its accuracy from the block's strength, the window length
-  and the number of labels matches simulation to within 0.03 of AUC, while
-  unlabelled spectral splits recover nothing (ARI below 0.01). The tests on
-  the real windows were not read because their calibration was slightly
-  oversized (0.09 against a limit of 0.08). Details:
-  [`docs/semisup_results.md`](docs/semisup_results.md).
-* **Second market layer.** The same divide appears in foreign-futures customer
-  funds (calibrated p = 0.0003; it holds under Holm across all tests), while
-  the two layers' MSTs share no more links than chance: the groups persist
-  across markets, the specific links do not.
-* **Direction.** A directed MST of lead-lag correlations and group-level VARs
-  find no lead of banks over non-banks, nor of the five largest bank FCMs
-  over other banks after correction.
-* **Further factors.** Sharing a designated self-regulatory organisation (a
-  proxy for a common clearing relationship; historical clearing-house
-  membership is not public) adds little (p = 0.036, not robust); the bank
-  effect is unchanged with it. A quarter-end test and two network tests
-  failed their pre-registered calibration and are not counted.
+* Bank status is the most informative partition (6 of 7 windows); each FCM's
+  correlations predict its bank status (leave-one-out AUC 0.81). After the bank,
+  broker-dealer and foreign blocks, a continuous factor aligned with market loadings
+  remains. Pooling windows does not rescue unlabelled detection, as simulation predicts
+  for this strength.
 
-Details: [`docs/network_extensions_results.md`](docs/network_extensions_results.md).
+Details: [`docs/results/09_mechanism_and_network.md`](docs/results/09_mechanism_and_network.md),
+[`docs/results/10_detectability_and_layers.md`](docs/results/10_detectability_and_layers.md),
+[`docs/results/11_communities.md`](docs/results/11_communities.md),
+[`docs/results/12_labels_needed.md`](docs/results/12_labels_needed.md).
 
-### 5. What community methods add
+### 6. Out of sample and the public record
 
-![Figure 6](docs/figures/fig6_partitions_and_pooling.png)
+The CFTC published eleven monthly reports after the workbook ends. The most recent
+36-month window (2023-10 to 2026-09) was used as a held-out test, with the plan fixed
+before the new months were read.
 
-**Figure 6.** (a) Extra variance of the residual correlations explained by
-each partition, beyond firm-specific loadings (bars: median over the 7
-windows; points: windows). (b) Simulated recovery of the bank groups without
-labels when 1, 3 or 7 windows are pooled (debiased sum of squared
-correlation matrices); grey band: strengths of the observed windows.
-
-* **Bank is the most informative partition.** It explains more of the
-  network than broker-dealer status, size or foreign parent in 6 of 7
-  windows, and combining it with broker-dealer status explains more still.
-* **Each FCM's correlations predict its bank status** (leave-one-out AUC
-  0.81). The non-banks that behave most like banks are more often
-  broker-dealers and, after 2014, foreign-owned; they are not the largest
-  FCMs.
-* **The groups are not the whole structure.** After bank, broker-dealer and
-  foreign blocks, a continuous factor aligned with firms' market loadings
-  remains (robust after correction); it is not a size-based core-periphery
-  split.
-* **Pooling does not rescue unlabelled detection.** Pooling 14 windows and
-  layers finds no more bank structure than the confounders produce, as
-  simulation predicts for the observed strength; hierarchical clustering on
-  MST distances and global-position centralities show nothing.
-
-Details: [`docs/communities_results.md`](docs/communities_results.md).
-
-### 6. Does it hold in new data and in the public record?
-
-The CFTC has published eleven monthly reports since the workbook ends. With
-them, the most recent 36-month window (2023-10 to 2026-09) was used as a
-held-out test of four pre-registered results, with the plan fixed before the
-new months were read.
-
-| test | replication | p | Holm (4 tests) |
+| test | held-out estimate | p | Holm (4 tests) |
 |---|---|---|---|
 | bank excess co-movement (structural null) | 0.055 | 0.018 | 0.072 |
 | leave-one-out AUC of the bank label | 0.88 | 0.043 | 0.091 |
 | purging margin and hedging factors lowers bank co-movement | -0.046 | 0.030 | 0.091 |
 | margin predicts the gap, 11 new months | rank correlation -0.13 | 0.65 | 0.65 |
 
-* The three network results point the same way as before, with effects as
-  large as or larger than in the original windows, and each is below 0.05 on
-  its own; after the plan's four-test Holm correction none passes, so this
-  is a directional, not a formal, replication.
-* The time-series margin effect does not predict the eleven new months.
-* A formal replication needs a fully new 36-month window, about two more
-  years of CFTC data.
+The three network results point the same way, with effects as large as before; after the
+four-test correction none is formally significant, so this is a directional replication.
+A formal one needs a fully new window (about two more years of reports).
 
-Details: [`docs/replication_results.md`](docs/replication_results.md).
+Court orders, SEC filings, CFTC orders and company releases were collected for 80 FCM
+exits, successions and mergers. Block transfers of customer accounts stay within the bank
+or non-bank group in 13 of 14 cases (3.4 expected by size, p = 6e-9): the two groups are
+also largely separate markets for customer accounts. No transfer detected by the panel's
+cleaning is contradicted by the record, and adding the documented transfers it misses
+changes neither the bank co-movement result nor the volatility response.
 
-**Public record of transfers.** Court orders, SEC filings, CFTC orders and
-company releases were collected for 80 FCM exits, successions and mergers.
-No transfer detected by the panel's balance-based cleaning is contradicted
-by the record, and the cleaning finds two thirds of documented transfers;
-adding the missed ones changes neither the bank co-movement result nor the
-volatility response. Block transfers of customer accounts stay within the
-bank or non-bank group in 13 of 14 cases (3.4 expected by size, p = 6e-9),
-so the two groups also form largely separate markets for customer
-accounts. Details: [`docs/transfers_results.md`](docs/transfers_results.md).
+Details: [`docs/results/21_replication.md`](docs/results/21_replication.md),
+[`docs/results/22_documented_transfers.md`](docs/results/22_documented_transfers.md).
 
-### 7. How each claim was tested, and why
+### 7. Multiple testing
+
+![Figure 6](docs/figures/fig6_multiple_testing.png)
+
+**Figure 6.** All 52 counted confirmatory tests. Core tests (17, written before the
+mechanism search) are Holm-adjusted; mechanism, network and community tests (35) are
+Benjamini-Hochberg-adjusted twice (resampling and HAC p-values) and the larger q-value
+is shown. Filled: below 0.05.
+
+Six results hold under Holm across all 52 tests: more than one factor, bank clustering,
+the bank response surviving swap controls, its timing, bank clustering in the
+foreign-futures layer, and structure left after the known partitions. Four tests failed
+their pre-specified calibration and are not counted.
+
+Details: [`docs/results/13_multiple_testing.md`](docs/results/13_multiple_testing.md).
+
+### 8. Limitations and open questions
+
+* Why margin per position rises more at the largest clearing firms, and the part of the
+  gap that margin does not account for outside March 2020, need client-level margin or
+  positions by FCM and product, which are not public.
+* Degree centralization has almost no power at T = 36, so the data neither show nor rule
+  out a dominant FCM; an undirected MST cannot say which FCM drives another.
+* Further pre-specified tests (alternative explanations, the meaning of the bank label,
+  a data report on broker-dealer statements) are in the
+  [appendix](docs/appendix/README.md); none changes the conclusions.
+
+### Methods at a glance
 
 | claim | method | why this method |
 |---|---|---|
-| more than one common factor | parallel analysis on EM-PCA with missing data | with more FCMs than months, noise alone produces large eigenvalues; permuted data give the noise benchmark |
-| bank clustering | structural confounder null and dyadic regression (MRQAP, double semi-partialling) with a factor-loading covariate, both calibrated on simulated confounded data | bank affiliation overlaps broker-dealer status, foreign parent and size; a plain label permutation had 59-98% false positives in simulation |
-| time-series responses (gap, flows, channels) | sums of current and lagged coefficients, Newey-West errors and a circular-shift null of the shock | monthly series are autocorrelated and heavy-tailed; shifting the shock keeps its autocorrelation while breaking its timing |
-| bank response in the panel | two-way fixed effects (FCM and month), label permutation within size x broker-dealer x foreign strata, two-way clustered errors | month effects absorb every common shock; stratified permutation stays valid with few clusters (false-positive rate 4-6.5% in calibration) |
+| more than one common factor | parallel analysis on EM-PCA with missing data | with more FCMs than months, noise alone produces large eigenvalues; permuted data give the benchmark |
+| bank clustering | structural confounder null and dyadic regression (MRQAP, double semi-partialling), calibrated on simulated confounded data | bank affiliation overlaps broker-dealer status, foreign parent and size |
+| time-series responses | sums of current and lagged coefficients, Newey-West errors, circular-shift null of the shock | monthly series are autocorrelated and heavy-tailed; shifting keeps autocorrelation and breaks timing |
+| bank response in the panel | two-way fixed effects, label permutation within strata, two-way clustered errors | month effects absorb common shocks; stratified permutation stays valid with few clusters |
 | timing | local projections (Jordà 2005), lead and reverse tests | separates response from anticipation and feedback |
-| no transfer between groups | dollar-flow decomposition with an equivalence test (Schuirmann 1987); FCM-failure event study against placebo months | a growth-rate gap can arise without any money moving; failures are the case most favourable to flight to quality |
-| what explains the response | share of the VIX response absorbed by a candidate, moving-block bootstrap interval | a variable can correlate with flows without accounting for the volatility response |
-| whether unlabelled methods could find the groups | random-matrix (BBP) detectability threshold per window, checked by simulation with the real masks | separates "no structure" from "structure too weak for any unlabelled method" |
-| which partition describes the network | gain in explained variance of residual correlations per partition, with firm-specific effects; leave-one-out prediction of bank status; residual eigenvalue after the known partitions | a significant bank effect does not say whether bank is the main grouping or what is left |
-| direction | minimum spanning arborescence (directed MST) of prewhitened lead-lag correlations; VAR Granger tests with a circular-shift null; Diebold-Yilmaz connectedness | an undirected MST cannot show who leads |
-| whether the mechanism shapes the network | purge each FCM's growth of the mechanism factors, recompute the correlation network and its MST; null shifts the factors in time | purging any regressors changes correlations mechanically; shifted factors keep that effect while breaking the link to the real timing |
-| the whole project | pre-registration with hashes; Holm for core tests, Benjamini-Hochberg for the mechanism search | later tests were chosen after earlier results |
+| no transfer between groups | dollar-flow decomposition with an equivalence test (Schuirmann 1987); failure event study against placebo months | a growth-rate gap can arise without money moving |
+| what explains the response | share of the VIX response absorbed by a candidate, block-bootstrap interval | correlation with flows is not the same as explaining the volatility response |
+| whether unlabelled methods could find the groups | BBP detectability threshold per window, checked by simulation with the real masks | separates "no structure" from "structure too weak to find without labels" |
+| whether the mechanism shapes the network | purge growth of the mechanism factors, recompute network and MST; null shifts the factors in time | purging changes correlations mechanically; shifted factors keep that effect |
+| the whole project | analysis plans fixed and hashed before each test; Holm for core tests, Benjamini-Hochberg for the mechanism search | later tests were chosen after earlier results |
 
-### 8. Explanations tested and rejected
+Definitions and derivations: [`docs/methodology.md`](docs/methodology.md).
 
-| explanation | prediction | result |
+## Repository structure
+
+```
+src/fcm_network/
+  data/         loading and cleaning the CFTC panel, analysis inputs, windows, pseudo and synthetic data
+  networks/     correlation networks, MSTs, null models, factor models, concentration (section 1)
+  groups/       bank clustering tests, detectability, community methods, labels needed (sections 2, 5)
+  mechanism/    volatility response, flows, failures, margin channels, purging (sections 3-5)
+  stats/        multiple testing, time-series tests, proportions
+  appendix/     code used only by appendix tests
+scripts/        one script per stage, numbered in paper order; run_all.py runs them in order
+  appendix/     appendix tests
+docs/
+  results/      one write-up per stage, numbered like the scripts
+  appendix/     further pre-specified tests (index: docs/appendix/README.md)
+  plans/        the analysis plans, unchanged since hashing
+  analysis_plans.md, methodology.md, outputs.md, figures/
+data/README.md  layout of the files that are not distributed
+tests/          pytest suite
+configs/        parameters of the network pipeline
+notebooks/      walkthrough on synthetic data
+pyproject.toml, uv.lock, .python-version   dependencies and the locked environment
+```
+
+## Data availability and provenance
+
+### Statement about rights
+
+The author has legitimate access to, and permission to use, all data used in this study.
+The author does **not** have permission to redistribute the FCM workbook: it is used
+under a condition set by the project's advisor, Prof. Han Ma (School of Finance, Shanghai
+University of Finance and Economics), that the workbook not be redistributed, in whole or
+in part. Some data therefore cannot be made publicly available, and the package contains
+no FCM-level data, nor any table derived from them at the FCM level. Every result in the
+repository is an aggregate statistic.
+
+### Summary of availability
+
+* Some data **cannot be made** publicly available: the FCM workbook, two hand-coded
+  files keyed to its FCM identifiers, and one FIA file used only as context in the
+  appendix.
+* All other data are public and are downloaded by the package's scripts.
+* Pseudo data in the exact layout of every input are generated by the package, so that
+  every program can be run without the confidential files (see "Instructions").
+
+### The FCM workbook (not distributed)
+
+One workbook, two sheets (`MainData`, `IDlookup`), one row per FCM and month, March 2002
+to October 2025. Its columns are listed in [`data/README.md`](data/README.md).
+
+* **Underlying source.** The values come from the CFTC's *Financial Data for Futures
+  Commission Merchants*, a monthly public report of each registered FCM's capital and
+  customer funds (<https://www.cftc.gov/MarketReports/financialfcmdata/index.htm>; one
+  file per month, free, no registration).
+* **What the workbook adds.** An identifier that follows an FCM across name changes, a
+  bank / non-bank label and the parent's region and country. These are not in the CFTC
+  reports.
+* **Rebuilding it.** A replicator can assemble the panel from the public monthly reports
+  in the layout of `data/README.md`; `scripts/20_extend_panel.py` shows how report files
+  are read and appended (it matches FCMs by normalised name). The identifier links, the
+  bank label and the parent's country then have to be coded again, from the FCMs' public
+  registrations and parent-company filings; a re-coded panel need not match the workbook
+  exactly.
+* **Later months.** The held-out window (section 6) appends the eleven monthly reports
+  from November 2025 to September 2026 with `scripts/20_extend_panel.py`.
+
+### Other files not distributed
+
+* **Documented transfers** (`--events`): exits, successions and mergers of 80 FCMs coded
+  from court records, SEC filings, CFTC orders and company releases (each row keeps the
+  document's title and URL). Keyed to the workbook's identifiers, so not distributed.
+* **FCM-to-G-SIB parent map** (`--gsib-map`, appendix only): whether an FCM's parent is
+  on the FSB's list of global systemically important banks. Keyed to the workbook's
+  identifiers, so not distributed.
+
+* **FIA monthly volume workbook** (`--fia`, appendix product-mix note only, context, not
+  run by `run_all.py`): one month (February 2026) of exchange volume and open interest
+  from the Futures Industry Association; not redistributed.
+
+Columns of the first two are in [`data/README.md`](data/README.md).
+
+### Public data
+
+Downloaded by `scripts/00_fetch_public_data.py` unless noted; the results use the vintage
+downloaded in early December 2026 (latest observations 1-4 December 2026). FRED series
+are revised from time to time, so a new download can differ slightly.
+
+| file in `inputs/` | provider and series | access |
 |---|---|---|
-| flight to quality | non-bank outflows, dollar transfer, role for capital | no transfer (p = 0.78); no outflow after FCM failures (p = 0.92); capital irrelevant (p = 0.47) |
-| Treasury collateral valuation | gap moves with Treasury returns | p = 0.68 |
-| customer P&L | gap moves with stock returns and explains the VIX response | it moves with returns but offsets the VIX response (share -24%) |
-| funding liquidity | gap widens with the CP-T-bill spread | only in the 2008 and 2020 crises; not robust to the global correction |
-| bank credit lines | gap moves with C&I lending | not robust to the global correction |
-| clearing-member add-ons | bank funds exceed clearing-house margin | no (-0.024) |
-| buffers outside the top five | more funds per margin dollar, drawn down in stress | no (p = 0.58, 0.27) |
-| broker-dealer leverage, the dollar, interest rates | interaction with the VIX response | p = 0.28, 0.46, 0.70 |
-| capacity, retail orientation, size of non-banks | heterogeneity among non-bank FCMs | p = 0.21, 0.39, 0.71 |
-| Treasury volatility, basis-trade positions | gap responds to rate volatility or leveraged-fund shorts | p = 0.057, 0.15 |
-| banks lead non-banks; largest banks lead other banks | lead-lag in a directed MST or a group VAR | p = 0.77, 0.72, 0.057 (not robust) |
-| common clearing relationship (shared DSRO) | pairs with the same DSRO co-move beyond bank status | p = 0.036, not robust; bank effect unchanged |
-| balance-sheet cost (the 2020-21 SLR exclusion) | bank funds grow faster while Treasuries and reserves are excluded, slower after it expires | no break at expiry (p = 0.44); bank funds fell relative to non-banks during the exclusion; [details](docs/slr_results.md) |
-| the bank effect is a G-SIB effect | FCMs of G-SIB groups form a tighter block and respond more to volatility than other bank FCMs | no (p = 0.47, 0.68); [details](docs/bank_label_results.md) |
-| clients follow their FCM type when an FCM exits | exiting FCMs' customers move to the same bank / non-bank group | not detectable: monthly balances are 2-3 times noisier than exit balances (p = 0.94); [details](docs/migration_results.md) |
-| product mix (financial versus commodity futures) | gap follows relative open-interest growth and explains the VIX response | p = 0.10; explains none of the VIX response; [details](docs/products_results.md) |
-| FCM capacity (own funds in customer accounts) | bank FCMs raise their own buffer more when volatility rises, or pre-fund more when customer requirements grow | no (p = 0.34, power 1.0 at 0.25 sd; sign opposite); pre-funding test has no power; [details](docs/own_funds_results.md) |
-| FCM capacity (the 2014 residual interest rule) | forced pre-funding of customer margin changes bank and non-bank buffers differently, or moves customer funds to bank FCMs | no (p = 0.47, 0.40); [details](docs/residual_interest_results.md) |
-| dealer balance-sheet capacity | bank FCMs' extra VIX response weakens when dealers hold more Treasuries or repo is tight | no (p = 0.98, 0.91; power above 0.8; both estimates have the opposite sign); [details](docs/dealer_capacity_results.md) |
-| parent support through subordinated loans | bank broker-dealer FCMs carry more subordinated debt | descriptive only: 98% of bank and 54% of non-bank FCM-years report it, but only 13 non-bank FCMs have readable statements, too few for a test; [details](docs/x17a5_coverage.md) |
+| `VIXCLS_monthly.csv`, `macro_monthly.csv` | FRED: VIXCLS (Cboe), OVXCLS, GVZCLS, FEDFUNDS, WPU01 (BLS); daily series averaged by month | fred.stlouisfed.org, free |
+| `DGS10_daily.csv` | FRED: DGS10, 10-year Treasury constant-maturity yield (Board of Governors, H.15) | free |
+| `IR14270.csv` | FRED: IR14270, import price index for nonmonetary gold (BLS) | free |
+| `BOGZ1FL664090005Q.csv`, `BOGZ1FL664190005Q.csv` | FRED: security brokers and dealers' total financial assets and liabilities (Financial Accounts of the U.S., Z.1) | free |
+| `DPSLCBW027SBOG.csv`, `CILDCBW027SBOG.csv` | FRED: deposits and C&I loans of large domestic banks (H.8) | free |
+| `fred_pnl_funding_daily.csv` | FRED: NASDAQCOM, SP500, DCPF3M, DTB3, NFCI and its subindices, TEDRATE, BAA10Y, DTWEXBGS, DCOILWTICO | free |
+| `tff_financial.csv`, `tff_options_futures.csv` | CFTC Traders in Financial Futures, futures-only (gpe5-46if) and futures-and-options (yw9f-hn96) | publicreporting.cftc.gov API, free |
+| `disagg_commodities.csv` | CFTC Disaggregated Commitments of Traders, futures-only (72hh-3qpy): corn, soybeans, wheat, WTI, natural gas | publicreporting.cftc.gov API, free |
+| `cleared_margin.xlsx`, `cleared_margin_customer_futures.csv` | CFTC Cleared Margin Reports, December 2013 to October 2026 | saved by hand from <https://www.cftc.gov/MarketReports/ClearedMarginReports/index.htm> (the site refuses scripted downloads), then passed to the fetch script |
+| `dealer_capacity_monthly.csv` (appendix) | New York Fed primary dealer statistics (PDPOSGST-TOT, PDSORA-UTSETTOT, PDSIRRA-UTSETTOT); OFR short-term funding monitor (SOFR, EFFR) | `scripts/appendix/fetch_dealer_capacity.py`, free |
+| none (appendix) | SEC EDGAR Form X-17A-5; FSB lists of G-SIBs | `scripts/appendix/collect_x17a5.py`; fsb.org |
 
-### 9. Multiple testing
+## Dataset list
 
-![Figure 3](docs/figures/fig3_multiple_testing.png)
+| data file | source | notes | provided |
+|---|---|---|---|
+| FCM workbook (`--data`) | CFTC reports, compiled | confidential, see above | no |
+| extended workbook (`--data-ext`) | workbook + CFTC reports to 2026-09 | made by `scripts/20_extend_panel.py` | no |
+| transfer events (`--events`) | public documents, coded | keyed to workbook IDs | no |
+| G-SIB parent map (`--gsib-map`) | FSB lists, coded | keyed to workbook IDs | no |
+| FIA volume workbook (`--fia`) | Futures Industry Association | appendix context only | no |
+| `inputs/*` | public, table above | made by the fetch scripts | no (downloaded) |
+| `pseudo/*` | generated | made by `scripts/make_pseudo_data.py` | no (generated) |
 
-**Figure 3.** All 52 counted confirmatory tests of the project. Core tests
-(17, written before the mechanism search) are Holm-adjusted; mechanism-search,
-network and community tests (35) are Benjamini-Hochberg-adjusted twice, with
-circular-shift, surrogate or permutation p-values and with HAC p-values, and
-the larger q-value is shown. Four further tests failed their pre-registered
-calibration and are listed in the results but not counted. Filled: below
-0.05. Six results hold under Holm across all 52 tests: more than one factor,
-bank clustering, the bank response surviving swap controls, its timing, bank
-clustering in the foreign-futures layer, and structure left after the known
-partitions. The gap and the bank inflow after VIX shocks reach Holm 0.0498 in
-the core family, the resolution limit of the circular-shift test.
-Details: [`docs/global_correction_results.md`](docs/global_correction_results.md).
+## Computational requirements
 
-### 10. What this design cannot show
+### Software
 
-Degree centralization has almost no power at T = 36 (a planted single leader is
-found in 5-15% of simulated windows), so the data neither show nor rule out a
-dominant FCM. Likewise, the bank / non-bank groups are below the random-matrix
-detectability threshold, so no method that does not use the labels (MST
-split, spectral split, centrality) can be expected to find them. An undirected MST cannot say which FCM drives another. The
-mechanism rests on aggregate margin and position data; client-level evidence
-is not public.
+* Python 3.10 or later. The reported results were produced with Python 3.13.18, numpy
+  2.5.3, pandas 3.0.5, scipy 1.18.1, networkx 3.7, statsmodels 0.15.0, matplotlib
+  3.11.2, python-igraph 1.0.0 and leidenalg 0.12.0.
+* `uv.lock` pins a full environment for Python 3.10 to 3.13
+  (<https://docs.astral.sh/uv/>). The test suite passes under it on Python 3.10 and
+  3.13, and the whole pipeline runs under it on the pseudo data (Python 3.13).
+* Optional: `pypdfium2` (extra `x17a5`) for the X-17A-5 data report; `scikit-learn`
+  (extra `dev`) for two tests.
 
-Full write-ups: [`study_results.md`](docs/study_results.md),
-[`bank_clustering_results.md`](docs/bank_clustering_results.md),
-[`volatility_response_results.md`](docs/volatility_response_results.md),
-[`flows_capital_timing_results.md`](docs/flows_capital_timing_results.md),
-[`failures_robustness_results.md`](docs/failures_robustness_results.md),
-[`margin_valuation_results.md`](docs/margin_valuation_results.md),
-[`pnl_funding_results.md`](docs/pnl_funding_results.md),
-[`margin_concentration_results.md`](docs/margin_concentration_results.md),
-[`rates_clients_results.md`](docs/rates_clients_results.md),
-[`addons_options_results.md`](docs/addons_options_results.md),
-[`intermediaries_dollar_results.md`](docs/intermediaries_dollar_results.md),
-[`nonbank_heterogeneity_results.md`](docs/nonbank_heterogeneity_results.md),
-[`buffers_client_base_results.md`](docs/buffers_client_base_results.md),
-[`mst_mechanism_results.md`](docs/mst_mechanism_results.md),
-[`network_extensions_results.md`](docs/network_extensions_results.md),
-[`communities_results.md`](docs/communities_results.md).
+### Controlled randomness
 
-## Quick start
+Every random draw comes from a NumPy `Generator` created with a fixed seed in the script
+or function that uses it (`np.random.default_rng(seed)`); nothing uses a global seed.
+Parallel tasks (`--jobs`) each receive their own fixed seed. The network pipeline's seed
+is `seed` in [`configs/default.yaml`](configs/default.yaml); Leiden community detection
+uses `seed=7` (`scripts/11_communities.py`); the pseudo data use `--seed` (default 0).
+Running the same code on the same inputs reproduces every reported number.
+
+### Memory, runtime and storage
+
+Measured on a Linux machine with 2 cores. Peak memory of the whole pipeline on the pseudo
+data, whose panel has the size of the real one, was about 700 MB. Public inputs take about
+4 MB and all results about 2 MB.
+
+| stages | minutes |
+|---|---|
+| sections 1-5 and 7 (`run_all.py` core stages; longest: communities 19, mechanism and network 14, detectability 9) | 61 |
+| section 6 and labels needed (`--data-ext --events`) | 4 |
+| appendix (`--appendix`; longest: bank label 18) | 23 |
+| test suite | 3 |
+
+Each part was timed while another run shared the same two cores, so the times are upper
+bounds.
+
+## Instructions to replicators
 
 ```bash
 git clone https://github.com/Thoreaul/fcm-mst-network.git
 cd fcm-mst-network
-python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
-
-# Try everything on synthetic data with the same layout as the CFTC workbook
-fcm-network synthetic --out data/synthetic
-fcm-network run --data data/synthetic/FCM_synthetic.xlsx \
-                --vix  data/synthetic/VIXCLS_synthetic.csv \
-                --out  results/synthetic
-
-# Real data: keep the files wherever they are (e.g. outside the repo) and
-# point to them with environment variables; see data/README.md
-export FCM_DATA="/path/to/your/FCM workbook.xls"
-export FCM_VIX="/path/to/VIXCLS.csv"
-fcm-network run --out results --validate   # add --jobs N to set worker processes
+uv sync --locked --extra dev          # the locked environment in .venv
+uv run pytest                         # 249 tests, about 3 minutes
 ```
 
-A run without validation (3,000 MSTs: 2 specifications) takes about a minute.
-`--validate` adds 3 null models x 99 surrogates and 100 bootstrap replicates
-for each of 1,500 windows (about 600,000 MSTs, built with a vectorised SciPy
-core) and takes roughly 10 minutes on 2 cores; it parallelises across cores. Parameters are in
-[`configs/default.yaml`](configs/default.yaml); pass `--config` to change
-window length, filters, etc. The exact configuration of each run is saved as
-`results/config_used.yaml`.
+Without uv: `python -m venv .venv && source .venv/bin/activate && pip install -e ".[dev]"`
+(versions then follow `pyproject.toml`, not the lock). Every command runs from the
+repository root; all paths are relative.
 
-## Reproducing the study
-
-The whole analysis is one pipeline of 15 stages; each stage answers one
-question with one pre-registered plan, and later stages read earlier stages'
-outputs.
+**With the confidential files** (each step's outputs go to `results/<stage>`):
 
 ```bash
-# 1. public inputs (FRED, CFTC public reporting API); the CFTC Cleared Margin
-#    workbook must be saved from the CFTC website by hand (see the script header)
-python scripts/fetch_public_data.py --out inputs \
+# 1. public inputs; the CFTC Cleared Margin workbook is saved by hand first
+uv run python scripts/00_fetch_public_data.py --out inputs \
        --cleared-margin-xlsx "/path/to/CFTC ClearedMarginReport Data.xlsx"
+uv run python scripts/appendix/fetch_dealer_capacity.py --out inputs/dealer_capacity_monthly.csv
 
-# 2. all stages, from the FCM workbook (not distributed) and the public inputs
-python scripts/run_pipeline.py --data "$FCM_DATA" --inputs inputs --results results
+# 2. sections 1-5 and 7, and the figures
+uv run python scripts/run_all.py --data "/path/to/FCM workbook.xls" --inputs inputs --results results \
+       --figures-out docs/figures
 
-python scripts/run_pipeline.py --list                       # stages and their questions
-python scripts/run_pipeline.py ... --from margin_valuation  # resume from a stage
-python scripts/run_pipeline.py ... --only global_correction figures
+# 3. section 6 and the labels-needed test: append the CFTC reports published after the workbook
+uv run python scripts/20_extend_panel.py --data "/path/to/FCM workbook.xls" \
+       --new-dir /path/to/cftc_monthly/ --out .cache/fcm_panel_ext.xlsx      # FCM-level: never commit
+uv run python scripts/run_all.py --data "/path/to/FCM workbook.xls" --inputs inputs --results results \
+       --data-ext .cache/fcm_panel_ext.xlsx --events /path/to/transfer_events.csv \
+       --only replication labels_needed documented_transfers
+
+# 4. appendix
+uv run python scripts/run_all.py --data "/path/to/FCM workbook.xls" --inputs inputs --results results \
+       --data-ext .cache/fcm_panel_ext.xlsx --appendix --gsib-map /path/to/gsib_parent_map.csv \
+       --only slr migration products own_funds residual_interest dealer_capacity bank_label
 ```
 
-| stage | question |
-|---|---|
-| `networks_and_factors` | how many common factors; is there a dominant FCM; do crises tighten co-movement |
-| `bank_clustering` | do bank FCMs co-move beyond size, broker-dealer status and foreign parent |
-| `volatility_response` | do bank FCMs' funds respond more to volatility shocks |
-| `flows_capital_timing` | is it a transfer between groups; does capital matter; does the response follow the shock |
-| `failures_robustness` | do non-bank FCMs lose funds when a non-bank FCM fails; robustness checks |
-| `margin_valuation` | does clearing-house margin or Treasury valuation explain the response |
-| `pnl_funding` | do customer P&L or funding liquidity explain the rest |
-| `margin_concentration` | is the margin at the largest clearing firms; buffers, deposits, capacity |
-| `rates_clients` | Treasury volatility and leveraged-fund positions |
-| `channel_tests` | add-ons, options, intermediaries, the dollar, non-bank heterogeneity, buffers, client base |
-| `mst_mechanism` | do the margin and hedging factors organise the network and its MST |
-| `network_extensions` | detectability threshold; partial-correlation and directed MSTs; group lead-lag; quarter end; shared DSRO; foreign-futures layer |
-| `communities` | competing partitions, pooled windows and layers, leave-one-out prediction, residual structure, hierarchical clustering, global centralities |
-| `global_correction` | which results survive correction across all confirmatory tests |
-| `figures` | the README figures, from aggregate results only |
+`run_all.py --list` prints every stage and the question it answers; `--from STAGE`
+resumes. Later stages read earlier stages' outputs, so run them in order.
 
-Seeds are fixed, so a rerun reproduces every reported number.
-
-The follow-up studies (replication, SLR exclusion, bank label, migration, product mix, documented transfers, own funds, residual interest rule, labels needed, dealer capacity) are run separately, because they need the CFTC
-monthly reports published after the workbook ends:
+**Without the confidential files**, every program runs on pseudo data:
 
 ```bash
-# append the CFTC "Financial Data for FCMs" monthly files to the workbook
-python scripts/extend_panel.py --data "$FCM_DATA" --new-dir /path/to/cftc_monthly/ \
-       --out .cache/fcm_panel_ext.xlsx          # FCM-level: never commit
-python scripts/run_replication.py --data .cache/fcm_panel_ext.xlsx \
-       --inputs inputs --out results/replication
-python scripts/run_slr.py --data .cache/fcm_panel_ext.xlsx \
-       --inputs inputs --out results/slr     # the 2020-21 SLR exclusion
-python scripts/run_bank_label.py --data .cache/fcm_panel_ext.xlsx \
-       --macro inputs/macro_monthly.csv --gsib-map .cache/gsib_parent_map.csv \
-       --out results/bank_label             # G-SIB parents; map not distributed
-python scripts/run_migration.py --data .cache/fcm_panel_ext.xlsx \
-       --macro inputs/macro_monthly.csv --out results/migration
-python scripts/run_products.py --data .cache/fcm_panel_ext.xlsx \
-       --inputs inputs --out results/products
-python scripts/run_transfers.py --data .cache/fcm_panel_ext.xlsx \
-       --macro inputs/macro_monthly.csv --events .cache/transfer_events.csv \
-       --out results/transfers             # coded event list not distributed
-python scripts/run_own_funds.py --data .cache/fcm_panel_ext.xlsx \
-       --macro inputs/macro_monthly.csv --out results/own_funds
-python scripts/run_residual_interest.py --data .cache/fcm_panel_ext.xlsx \
-       --macro inputs/macro_monthly.csv --out results/residual_interest
-python scripts/run_semisup.py --data .cache/fcm_panel_ext.xlsx --out results/semisup
-python scripts/fetch_dealer_capacity.py --out inputs/dealer_capacity_monthly.csv
-python scripts/run_dealer_capacity.py --data .cache/fcm_panel_ext.xlsx \
-       --macro inputs/macro_monthly.csv --capacity inputs/dealer_capacity_monthly.csv \
-       --out results/dealer_capacity     # NY Fed primary dealer statistics, SOFR and EFFR
-SEC_USER_AGENT="name email" python scripts/collect_x17a5.py --data .cache/fcm_panel_ext.xlsx --out .cache/x17a5
-python scripts/summarize_x17a5.py --x17a5 .cache/x17a5 --out results/x17a5   # descriptive
+uv run python scripts/make_pseudo_data.py --out pseudo
+uv run python scripts/run_all.py --data pseudo/FCM_pseudo.xlsx --inputs pseudo/inputs \
+       --results pseudo/results --data-ext pseudo/FCM_pseudo_ext.xlsx \
+       --events pseudo/transfer_events.csv --appendix --gsib-map pseudo/gsib_parent_map.csv
 ```
 
-## Outputs
+This checks that the code runs end to end (about 2.5 hours on 2 cores, 45 minutes of it in the appendix bank-label test); the numbers
+it produces carry no information about real FCMs. The section-1 network pipeline also
+runs from the command line on a smaller synthetic workbook
+(`fcm-network synthetic --out data/synthetic`, then `fcm-network run`); its output files
+are listed in [`docs/outputs.md`](docs/outputs.md).
 
-| file | content |
-|---|---|
-| `summary.md` | headline numbers of the run |
-| `tables/cleaning_report.csv` | records dropped at each step |
-| `tables/concentration_monthly.csv` | CR4, CR8, HHI, 1/HHI per month and segment |
-| `tables/window_topology.csv` | one row per MST: size, filters applied, all tree-level indices, hub |
-| `tables/node_centrality.csv.gz` | one row per FCM x window x series: five centralities, degree, market shares, name |
-| `tables/mst_edges.csv.gz` | all MST edges with distance and implied correlation |
-| `tables/share_centrality_*.csv` | within-window rank correlations and their summary |
-| `tables/share_quartile_profile.csv` | mean degree and leaf share by market-share quartile |
-| `tables/hub_share_rank.csv` | the most connected FCM in each window and its share rank |
-| `tables/validation_null_tests.csv` | per window, statistic and null: observed value, null mean/s.d./5-95% quantiles, z, Monte Carlo p |
-| `tables/validation_bootstrap.csv` | per window: n/T, share of edges below the noise floor, mean edge support, hub stability, bootstrap interval of C_D |
-| `tables/validation_edge_support.csv.gz` | bootstrap support, correlation and overlap of every MST edge |
-| `tables/econ_*.csv` | stationarity tests, HAC regressions, Granger tests |
-| `figures/*.png` | concentration, centralization over time (per specification), observed vs null bands, rank correlations, peak MST |
+## List of exhibits
+
+Every number in the README comes from the summary file of the stage named; the figures
+are drawn by `scripts/14_figures.py` from aggregate result files only.
+
+| exhibit | program | output files read |
+|---|---|---|
+| Section 1 | `01_factors_and_networks.py` | `results/study/study_summary.json` |
+| Figure 1a, section 2 | `02_bank_groups.py` | `results/bank_clustering/b1_structural_windows.csv`, `b1_structural_summary.json` |
+| Figure 1b, section 3 | `03_volatility_response.py`, `04_flows_capital_timing.py` | `results/flows_capital_timing/quality_summary.json` (Q3), `results/volatility_response/mechanism_summary.json` |
+| Figure 2a | `05_failures.py` | `results/failures_robustness/events_summary_B.json` (B3) |
+| Figure 2b, section 4 | `06_margin_and_valuation.py`, `07_margin_concentration.py`, `08_channel_tests.py`, `appendix/pnl_funding.py` | `results/margin_valuation/channels_summary.json`, `results/margin_concentration/lit_channels_summary.json`, `results/channel_tests/*_summary.json`, `results/pnl_funding/pnl_funding_summary.json` |
+| Section 4 (no transfer, failures) | `04_flows_capital_timing.py`, `05_failures.py` | `results/flows_capital_timing/quality_summary.json`, `results/failures_robustness/events_summary_A.json` |
+| Figure 3 | `09_mechanism_and_network.py` | `results/mst_mechanism/sens_rolling_structural.csv`, `sens_window_length.csv`, `s1_s2_s4_windows.csv`, `mst_mechanism_summary.json` |
+| Figure 4 | `10_detectability_and_layers.py` | `results/network_extensions/x1_recovery_curve.csv`, `x1_windows.csv`, `x5_dy_rolling.csv`, `network_extensions_summary.json` |
+| Figure 5 | `11_communities.py` | `results/communities/e_windows.csv`, `e2b_pooled_recovery.csv`, `communities_summary.json` |
+| Section 5 (labels needed) | `12_labels_needed.py` | `results/semisup/semisup_summary.json`, `prediction_check.csv` |
+| Section 6, table | `21_replication.py` | `results/replication/replication_summary.json` |
+| Section 6, transfers | `22_documented_transfers.py` | `results/transfers/transfers_summary.json` |
+| Figure 6, section 7 | `13_multiple_testing.py` | `results/global_correction/tier1_holm.csv`, `tier2_bh.csv`, `all_tests.csv` |
+| Appendix | `scripts/appendix/*.py` | listed in [`docs/appendix/README.md`](docs/appendix/README.md) |
+
+Programs are under `scripts/`. Each stage's write-up in `docs/results/` (same number)
+reports its numbers and names the plan it followed.
 
 ## Tests
 
 ```bash
-pytest
+uv run pytest
 ```
 
-246 tests. Most check results against known answers:
+249 tests. Most check results against known answers: tree-level indices against the
+star and the path; the Laplacian-centrality closed form against networkx; MSTs against
+SciPy; the null models' calibration (uniform p-values on noise, a planted hub found, a
+pure common factor not flagged); growth rates never computed across reporting gaps;
+parallel analysis recovering the number of factors; the stratified and structural tests
+not fooled by a confounded broker-dealer structure while still finding a planted bank
+block; the fixed-effects shortcut against a full dummy-variable regression; the
+closed-form labels-needed prediction against simulation; the pseudo data read by every
+loader; and an end-to-end run on synthetic data.
 
-* the star scores 1 and the path is the minimum for every tree-level index;
-  random trees fall in between; closed forms match eigenvalue computations;
-* the Laplacian-centrality closed form matches networkx's eigenvalue-based
-  implementation;
-* MST total weight matches SciPy's MST; two independent blocks of FCMs are
-  joined by exactly one edge; pairs with too few common months never become
-  edges;
-* growth rates are not computed across reporting gaps or from a zero base;
-  shares sum to one;
-* the null models are calibrated: p-values are roughly uniform on pure noise,
-  a planted hub is detected, and a pure common factor is *not* flagged
-  against the one-factor null; surrogates keep each series' values and
-  missing months; the vectorised core reproduces pandas/networkx exactly;
-* the econometric helpers recover the true Granger direction in simulated
-  data, and HAC errors are wider than HC3 under autocorrelation;
-* parallel analysis recovers the number of factors (0-3) in simulated panels
-  with missing months; EM-PCA recovers the factor space; the level-matched
-  k-factor null reproduces the observed mean correlation; block resampling keeps
-  serial dependence and removes cross-firm correlation;
-* the size-stratified label permutation keeps label counts per size group and
-  detects a planted bank block; a planted merger is found and masked;
-* when correlation comes only from broker-dealer status and bank affiliation is
-  confounded with it, the size-only test is fooled while the fully stratified,
-  structural-null and dyadic (DSP-QAP) tests are not, and they still detect a
-  planted bank cluster;
-* the two-way fixed-effects shortcut used for fast permutation reproduces a
-  full dummy-variable regression; the label-permutation test of bank x shock
-  interactions detects a planted bank response and is not fooled by a
-  broker-dealer response;
-* an end-to-end run on synthetic data.
+## References
 
-The confirmatory study also has its own calibration (false-positive rates and
-power on simulated windows matched to the data); see `docs/study_results.md`.
+Data:
 
-## Repository layout
+* Commodity Futures Trading Commission. *Financial Data for Futures Commission
+  Merchants*, monthly, 2002-2026. <https://www.cftc.gov/MarketReports/financialfcmdata/index.htm>.
+* Commodity Futures Trading Commission. *Cleared Margin Reports*, monthly, 2013-2026.
+  <https://www.cftc.gov/MarketReports/ClearedMarginReports/index.htm>.
+* Commodity Futures Trading Commission. *Traders in Financial Futures* and *Disaggregated
+  Commitments of Traders*, weekly. Public Reporting Environment,
+  <https://publicreporting.cftc.gov>.
+* Federal Reserve Bank of St. Louis. FRED, series listed under "Public data"; accessed
+  December 2026. <https://fred.stlouisfed.org>.
+* Federal Reserve Bank of New York. *Primary Dealer Statistics*.
+  <https://www.newyorkfed.org/markets/counterparties/primary-dealers-statistics>.
+* Office of Financial Research. *Short-term Funding Monitor*.
+  <https://www.financialresearch.gov/short-term-funding-monitor/>.
+* U.S. Securities and Exchange Commission. EDGAR, Form X-17A-5. <https://www.sec.gov/edgar>.
+* Financial Stability Board. *List of Global Systemically Important Banks*, annual.
+  <https://www.fsb.org>.
 
-```
-src/fcm_network/   package (io, panel, concentration, windows, network,
-                   fastnet, validation, centrality, topology,
-                   share_centrality, econometrics, plotting, pipeline,
-                   cli, synthetic, factors, study, power, bankcluster, mechanism,
-                   quality, events, channels, multitest, mstmech, netext, communities)
-scripts/           run_pipeline.py (all stages in order), fetch_public_data.py (public inputs),
-                   run_study.py (confirmatory study), run_bank_clustering.py (bank cluster),
-                   run_volatility_response.py (mechanism), run_flows_capital_timing.py (dollar flows,
-                   capital, timing), run_failures_robustness.py (FCM failures, robustness),
-                   run_margin_valuation.py (margin and valuation channels),
-                   run_pnl_funding.py (customer P&L, funding liquidity),
-                   run_margin_concentration.py (top-five margin, buffers, deposits),
-                   run_rates_clients.py (Treasury volatility, leveraged funds),
-                   run_channel_tests.py (add-ons, options, intermediaries, buffers, client base),
-                   run_mst_mechanism.py (mechanism factors and the network / MST),
-                   run_network_extensions.py (detectability, directed MSTs, layers, new factors),
-                   run_communities.py (community methods),
-                   run_global_correction.py (Holm / Benjamini-Hochberg across all tests),
-                   make_readme_figures.py (README figures from aggregate results)
-tests/             pytest suite
-configs/           default parameters
-docs/              methodology, pre-registered plans and their hashes, results by stage
-notebooks/         walkthrough notebook
-data/              raw data goes here (not tracked)
-```
+Methods: cited where used in [`docs/methodology.md`](docs/methodology.md).
 
-## Data sources
+## Citation and license
 
-The FCM workbook used in the study, and the CFTC monthly files appended to it, are not distributed with this repository.
-
-* CFTC, *Financial Data for FCMs*: <https://www.cftc.gov/MarketReports/financialfcmdata/index.htm>
-* FRED, CBOE Volatility Index (VIXCLS) and other macro series: <https://fred.stlouisfed.org/series/VIXCLS>
-* CFTC, Cleared Margin Reports: <https://www.cftc.gov/MarketReports/ClearedMarginReports/index.htm>
-* CFTC, Traders in Financial Futures and Disaggregated Commitments of Traders: <https://publicreporting.cftc.gov>
-* SEC EDGAR Form X-17A-5 audited statements of broker-dealer FCMs (collected by `scripts/collect_x17a5.py`; coverage and description in `docs/x17a5_coverage.md`, no test)
-* New York Fed primary dealer statistics and reference rates (via the OFR), for the dealer capacity study
-* Bankruptcy-court records, SEC filings, CFTC orders and company releases for FCM transfers (sources listed per event in the local event file; summarised in `docs/transfers_results.md`)
-* FSB, lists of global systemically important banks (2011-2025): <https://www.fsb.org/2025/11/2025-list-of-global-systemically-important-banks/>. The assignment of FCMs to parent groups is FCM-level and is not distributed.
-
-## License
-
-MIT. See [LICENSE](LICENSE).
+Citation metadata: [`CITATION.cff`](CITATION.cff). Code under the MIT License; text and
+figures under CC BY 4.0; no data are distributed. See [LICENSE](LICENSE).

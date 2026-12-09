@@ -1,4 +1,4 @@
-"""Community methods for a weak two-group structure (docs/analysis_plan_communities.md)."""
+"""Community methods for a weak two-group structure (docs/plans/analysis_plan_communities.md)."""
 
 from __future__ import annotations
 
@@ -9,10 +9,10 @@ from scipy import stats
 from scipy.cluster.hierarchy import fcluster, linkage
 from scipy.spatial.distance import squareform
 
-from . import bankcluster as bc
-from . import factors as fa
-from . import mstmech as mm
-from .fastnet import mst_edges, pairwise_corr, remove_market_mode, tree_stats
+from fcm_network.groups import bankcluster as bc
+from fcm_network.mechanism import purging as mm
+from fcm_network.networks import factors as fa
+from fcm_network.networks.fastnet import mst_edges, pairwise_corr, remove_market_mode, tree_stats
 
 # ---------------------------------------------------------------------------
 # residual correlations and partitions
@@ -328,7 +328,7 @@ def pooled_split(layers: list[tuple[np.ndarray, np.ndarray]], ids: np.ndarray, m
 
 def simulate(bw, rng: np.random.Generator, delta: float = 0.0, bank_load: float = 0.0, size_grad: float = 0.0):
     """Confounded window (netext.simulate_window) plus an optional size-gradient factor."""
-    from .netext import simulate_window
+    from fcm_network.groups.extensions import simulate_window
 
     sim = simulate_window(bw, rng, delta, bank_load)
     if size_grad:

@@ -1,6 +1,6 @@
 """Confirmatory study: factor ladder, business-type clustering, breaks, crises.
 
-Implements the tests of ``docs/analysis_plan.md``. Every window is reduced to
+Implements the tests of ``docs/plans/analysis_plan.md``. Every window is reduced to
 a T x n growth matrix (normal scores are taken inside the factor fits), the
 FCMs' mean market shares and their labels; each statistic is a function of
 that input alone, so observed data and surrogates go through the same code.
@@ -21,11 +21,11 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from . import factors as fa
-from .config import Config
-from .fastnet import mst_edges, pairwise_corr
-from .panel import growth_col, share_col
-from .windows import Window
+from fcm_network.config import Config
+from fcm_network.data.panel import growth_col, share_col
+from fcm_network.data.windows import Window
+from fcm_network.networks import factors as fa
+from fcm_network.networks.fastnet import mst_edges, pairwise_corr
 
 STATS = ("tree_length", "share_degree", "bank_block", "join_count", "degree_centralization")
 

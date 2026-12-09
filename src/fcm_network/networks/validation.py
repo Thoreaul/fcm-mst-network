@@ -45,7 +45,7 @@ from dataclasses import dataclass
 import numpy as np
 from scipy import stats
 
-from .fastnet import critical_r, mst_edges, pairwise_corr, remove_market_mode, tree_stats
+from fcm_network.networks.fastnet import critical_r, mst_edges, pairwise_corr, remove_market_mode, tree_stats
 
 STATISTICS = (
     "degree_centralization",

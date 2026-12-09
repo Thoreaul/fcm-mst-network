@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from fcm_network import channels as ch
+from fcm_network.mechanism import channels as ch
 
 
 def _data(n=180, seed=0, through_margin=True):

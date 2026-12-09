@@ -4,8 +4,8 @@ import numpy as np
 import pytest
 from sklearn.metrics import roc_auc_score
 
-from fcm_network import bankcluster as bc
-from fcm_network import communities as cm
+from fcm_network.groups import bankcluster as bc
+from fcm_network.groups import communities as cm
 
 
 def _window(n=40, T=120, bank_load=0.0, bd_load=0.0, seed=0):
@@ -78,7 +78,7 @@ def test_linkage_and_pooled_split_recover_strong_blocks():
         x[:, bw.attrs["bank"] == 1] += 0.9 * rng.standard_normal((60, 1))
         layers.append((ids, cm.resid_corr(x)))
     keep, split = cm.pooled_split(layers, ids, 4)
-    from fcm_network import mstmech as mm
+    from fcm_network.mechanism import purging as mm
 
     assert mm.ari(split, bw.attrs["bank"][keep]) > 0.8
 

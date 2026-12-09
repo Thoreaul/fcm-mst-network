@@ -1,7 +1,7 @@
-"""Reallocation, capital strength and timing tests (docs/analysis_plan_quality.md).
+"""Reallocation, capital strength and timing tests (docs/plans/analysis_plan_flows_capital_timing.md).
 
-python scripts/run_flows_capital_timing.py calibrate --data WORKBOOK --macro macro_monthly.csv --out results/flows_capital_timing
-python scripts/run_flows_capital_timing.py run       --data WORKBOOK --macro macro_monthly.csv --out results/flows_capital_timing
+python scripts/04_flows_capital_timing.py calibrate --data WORKBOOK --macro macro_monthly.csv --out results/flows_capital_timing
+python scripts/04_flows_capital_timing.py run       --data WORKBOOK --macro macro_monthly.csv --out results/flows_capital_timing
 """
 
 from __future__ import annotations
@@ -13,12 +13,12 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from run_volatility_response import load_inputs
 
-from fcm_network import mechanism as me
-from fcm_network import quality as q
-from fcm_network.io import load_main_data, parse_month
-from fcm_network.panel import build_panel, link_successions
+from fcm_network.data.inputs import load_inputs
+from fcm_network.data.io import load_main_data, parse_month
+from fcm_network.data.panel import build_panel, link_successions
+from fcm_network.mechanism import flows as q
+from fcm_network.mechanism import response as me
 
 CTRL = ("bank_modal", "bd", "foreign", "size")
 

@@ -2,10 +2,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from fcm_network import econometrics as ec
 from fcm_network.config import Config
-from fcm_network.pipeline import run
-from fcm_network.synthetic import generate
+from fcm_network.data.synthetic import generate
+from fcm_network.networks.pipeline import run
+from fcm_network.stats import econometrics as ec
 
 
 def _series(n=300, seed=0, b=0.5):

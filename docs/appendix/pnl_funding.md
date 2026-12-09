@@ -1,8 +1,8 @@
 # Customer P&L and funding liquidity
 
-Plan: [`analysis_plan_pnl_funding.md`](analysis_plan_pnl_funding.md), written
+Plan: [`analysis_plan_pnl_funding.md`](../plans/analysis_plan_pnl_funding.md), written
 before any regression below was run (hash in `results/study/plan_sha256.txt`).
-Code: `src/fcm_network/channels.py`, `scripts/run_pnl_funding.py`; tests:
+Code: `src/fcm_network/mechanism/channels.py`, `scripts/appendix/pnl_funding.py`; tests:
 `tests/test_channels.py`. Data: FRED (NASDAQCOM, DCPF3M, DTB3, NFCI,
 DCOILWTICO, DGS10, IR14270) and the CFTC Cleared Margin Reports.
 

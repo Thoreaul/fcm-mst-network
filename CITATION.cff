@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "Bank and Non-Bank Futures Commission Merchants: Two Co-Movement Groups and the Clearing-Margin Channel"
+authors:
+  - family-names: Teng
+    given-names: Haoran
+    affiliation: "School of Finance, Shanghai University of Finance and Economics"
+repository-code: "https://github.com/Thoreaul/fcm-mst-network"
+license:
+  - MIT
+  - CC-BY-4.0
+version: 1.1.0
+date-released: 2026-12-09

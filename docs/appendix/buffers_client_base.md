@@ -1,8 +1,8 @@
 # Buffers and the client base
 
-Plans: [`analysis_plan_buffers.md`](analysis_plan_buffers.md),
-[`analysis_plan_client_base.md`](analysis_plan_client_base.md) (hashes in
-`results/study/plan_sha256.txt`). Code: `scripts/run_channel_tests.py --test buffers` and
+Plans: [`analysis_plan_buffers.md`](../plans/analysis_plan_buffers.md),
+[`analysis_plan_client_base.md`](../plans/analysis_plan_client_base.md) (hashes in
+`results/study/plan_sha256.txt`). Code: `scripts/08_channel_tests.py --test buffers` and
 `--test client_base`.
 
 ## Summary
@@ -10,7 +10,7 @@ Plans: [`analysis_plan_buffers.md`](analysis_plan_buffers.md),
 - **Buffers (not supported).** Customers outside the five largest FCMs do not
   hold more money per dollar of required margin (log ratio -0.004, t = -0.2),
   and that ratio does not fall when VIX rises (p = 0.27). The five largest FCMs
-  are bank-affiliated in every month. This revises the reading of [`addons_options_results.md`](addons_options_results.md): the
+  are bank-affiliated in every month. This revises the reading of [`addons_options_results.md`](../results/08_addons_options.md): the
   margin outside the top five that rises with VIX is largely margin at smaller
   bank FCMs, not margin that non-bank customers fail to fund.
 - **Banks as liquidity providers (supported only in crises; not robust to the global correction).** Bank FCM
