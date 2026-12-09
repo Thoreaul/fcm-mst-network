@@ -10,10 +10,13 @@ jobs:
     strategy:
       matrix:
         python-version: ["3.10", "3.13"]
+    env:
+      # overrides .python-version, so `uv run` keeps the matrix interpreter instead of rebuilding .venv on 3.13
+      UV_PYTHON: ${{ matrix.python-version }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       # the environment pinned in uv.lock; fails if the lock is out of date with pyproject.toml
-      - run: uv sync --locked --extra dev --python ${{ matrix.python-version }}
-      - run: uv run --frozen ruff check src scripts tests
-      - run: uv run --frozen pytest
+      - run: uv sync --locked --extra dev
+      - run: uv run --frozen --extra dev ruff check src scripts tests
+      - run: uv run --frozen --extra dev pytest
